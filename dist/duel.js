@@ -10,7 +10,7 @@ function init3D(){
  let script=document.createElement('script');script.src=(window.__ASSET_BASE__||'')+'forge.js?rev=responsive5';script.onerror=fail;script.onload=async()=>{
  try{
  if(Engine.getMissingFeatures({threads:false}).length)throw Error('WebGL2 unavailable')
- engine=new Engine({executable:'forge',canvas,canvasResizePolicy:0,focusCanvas:false,ensureCrossOriginIsolationHeaders:false,fileSizes:{'forge.pck':1818076,'forge.wasm':32012415},onExit:fail,onAbort:fail})
+ engine=new Engine({executable:'forge',mainPack:(window.__ASSET_BASE__||'')+'forge.pck',canvas,canvasResizePolicy:0,focusCanvas:false,ensureCrossOriginIsolationHeaders:false,fileSizes:{'forge.pck':1818076,'forge.wasm':32012415},onExit:fail,onAbort:fail})
  await engine.startGame()
  }catch(e){fail(e)}}
  document.body.append(script)
