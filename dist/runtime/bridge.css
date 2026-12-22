@@ -94,20 +94,32 @@ body:before,body:after,#app,#chatpanel,#toast,#cutscene,#eventbanner,#playfx,#bo
 
 img.art-unavailable{background:#0b1d32;border:1px solid #c8a76a;color:#f5ddb3;font-size:10px;line-height:1.2;object-fit:contain}
 /* RPG dialogue lesson intro */
-.tut-rpg{display:flex;flex-direction:column;gap:10px}
-.tut-rpg-head{display:flex;flex-direction:column;gap:2px;text-align:center}
-.tut-rpg-head span{color:#c9a52e;font-size:13px;letter-spacing:.08em}
-.tut-rpg-head b{color:#f2d492;font-size:20px}
-.tut-rpg-head small{color:#8fa6bc;font-size:13px}
-.tut-rpg-stage{position:relative;display:flex;justify-content:center;min-height:150px}
-.tut-rpg-portrait{width:118px;height:165px;object-fit:cover;object-position:top;border-radius:12px;border:1.5px solid rgba(201,165,46,.7);box-shadow:0 10px 28px rgba(0,0,0,.5)}
-.tut-quest{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:min(92%,340px);background:rgba(7,18,30,.92);border:1px solid #c9a52e;border-radius:12px;padding:10px 14px;text-align:center}
-.tut-quest span{display:block;color:#c9a52e;font-size:12px;letter-spacing:.3em}
-.tut-quest b{color:#fff;font-size:15px;line-height:1.5}
-.tut-rpg-box{background:linear-gradient(180deg,rgba(13,33,56,.96),rgba(7,18,30,.96));border:1.5px solid rgba(201,165,46,.75);border-radius:14px;padding:14px 16px 10px;cursor:pointer;min-height:104px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.tut-rpg-name{display:inline-block;background:#c9a52e;color:#07121e;font-weight:700;font-size:13px;border-radius:6px;padding:2px 10px;margin:-24px 0 8px}
-.tut-rpg-text{color:#eef4fb;font-size:16px;line-height:1.65;margin:0;min-height:52px}
-.tut-rpg-foot{display:flex;justify-content:space-between;color:#8fa6bc;font-size:12px;margin-top:6px}
+/* Full-page visual-novel lesson intro: dojo bg, Yi/Garen standees, dialogue box. */
+.modalbg:has(.tut-rpg){padding:0!important;background:#000!important}
+.modal:has(.tut-rpg){width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#000!important;animation:none!important}
+.tut-rpg{position:relative;width:100%;height:100dvh;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif}
+.tut-vn-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tut-rpg:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,8,15,.55),transparent 22%,transparent 55%,rgba(3,8,15,.55));pointer-events:none}
+.tut-vn-char{position:absolute;bottom:104px;height:min(72dvh,640px);max-width:78vw;object-fit:contain;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55));transition:opacity .35s,filter .35s,transform .35s;z-index:2}
+.tut-vn-char.yi{left:-4vw}
+.tut-vn-char.garen{right:-6vw}
+.tut-vn-char.dim{opacity:.45;filter:brightness(.55) saturate(.7) drop-shadow(0 14px 22px rgba(0,0,0,.55));transform:scale(.97)}
+.tut-vn-char.speaking{opacity:1;z-index:3}
+.tut-vn-head{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:0;right:0;z-index:5;text-align:center;text-shadow:0 2px 10px #000}
+.tut-vn-head span{display:block;color:#f2d492;font-size:13px;letter-spacing:.14em}
+.tut-vn-head b{display:block;color:#fff;font-size:23px;margin:2px 0}
+.tut-vn-head small{color:#d8e4f0;font-size:13px}
+.tut-quest{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 196px);transform:translateX(-50%);width:min(90%,360px);z-index:6;background:rgba(7,18,30,.88);backdrop-filter:blur(6px);border:1.5px solid #c9a52e;border-radius:14px;padding:10px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.tut-quest span{display:block;color:#c9a52e;font-size:12px;letter-spacing:.4em;margin-bottom:3px}
+.tut-quest b{color:#fff;font-size:16px;line-height:1.55}
+.tut-rpg-box{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);z-index:7;background:linear-gradient(180deg,rgba(10,24,40,.82),rgba(5,13,24,.9));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid rgba(201,165,46,.85);border-radius:16px;padding:20px 18px 10px;cursor:pointer;min-height:96px;box-sizing:border-box;box-shadow:0 12px 34px rgba(0,0,0,.6)}
+.tut-rpg-name{position:absolute;top:-14px;left:16px;background:linear-gradient(180deg,#f2d492,#c9a52e);color:#241a05;font-weight:800;font-size:14px;border-radius:8px;padding:3px 14px;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.tut-rpg-name.garen{background:linear-gradient(180deg,#bcd6f7,#6f9fd8);color:#0a1c33}
+.tut-rpg-text{color:#fff;font-size:17px;line-height:1.65;margin:0;min-height:56px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.tut-rpg-foot{display:flex;justify-content:space-between;color:#a9bccd;font-size:12px;margin-top:6px}
 .tut-rpg-next{color:#f2d492;animation:tutRpgBlink 1.2s ease-in-out infinite}
+.tut-vn-acts{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:8;display:flex;gap:10px}
+.tut-vn-acts button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(201,165,46,.7);background:rgba(7,18,30,.82);backdrop-filter:blur(6px);color:#f2d492;font-size:15px;font-weight:700;cursor:pointer}
+.tut-vn-acts button.primary{background:linear-gradient(180deg,#2ee6c8,#12b598);border-color:#7ff2dd;color:#04231c}
 @keyframes tutRpgBlink{0%,100%{opacity:.45}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.tut-rpg-next{animation:none}}
+@media (prefers-reduced-motion:reduce){.tut-rpg-next{animation:none}.tut-vn-char{transition:none}}

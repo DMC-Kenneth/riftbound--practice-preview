@@ -19,6 +19,32 @@ const tutUnlockedNew=(i,done)=>i===0||done.includes(i-1)||done.includes(i);
 function tutRankNew(done){const chDone=TUT_CATALOG.filter(ch=>ch.lessons.every(lv=>done.includes(TUT_FLAT.find(f=>f.id===lv.id).flatIdx))).length;return TUT_RANKS_NEW[Math.min(chDone,TUT_RANKS_NEW.length-1)]}
 /* Guided proof lesson: 打出單位與休眠進場 (play -> end turn -> move -> conquer). */
 const GUIDE_IDX=TUT_FLAT.find(l=>l.id==="enter").flatIdx;
+
+/* Step -> exact target cards/units (audited vs engine setups + step text).
+   Only these glow; other playable cards' generic glow is suppressed.
+   Keys: lessonId:stepIndex. cards=hand card ids, units=own unit card ids,
+   gear=own gear card ids. Steps not listed fall back to hl type
+   (endturn button / destination spots / modal prompt). */
+const GUIDE_TARGETS={
+ "setup:1":{cards:["stalwart","clockwork"]},
+ "turnflow:1":{cards:["clockwork"]},
+ "runes:1":{cards:["ogs004"]},
+ "enter:0":{cards:["stalwart"]},"enter:2":{units:["stalwart"]},
+ "playunit:0":{cards:["confront"]},"playunit:1":{cards:["stalwart"]},"playunit:2":{units:["stalwart"]},
+ "conquer:0":{units:["stalwart"]},
+ "hold:1":{cards:["wielder"]},
+ "combat:0":{units:["ogs009","playful"]},
+ "buff:0":{cards:["discipline"]},"buff:1":{units:["wielder"]},
+ "focus:0":{units:["wielder"]},
+ "showdown:0":{units:["wielder"]},
+ "bothpass:0":{units:["playful","clockwork"]},
+ "counter:0":{cards:["block"]},
+ "timing:0":{cards:["meditation"]},"timing:1":{cards:["stalwart"]},
+ "keywords:0":{units:["ogs009"]},
+ "equip:0":{cards:["sfd042"]},"equip:1":{gear:["sfd042"]},"equip:2":{units:["wielder"]},
+ "finalpoint:0":{units:["wielder"]},
+ "burn:0":{cards:["meditation"]}
+};
 let guideIdx=null,guideMini=false;
 function guideToggleMini(){guideMini=!guideMini;guidePaint()}
 function learnPage(){
@@ -46,15 +72,25 @@ function guideTargets(){
  if(guideIdx==null||!game||!game.tutorial)return[];
  const spots=[...battle.querySelectorAll('.spot')];
  if(spots.length)return spots;
- const hl=game.tutorial.hl||'';
- if(hl.includes('hcard2'))return[...battle.querySelectorAll('.hand button.legal')];
+ const t=game.tutorial,lv=TUT_FLAT[t.idx],spec=lv?GUIDE_TARGETS[lv.id+':'+t.step]:null;
+ if(spec){
+  const out=[];
+  if(spec.cards){const hand=game.players[0].hand;
+   battle.querySelectorAll('.hand button[data-i]').forEach(b=>{const c=hand[+b.dataset.i];if(c&&spec.cards.includes(c.id))out.push(b)})}
+  if(spec.units)battle.querySelectorAll('.piece[data-owner="0"][data-uid]').forEach(n=>{if(spec.units.includes(n.dataset.card))out.push(n)});
+  if(spec.gear)battle.querySelectorAll('.piece[data-owner="0"][data-gear]').forEach(n=>{if(spec.gear.includes(n.dataset.card))out.push(n)});
+  if(out.length)return out;
+ }
+ const hl=t.hl||'';
  if(hl.includes('endturn')){const b=battle.querySelector('.action button.gold');return b?[b]:[]}
- if(hl.includes('ucard'))return[...battle.querySelectorAll('.piece[data-owner="0"][data-uid]:not(.exhausted)')];
+ /* No generic fallback glow: a step without a mapped target (info/modal
+    steps) highlights nothing rather than the wrong card. */
  return[]
 }
 function guidePaint(){
  battle.querySelectorAll('.guide-hl').forEach(n=>n.classList.remove('guide-hl'));
  let coach=battle.querySelector('.guide-coach');
+ battle.classList.toggle('guide-on',guideIdx!=null&&!!(game&&game.tutorial));
  if(guideIdx==null||!game||!game.tutorial){coach?.remove();return}
  /* Coach only in battle: never over lesson intro/dialogue or completion modal. */
  if(frame&&['intro','done'].includes(frame.dataset.promptKind)){coach?.remove();battle.querySelectorAll('.guide-hl').forEach(n=>n.classList.remove('guide-hl'));return}

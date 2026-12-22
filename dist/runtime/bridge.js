@@ -77,15 +77,18 @@ function tutDlgRender(){
  const {lines,i,lv,ch}=tutDlg,quest=i>=lines.length;
  const line=quest?null:lines[i];
  const who=quest?'yi':line.who;
- el.innerHTML=`<div class="tut-rpg-head"><span>${ch.title}</span><b>${lv.title}</b><small>${lv.sub}</small></div>
- <div class="tut-rpg-stage"><img class="tut-rpg-portrait ${who}" src="../art/l-${who==='garen'?'garen':'masteryi'}.webp" alt="">
- ${quest?`<div class="tut-quest"><span>任務</span><b>${lv.objective}</b></div>`:''}</div>
+ const A=window.TUT_ART||{};
+ el.innerHTML=`<img class="tut-vn-bg" src="${A.dojo||''}" alt="">
+ <img class="tut-vn-char yi ${who==='yi'?'speaking':'dim'}" src="${A.yi||''}" alt="">
+ <img class="tut-vn-char garen ${who==='garen'?'speaking':'dim'}" src="${A.garen||''}" alt="">
+ <div class="tut-vn-head"><span>${ch.title}</span><b>${lv.title}</b><small>${lv.sub}</small></div>
+ ${quest?`<div class="tut-quest"><span>任務</span><b>${lv.objective}</b></div>`:''}
  <div class="tut-rpg-box" onclick="tutDlgNext()" role="button" aria-label="繼續對話">
-  <div class="tut-rpg-name">${who==='garen'?'陪練蓋倫':'易大師'}</div>
+  <div class="tut-rpg-name ${who}">${who==='garen'?'陪練蓋倫':'易大師'}</div>
   <p class="tut-rpg-text"></p>
   <div class="tut-rpg-foot"><span>${quest?'準備好就開始啦。':(i+1)+' / '+lines.length}</span><span class="tut-rpg-next">${quest?'':'撳一下繼續 ▼'}</span></div>
  </div>
- <div class="acts">${quest?`<button class="primary" onclick="answer('go')">開始呢課</button>`:`<button onclick="tutDlgSkip()">跳過對話</button>`}
+ <div class="tut-vn-acts">${quest?`<button class="primary" onclick="answer('go')">開始呢課</button>`:`<button onclick="tutDlgSkip()">跳過對話</button>`}
  <button onclick="answer('list')">返章節列表</button></div>`;
  const txt=el.querySelector('.tut-rpg-text');
  const full=quest?'記住任務目標，照住發光位置一步步做就得。':line.t;

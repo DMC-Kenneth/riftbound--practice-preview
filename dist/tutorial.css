@@ -46,3 +46,8 @@
 .guide-coach.prompting img{width:32px;height:45px}
 .guide-coach.prompting .guide-obj,.guide-coach.prompting .guide-dots{display:none}
 .guide-coach.prompting .guide-step{font-size:13px}
+
+/* During guided steps only the mapped target glows: suppress the generic
+   playable-card glow on every non-target hand card. */
+#battle.guide-on .hand button.legal:not(.guide-hl){outline:none!important}
+#battle.guide-on .hand button.legal:not(.guide-hl):after{display:none!important}
