@@ -1,0 +1,176 @@
+.ruleframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:30;opacity:0;pointer-events:none;background:transparent;touch-action:auto}.ruleframe.prompting{opacity:1;pointer-events:auto}
+.engine-loading{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);padding:20px;background:#071420e8;border:1px solid #a98a57;border-radius:12px;text-align:center;display:grid;gap:10px;min-width:210px;pointer-events:auto}.loading-exit{position:absolute;top:12px;right:12px;pointer-events:auto}
+#pieces .field.owned{border-color:#82edff;box-shadow:inset 0 0 13px #17bce997,0 0 6px #2acada}
+#pieces .field.enemy-owned{border-color:#f58b7c;box-shadow:inset 0 0 13px #e35a6977}
+#pieces .field .ctrl{position:absolute;left:5%;top:5%;background:#081422d9;color:#ffe1a7;font:600 clamp(8px,2.8cqh,12px)/1.2 -apple-system,sans-serif;padding:2px 5px;border-radius:4px}
+#pieces .field span{white-space:normal;overflow-wrap:anywhere;padding:2px 4px;font-size:clamp(10px,3.4cqh,15px)}
+#pieces .piece{z-index:4}
+#pieces .piece.exhausted img{inset:auto;top:50%;left:50%;width:var(--card-w);height:var(--card-h);transform:translate(-50%,-50%) rotate(90deg);filter:grayscale(1) brightness(.74);outline-color:#8a9cab;box-shadow:0 2px 0 #647386,0 2px 6px #000}
+#pieces .piece.unit-picked img{outline:2px solid #8cf8f9;box-shadow:0 0 14px #29e5dc}
+#pieces .unit-damage,#pieces .unit-stun{position:absolute;top:-3px;left:-3px;font:700 11px/1.1 sans-serif;background:#771d28;color:white;padding:2px;border-radius:4px}
+#pieces .unit-stun{left:auto;right:-3px;background:#81531c}
+#canvas.live+#pieces .sockets{display:flex!important}
+#pieces .sockets{width:24%;gap:2px;justify-content:center;z-index:3}
+#pieces .sockets i{flex:0 1 8%;width:8%;max-width:12px}
+#pieces .zonelabel{position:absolute;transform:translate(-50%,-50%);z-index:5;border:1px solid #a89164a0;background:#0b1724d9;color:#e4d0a5;border-radius:4px;font-size:clamp(9px,3cqh,11px);padding:2px 4px;white-space:nowrap}
+#pieces .spot{z-index:8}
+#hud .foehand b{position:absolute;right:-16px;bottom:0;font-size:13px;background:#0d1b2d;color:#ffe5b6;padding:2px 6px;border-radius:6px}
+#hud .hand .legal{outline:1px solid #6bead0}
+#hud .hand .legal:after{content:'';position:absolute;bottom:0;left:10%;right:10%;height:3px;background:#8ff6d7;box-shadow:0 0 9px #57ecb9}
+#hud .who span:last-child{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#hud .feed{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.25}
+.battle-banner{position:absolute;z-index:12;left:50%;top:44%;transform:translate(-50%,-50%);padding:10px 28px;background:linear-gradient(90deg,transparent,#07101de8 12%,#192b40ec 50%,#07101de8 88%,transparent);border-block:1px solid #c8a368;color:#f6d49c;font-weight:800;letter-spacing:.08em;font-size:clamp(14px,4cqh,23px);white-space:nowrap;pointer-events:none;animation:bannerLive 1.15s both}
+.battle-banner.spell{color:#e8c4ff;border-color:#bb87ff}.battle-banner.score{color:#91ffdb;border-color:#91ffdb}
+@keyframes bannerLive{0%{opacity:0;transform:translate(-50%,-42%) scale(.9)}18%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-68%)}}
+.damage-pop{position:absolute;color:#ff8a8a;text-shadow:0 2px 3px #000;font-size:24px;font-weight:bold;z-index:17;pointer-events:none;animation:damageLive .7s both}
+@keyframes damageLive{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-45px)}}
+.resource-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.resource-stats div{background:#13263b;border:1px solid #5b6575;padding:10px;border-radius:8px;display:grid;gap:3px}.resource-stats b{font-size:20px;color:#eace99}.resource-runes{display:flex;flex-wrap:wrap;gap:4px}.resource-runes span{background:var(--r);color:#071323;border-radius:5px;padding:6px;font-weight:bold}.resource-runes .exhausted{opacity:.45}.battle-listcard{display:flex;align-items:center;justify-content:start;gap:12px;text-align:left;min-height:58px}.battle-listcard img{width:35px;height:49px;object-fit:contain}.sheet .readcard>img{width:100%;max-height:40cqh;object-fit:contain}
+#hud .feed{display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;gap:1px}
+#hud .feed strong{flex-shrink:0}
+#hud .feed span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.portrait-match #hud .foehand{left:29%;max-width:40%}
+.portrait-match #hud .foehand img{margin-inline:-6px}
+.portrait-match #hud .foehand b{right:-8px}
+.portrait-match #pieces .zonelabel{font-size:10px}
+@media(orientation:landscape) and (max-height:500px){#hud .feed span{-webkit-line-clamp:2;font-size:12px}}
+/* Fixed-size, centered portrait crops. The text area is the only flexible child. */
+.sheet .deck-picker-item{display:flex;align-items:center;gap:12px;min-height:66px;text-align:left}
+.sheet .deck-picker-item>.avatar{display:block;flex:0 0 48px;width:48px;min-width:48px;max-width:48px;height:48px;border-radius:50%;overflow:hidden}
+.sheet .deck-picker-item>.avatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 27%;border-radius:0;transform:scale(1.21);transform-origin:50% 27%}
+.sheet .deck-picker-item>span:not(.avatar):not(.deck-check){flex:1;min-width:0;overflow-wrap:anywhere;gap:4px}
+.sheet .deck-picker-item>.deck-check{flex:0 0 18px;width:18px;text-align:center;color:#f5dd9e}
+.rune-rack{display:grid;gap:4px;padding:5px 6px;width:100%;max-width:148px;background:linear-gradient(145deg,#172e48f7,#081724f7);border:1px solid #ad966b9f;border-radius:7px;color:#ecdfc6;text-align:left;pointer-events:auto;box-shadow:0 2px 6px #0007}
+.rune-info{display:flex;align-items:baseline;gap:4px;white-space:nowrap;line-height:1.1;font-size:11px;font-weight:600}
+.rune-info b{color:#fff4d3;font-variant-numeric:tabular-nums;font-size:13px}
+.rune-info small{margin-left:auto;color:#b0bac7;font-size:10px}
+.rune-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-items:center;min-height:19px}
+.rune-stone{display:grid;place-items:center;aspect-ratio:1;min-width:0;border-radius:5px;border:1px solid #b9cede;font-size:clamp(9px,2.8cqh,12px);line-height:1;font-weight:800;color:#051320}
+.rune-stone.ready{background:var(--domain);box-shadow:inset 0 0 0 1px #ffffff38,0 0 5px var(--domain)}
+.rune-stone.spent{background:#414a58;border-color:#828b98;color:#d0d5dc;box-shadow:none}
+.no-runes{grid-column:1/-1;color:#a8b6c7;font-size:10px}
+#hud .rail:not(.end) .rune-rack{width:calc(100% - 8px);flex-shrink:0}
+body.match:not(.portrait-match) #hud .rail:not(.end) .turn{gap:1px;min-width:0;align-self:center;margin-right:8px}
+body.match:not(.portrait-match) #hud .rail:not(.end) .orb{width:12cqh;height:12cqh;font-size:5.5cqh}
+body.match:not(.portrait-match) #hud .turn>small{font-size:11px}
+#pieces .portrait-rack{position:absolute;left:50%;top:35.3%;transform:translate(-50%,-50%);max-width:none;width:94%;z-index:6;display:flex;align-items:center;gap:5px;min-height:26px;padding:3px 5px}
+#pieces .portrait-rack.ally{top:64.7%}
+.portrait-rack .rune-slots{grid-template-columns:repeat(12,minmax(0,1fr));flex:1;gap:3px;min-width:0}
+.portrait-rack .rune-info{gap:3px;font-size:10px}
+.portrait-rack .rune-info b{font-size:12px}
+.portrait-rack .rune-info small{display:none}
+.portrait-rack .rune-stone{font-size:10px;max-width:19px}
+.resource-runes .exhausted{opacity:1;background:#414a58;color:#e1e5eb;border:1px solid #828b98}
+#pieces .field.focus-field{border-color:#c99dff;box-shadow:inset 0 0 18px #a369e88c,0 0 8px #b797ff}
+@media (orientation:landscape) and (max-height:380px){
+ #hud .rail:not(.end) .rune-rack{padding:3px 4px;gap:3px}
+ #hud .rune-stone{max-width:19px}
+ #hud .rail:not(.end) .orb{width:10cqh;height:10cqh}
+}
+.portrait-rack .rune-info small{display:inline;margin-left:0;font-size:9px}
+/* The portrait racks sit OUTSIDE the mat; landscape retains its HUD rails. */
+body.match.portrait-match #arena{top:calc(var(--ptop) + 28px);bottom:calc(var(--pfoot) + 28px)}
+#hud .portrait-rack{position:absolute;left:calc(var(--safeL) + 10px);right:calc(var(--safeR) + 10px);width:auto;max-width:none;height:25px;min-height:25px;display:flex;align-items:center;gap:5px;padding:3px 5px;z-index:7;border-radius:5px}
+#hud .portrait-rack.rival{top:var(--ptop)}
+#hud .portrait-rack.ally{bottom:var(--pfoot)}
+#hud .portrait-rack .rune-slots{grid-template-columns:repeat(12,minmax(0,1fr))}
+#hud .portrait-rack .rune-info small{font-size:9px}
+.rune-stone{border-radius:5px;position:relative;overflow:visible}
+.rune-stone svg,.resource-runes svg{width:74%;height:74%;display:block;filter:drop-shadow(0 1px 1px #0009)}
+.rune-stone.ready{color:var(--domain);background:radial-gradient(ellipse,#172b41 30%,#040e1c 90%);border-color:var(--domain);box-shadow:inset 0 0 5px color-mix(in srgb,var(--domain),transparent 40%),0 0 6px color-mix(in srgb,var(--domain),transparent 30%)}
+.rune-stone.spent{color:#9ba2ad;background:#343d48;border-color:#78828e;box-shadow:none}
+.rune-stone.rune-animating{visibility:hidden}
+.resource-runes span{display:flex;align-items:center;gap:5px;background:#102338;border:1px solid var(--r);color:var(--r)}
+.resource-runes svg{width:20px;height:20px}
+.resource-runes .exhausted{color:#afb7c3;background:#414a58;border-color:#828b98}
+.rune-burn{position:absolute;z-index:35;pointer-events:none;isolation:isolate;color:var(--domain);transform-origin:center}
+.burn-core{width:100%;height:100%;display:grid;place-items:center;border:1px solid var(--domain);border-radius:5px;background:#081524;box-shadow:0 0 6px var(--domain);animation:runeConsume .54s var(--delay) both}
+.burn-core svg{width:75%;height:75%;filter:drop-shadow(0 0 3px currentColor)}
+.burn-flame{position:absolute;inset:-110% -75% -40%;background:radial-gradient(ellipse at 50% 65%,#fff9c9 3%,#ffc26b 15%,var(--domain) 33%,transparent 67%);filter:blur(2px);mix-blend-mode:screen;opacity:0;animation:runeFlare .54s var(--delay) both}
+.burn-spark{position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:#ffe9b3;box-shadow:0 0 7px var(--domain);opacity:0;animation:runeEmber .5s var(--delay) both;--angle:calc(var(--i) * 60deg)}
+.rune-burn.recycle{animation:runeRecycle .54s var(--delay) both}
+@keyframes runeConsume{0%,10%{color:var(--domain);transform:scale(1);filter:brightness(1)}35%{color:#fff1b5;transform:scale(1.33);filter:brightness(1.8)}68%{color:#b4a8a0;transform:scale(.96);filter:grayscale(.8);box-shadow:0 0 7px #a5a5a5}100%{color:#9ba2ad;background:#343d48;border-color:#78828e;box-shadow:none;transform:scale(1);filter:grayscale(1)}}
+@keyframes runeFlare{0%,6%{opacity:0;transform:translateY(40%) scale(.5)}23%{opacity:1;transform:translateY(0) scale(1.05)}52%{opacity:.7;transform:translateY(-28%) scale(1.25)}100%{opacity:0;transform:translateY(-70%) scale(.5)}}
+@keyframes runeEmber{0%,10%{opacity:0;transform:rotate(var(--angle)) translateX(0)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateX(26px) translateY(-12px) scale(.3)}}
+@keyframes runeRecycle{0%,45%{opacity:1}100%{opacity:0;transform:translateY(-20px) scale(.35)}}
+@media(prefers-reduced-motion:reduce){.burn-core,.burn-flame,.burn-spark,.rune-burn.recycle{animation-duration:.1s}.burn-spark{display:none}}
+/* Season art changes only with the selected cumulative format. */
+#root[data-set="2"]{--lobby-art:url(https://dmc-kenneth.github.io/riftbound-practice/dist/art/season-spirit.webp)}
+#root[data-set="3"]{--lobby-art:url(https://dmc-kenneth.github.io/riftbound-practice/dist/art/season-unleashed.webp)}
+#root[data-set="2"]:before,#root[data-set="3"]:before{background:linear-gradient(#050a12aa,#050a12d9),var(--lobby-art) center/cover}
+#lobby.home[data-set="2"]:before,#lobby.home[data-set="3"]:before{background:linear-gradient(#030911e6 0%,#07132320 26%,#080e1b00 49%,#070e19a0 72%,#050c17 94%),var(--lobby-art) center 43%/cover no-repeat}
+
+/* Explicit, readable fallback in the rare event the retry cannot load art. */
+img.art-unavailable{background:#0b1d32;border:1px solid #c8a76a;color:#f5ddb3;font-size:10px;line-height:1.2;object-fit:contain}
+
+/* Opening hand lives on the arena. No panel frame, no scroll, no duplicate hand. */
+#battle.mulligan-active #hud .hand{visibility:hidden}
+.opening-hand{position:absolute;inset:0;z-index:42;display:grid;grid-template-rows:auto 1fr auto;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 15px) max(12px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(12px,env(safe-area-inset-right,0px));background:linear-gradient(180deg,#040d19de 0%,#07121aa0 30%,#07121a70 62%,#050e19da 100%);box-sizing:border-box;touch-action:none;overflow:hidden}
+.opening-head{align-self:start;width:min(100%,540px);justify-self:center;display:grid;gap:7px;padding:11px 13px 12px;background:linear-gradient(100deg,#0b1c30e8,#071523c9);border-left:2px solid #c6a363;border-bottom:1px solid #ad956552;border-radius:0 8px 8px 0;box-sizing:border-box}
+.opening-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.opening-heading h2{font-size:clamp(18px,5vw,24px);color:#f5deb0;letter-spacing:.05em;margin:0}.opening-count{font-size:14px;color:#eddfba;white-space:nowrap;font-variant-numeric:tabular-nums}
+.opening-head p{font-size:12px;line-height:1.5;color:#cbd8e3;margin:0}.opening-order{font-size:13px;color:#8fe2f2;font-weight:700}
+.opening-fan{position:relative;display:flex;justify-content:center;align-items:center;align-self:center;min-height:0;width:100%;padding-bottom:25px;box-sizing:border-box}
+.opening-card{position:relative;padding:0!important;margin:0 -5px!important;width:min(25.7vw,26vh,155px);flex:0 0 auto;aspect-ratio:560/782;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;cursor:pointer;min-width:0;z-index:2;touch-action:manipulation}
+.opening-card img{display:block;width:100%;height:100%;aspect-ratio:560/782;object-fit:contain;border-radius:7px;box-shadow:0 7px 18px #000d;outline:1px solid #bb9b62;transform:translateY(var(--offset)) rotate(var(--tilt));transition:filter .22s,transform .22s,outline-color .22s}
+.opening-card.replace img{filter:grayscale(1) brightness(.55);outline-color:#a5acb4;transform:translateY(calc(var(--offset) + 13px)) rotate(var(--tilt)) scale(.94)}
+.opening-card span{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;color:white;background:#283344ef;border:1px solid #c2c7ce;padding:4px 7px;border-radius:5px;opacity:0;pointer-events:none;transition:opacity .2s}
+.opening-card.replace span{opacity:1}.opening-card:focus-visible{outline:2px solid #9fe7f0!important;outline-offset:4px}
+.opening-footer{align-self:end;display:grid;gap:10px;justify-items:center;padding:0 5px;color:#d4dbe1;text-align:center}.opening-footer small{font-size:12px}.opening-confirm{width:min(77vw,285px);min-height:49px;font-size:17px;font-weight:800;box-shadow:0 0 24px #d8b86e35}.opening-confirm:disabled{opacity:.75}
+.opening-hand.returning{background:transparent;transition:background .3s}.opening-hand.returning .opening-head,.opening-hand.returning .opening-footer{opacity:0;transition:opacity .2s}.opening-hand.returning .opening-card img{transform:none}
+@media (orientation:landscape){.opening-hand{padding-top:8px;padding-bottom:8px;gap:3px}.opening-head{padding:6px 10px;gap:3px}.opening-heading h2{font-size:17px}.opening-head p{font-size:11px;line-height:1.25}.opening-order{font-size:11px}.opening-card{width:min(18vw,34vh,155px);margin:0 -2px!important}.opening-fan{padding-bottom:5px}.opening-footer{gap:4px}.opening-footer small{font-size:11px}.opening-confirm{min-height:40px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){.opening-card img,.opening-card span{transition:none}}
+
+/* One viewport and one centre line, including inside the iOS preview webview.
+   Size the fixed battle surface from its containing viewport instead of
+   centring a JS-sized rectangle against a possibly different viewport. */
+body.match #root{
+ position:fixed;inset:0;width:auto;height:auto;margin:0;transform:none;
+}
+body.match #battle{
+ --centre-gutter:calc(10px + max(var(--safeL,0px),var(--safeR,0px)));
+}
+body.match.portrait-match #arena,
+body.match.portrait-match #hud .portrait-rack,
+body.match.portrait-match #hud .action{
+ left:var(--centre-gutter);right:var(--centre-gutter);width:auto;
+}
+body.match #hud .hand{
+ left:50%;right:auto;transform:translateX(-50%);justify-content:center;
+}
+body.match.portrait-match #hud .hand{
+ max-width:calc(100% - 2 * var(--centre-gutter));
+}
+/* Keep the enlarged battlefield art centred within its card slot. */
+body.match #pieces .field img{left:50%;transform:translateX(-50%)}
+/* The opening fan is centred independently of the unequal header/footer:
+   the top and bottom tracks share the remaining space equally. */
+.opening-hand{
+ --opening-gutter:max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+ padding-inline:var(--opening-gutter);
+ grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);
+}
+.opening-fan{padding-bottom:0;justify-self:center;align-self:center}
+.opening-card{width:min(24.5cqw,26cqh,155px);margin-inline:-4px!important}
+@media (orientation:landscape){
+ .opening-card{width:min(18cqw,34cqh,155px);margin-inline:-2px!important}
+}
+/* Keep the log summary from becoming a half-visible third line. */
+body.match.portrait-match #hud .feed span{
+ -webkit-line-clamp:1;min-height:0;white-space:nowrap;display:block;text-overflow:ellipsis;
+}
+
+/* Keep BOTH rows of the turn medallion centred even beside a left-aligned
+   phase caption. A one-digit turn must not inherit the caption alignment. */
+#hud .orb{grid-template-columns:1fr;justify-content:center;justify-items:center;align-content:center;text-align:center}
+#hud .orb small,#hud .orb .turn-number{display:block;width:100%;text-align:center;line-height:1.05}
+#hud .orb .turn-number{font-variant-numeric:tabular-nums}
+
+/* Gold uses a compact, separately labelled counter without covering rune symbols. */
+.gold-rack{display:flex;align-items:center;justify-content:flex-end;gap:3px;color:#f3d186;white-space:nowrap;font-size:11px;line-height:1;flex:none}
+.gold-coin{display:grid;place-items:center;width:15px;height:15px;border:1px solid #ffe0a1;border-radius:50%;background:radial-gradient(circle,#ffe6a0,#a2661a);box-shadow:0 0 4px #efbe5a;color:#85500f;font-size:8px;font-style:normal}
+.gold-coin.spent{background:#4c535d;color:#aab1be;border-color:#858b94;box-shadow:none;filter:grayscale(1)}
+.gold-rack b{font-variant-numeric:tabular-nums;font-size:11px}
+#hud .portrait-rack .gold-rack{max-width:52px}
+#hud .portrait-rack:has(.gold-rack) .rune-info small{display:none}
+
+.audio-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.audio-choices button{min-width:0;padding:8px 4px}

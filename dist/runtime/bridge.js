@@ -1,0 +1,75 @@
+/* The v1.3 rule runtime owns all decisions. The host owns presentation only. */
+(()=>{
+'use strict';
+const host=()=>parent.royalRuntime,copy=x=>JSON.parse(JSON.stringify(x)),text=x=>{const d=document.createElement('div');d.innerHTML=String(x||'');return d.textContent||''};
+const codes=new Map();
+for(const [id,c] of Object.entries(CARDS))codes.set(c.code.toLowerCase(),'https://dmc-kenneth.github.io/riftbound-practice/dist/art/'+id+'.webp');
+for(const [id,c] of Object.entries(LEGENDS))codes.set(c.code.toLowerCase(),'../art/l-'+id+'.webp');
+for(const [id,c] of Object.entries(BFS))codes.set(c.code.toLowerCase(),'https://dmc-kenneth.github.io/riftbound-practice/dist/art/'+id+'.webp');
+for(const token of Object.keys(TOKEN_INFO))codes.set('token-'+token,'../art/token-'+token+'.webp');
+codes.set('card-back','../art/back.jpg');codes.set('rune-back','../art/rune.jpg');
+cardSrc=code=>codes.get(String(code).toLowerCase())||CARD_PLACEHOLDER;
+cropCardArt=code=>Promise.resolve(cardSrc(code));
+const active=()=>!!(G&&view==='game'&&G.turn===0&&G.phase==='main'&&!G.over&&!busy&&endTurnResolve&&!modalResolve);
+function ability(u){return !!(hasFx(u,'viPump')||hasFx(u,'leeAscetic')||hasFx(u,'sett')||hasFx(u,'udyr')||u.cardId==='ogn111'||u.cardId==='unl160'||(typeof u.loc==='number'&&G.bfs[u.loc].id==='unlbf213')||(FULL_ACT[u.cardId]?.unit))}
+function handOptions(id,idx){const p=P(0),c=CARDS[id],cost=cardCost(p,c),power=cardPowerCost(p,c),ok=active()&&canAffordCard(p,c)&&!p.cantPlay;let choices=[];
+ if(ok){choices=c.type==='unit'?playLocOptions(0,c).filter(o=>o.ok).map(o=>({choice:'loc:'+o.loc,loc:o.loc,label:o.label})):[{choice:'play',loc:c.type==='gear'?'base':'centre',label:c.type==='gear'?'基地':'施放法術'}]}
+ if(active()&&c.timing.includes('hidden'))G.bfs.forEach((b,i)=>{if(b.controller===0&&hiddenIds(p,i).length<(b.id==='ognbf278'?2:1))choices.push({choice:'hide:'+i,loc:i,label:'暗藏 · '+BFS[b.id].zh})})
+ return {id,idx,cost,power,choices};
+}
+// IDs are presentation-only; the rules engine keeps the original rune objects.
+const runeIds=new WeakMap();let runeIdSeq=0;
+const runeId=r=>{if(!runeIds.has(r))runeIds.set(r,++runeIdSeq);return runeIds.get(r)};
+function viewPlayer(p,pi){return {legend:p.legend.id,legendReady:p.legendReady,legendAbility:LEGEND_ACTIVE.includes(p.legend.id)||G.bfs.some(b=>b.id==='sfdbf208'&&b.controller===pi),champion:p.championZone,champReady:!!(p.championZone&&canAffordCard(p,CARDS[p.championZone])),score:p.score,deck:p.mainDeck.length,runeDeck:p.runeDeck.length,handCount:p.hand.length,hand:pi===0?p.hand.map(handOptions):[],runes:p.runes.map(r=>({id:runeId(r),domain:r.domain,ready:r.ready})),energy:p.energyPool||0,spellEnergy:p.energyPoolSpell||0,power:copy(p.powerPool||{}),xp:p.xp||0,gold:p.gold||0,goldExh:p.goldExh||0,trash:[...p.trash],hidden:G.bfs.map((_,i)=>pi===0?[...hiddenIds(p,i)]:hiddenIds(p,i).map(()=>null)),units:p.units.map(u=>({uid:u.uid,cardId:u.cardId,token:u.token||null,name:unitName(u),loc:u.loc,ready:u.ready,might:might(u,G.combat&&G.combat.bf===u.loc?(G.combat.attacker===pi?'atk':'def'):null),damage:u.damage||0,stunned:!!u.stunned,buffs:u.buffs||0,equip:u.equip||0,ability:ability(u)})),gear:p.gear.map((g,i)=>({cardId:g.cardId,idx:i,ready:g.ready,attached:g.attached||null,equip:isEquipment(CARDS[g.cardId]),ability:!!(fxOps(CARDS[g.cardId],'gear').length||(FULL_ACT[g.cardId]&&!FULL_ACT[g.cardId].unit)||['ogn040','ogn081','ogn120','ogn163','ogn204','ogn245'].includes(g.cardId))}))}}
+function snapshot(){if(!G||view!=='game')return null;return {players:[viewPlayer(P(0),0),viewPlayer(P(1),1)],turn:G.turn,turnNo:G.turnNo,phase:G.phase,over:G.over,winner:G.winner,victory:G.victory,canAct:active(),busy,focus:G.focus?{holder:G.focus.holder,kind:G.focus.kind,passes:G.focus.passes}:null,combat:G.combat?{bf:G.combat.bf,attacker:G.combat.attacker}:null,fields:G.bfs.map(b=>({id:b.id,controller:b.controller})),selection:[...selectedUnits],move:moveDests(),logs:G.log.slice(0,160).map(text),tutorial:(typeof tutorial!=='undefined'&&tutorial)?(()=>{const lv=TUT_LEVELS[tutorial.idx],ch=TUT_CHAPTERS[lv.chapter],step=lv.steps[Math.min(tutorial.step,lv.steps.length-1)];return{idx:tutorial.idx,step:tutorial.step,steps:lv.steps.length,chapter:ch.title,lesson:lv.title,objective:lv.objective,text:step?step.text:'',hl:step?step.hl||'':'',done:tutDoneCount(),total:TUT_LEVELS.length,rank:tutRank()}})():null}}
+let queued=false,started=false;function emit(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;try{const g=snapshot();if(g)host()?.state(window,g);else if(started&&view!=='game'&&(G?.over||view==='tutorial'))host()?.exit(window)}catch(e){host()?.error(window,e.message);console.error(e)}})}
+const originalLog=log;log=function(msg){originalLog(msg);emit()};
+render=emit;
+function prompt(){const visible=!!(document.querySelector('#modal').children.length||document.querySelector('#zoom').children.length);host()?.prompt(window,visible);emit()}
+new MutationObserver(prompt).observe(document.querySelector('#modal'),{childList:true,subtree:true});
+new MutationObserver(prompt).observe(document.querySelector('#zoom'),{childList:true,subtree:true});
+const originalShow=showModal;showModal=html=>{originalShow(html);if(uiLang==='en')try{translateDom(document.querySelector('#modal'))}catch(e){};prompt()};
+const oldAnswer=answer;answer=v=>{oldAnswer(v);prompt()};
+showToast=msg=>host()?.toast(window,text(msg));auInit=()=>true;sfx=name=>host()?.sound(window,name);
+const fx=(kind,data={})=>host()?.fx(window,kind,data);
+showVsScreen=async info=>{await fx('versus',{first:info.firstIsMe})};
+fxDrawFlight=(pi,id,idx)=>{if(view==='game'){emit();if(G?.phase==='setup')return;fx('draw',{pi,id:pi===0?id:null,idx})}};
+fxPlayFlight=async(pi,c,o={})=>{await fx('play',{pi,id:o.back?null:c.id,loc:o.loc,kind:o.kind||c.type,fromZone:o.fromZone});return {el:null,rect:null}};
+fxSpellToTrash=()=>{};
+fxPhaseBanner=msg=>{emit();fx('banner',{msg})};
+fxFocusPass=(from,to)=>{emit();fx('focus',{from,to})};
+fxScoreFloat=(pi,bf)=>{emit();fx('score',{pi,bf})};
+fxDamageNum=(uid,amt)=>{emit();fx('damage',{uid,amt})};
+showPlayFx=()=>{};
+playCutscene=async spec=>{emit();await fx('event',{kind:spec.kind,title:text(spec.title||spec.head||spec.kind),label:text(spec.sub||spec.text||'')})};
+// Parent presents the full-arena fan. The engine still returns the selected
+// indexes through ask(), applies actual draws, and waits before starting turns.
+const originalAsk=ask;
+ask=html=>html.includes('prep-screen pre-mull mullscreen')&&host()?.mulligan
+ ?host().mulligan(window,{hand:[...P(0).hand],first:G.first===0}):originalAsk(html);
+const originalRunTurns=runTurns;
+runTurns=async()=>{emit();await host()?.finishMulligan?.(window,[...P(0).hand]);await originalRunTurns()};
+window.royalEngine={
+ start(opts){if(started)return;started=true;formatEnv=opts.env;difficulty=opts.difficulty;uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name;animSpeed='normal';deckPool=[copy(opts.me),copy(opts.foe)];playerDeckIdx=0;aiDeckIdx=1;startGame().catch(e=>{console.error(e);host()?.error(window,e.message)})},
+ inspect(kind,id){window.showZoom(kind,id);prompt()},
+ startTutorial(idx,opts={}){if(started)return;started=true;formatEnv=opts.env||formatEnv;difficulty='easy';uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name||social.nickname;animSpeed='normal';if(opts.bypass&&idx>0&&!tutProgress.done.includes(idx-1))tutProgress.done.push(idx-1);Promise.resolve(window.startTutorial(idx)).catch(e=>{console.error(e);host()?.error(window,e.message)})},
+ action(name,arg){if(!active())return;
+  let result;switch(name){
+   case 'play':{if(P(0).hand[arg.idx]!==arg.id)return;const h=handOptions(P(0).hand[arg.idx],arg.idx);if(h.id!==arg.id||!h.choices.some(c=>c.choice===arg.choice))return;handSel={idx:arg.idx,id:h.id};result=window.handSelConfirm(arg.choice);break}
+   case 'select':clearHandSel();window.toggleUnit(arg);break;
+   case 'clear':selectedUnits.clear();render();break;
+   case 'move':if(moveDests().includes(arg))result=window.moveSelected(arg);break;
+   case 'end':result=window.endTurn();break;
+   case 'legend':result=window.useLegend();break;
+   case 'champion':result=window.playChampion();break;
+   case 'unit':result=window.unitAbility(arg);break;
+   case 'equip':result=window.equip(arg);break;
+   case 'gear':result=window.gearAbility(arg);break;
+   case 'undying':result=window.playUndying();break;
+  }
+  Promise.resolve(result).catch(e=>{console.error(e);host()?.error(window,e.message)});emit();
+ }
+};
+let lastTutStep=-1;setInterval(()=>{const st=(typeof tutorial!=='undefined'&&tutorial)?tutorial.idx*100+tutorial.step:-1;if(st!==lastTutStep){lastTutStep=st;emit()}},300);
+host()?.ready(window);
+})();

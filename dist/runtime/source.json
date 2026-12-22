@@ -1,0 +1,16 @@
+{
+  "commit": "755e071",
+  "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
+  "runtime_sha256": "ec9b8b463629d5c95621497f05162f9ad8beb11310855eb2366d2f54a5bab3b0",
+  "patches": [
+    "uncontested-showdown-focus-344.2",
+    "unoccupied-battlefield-control-187.4.c-323.6",
+    "same-turn-score-gate-471.1-purpose-power-and-standard-move",
+    "owner-aware-locations-and-scoped-spell-targets",
+    "audit-token-minimum-might-accelerate-burnout-target-choice-hidden-scope-moves",
+    "audit-guard-nested-draws-hidden-payment-generic-spell-targets-and-mandatory-costs",
+    "gold-payment-choice-and-card-sharp-optional-both-players",
+    "imperial-decree-turn-long-delayed-damage-trigger-and-combat-cleanup",
+    "charm-any-enemy-move-and-cancel-target-refund"
+  ]
+}

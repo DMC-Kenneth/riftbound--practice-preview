@@ -1,0 +1,218 @@
+const pieces=$('#pieces'),hud=$('#hud'),canvas=$('#canvas')
+let engineState='cold',engine,game,frame=null,selected=-1,drag=null,holdTimer,seq=0,portrait=false,lastSize=''
+window.unpackForge=async()=>{let r=await fetch((window.__ASSET_BASE__||'')+'kernel.bin');if(!r.ok)throw Error('Engine data unavailable');return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':'application/wasm'}})}
+window.royalReady=()=>{engineState='3d';canvas.classList.add('live');window.royalInput?.('live_rules');syncArenaLayout();sync3DState();if(battle.hidden)window.royalInput?.('hide')}
+function init3D(){
+ if(engineState!=='cold'){window.royalInput?.('show');return}
+ engineState='pending'
+ const fail=e=>{console.warn('Using illustrated board',e);canvas.classList.remove('live');engineState='plate'}
+ if(!window.DecompressionStream||!window.WebAssembly)return fail('Compatibility')
+ let script=document.createElement('script');script.src=(window.__ASSET_BASE__||'')+'forge.js?rev=responsive5';script.onerror=fail;script.onload=async()=>{
+ try{
+ if(Engine.getMissingFeatures({threads:false}).length)throw Error('WebGL2 unavailable')
+ engine=new Engine({executable:'forge',mainPack:(window.__ASSET_BASE__||'')+'forge.pck',canvas,canvasResizePolicy:0,focusCanvas:false,ensureCrossOriginIsolationHeaders:false,fileSizes:{'forge.pck':1818076,'forge.wasm':32012415},onExit:fail,onAbort:fail})
+ await engine.startGame()
+ }catch(e){fail(e)}}
+ document.body.append(script)
+}
+// Keep the browser coordinate space upright. The arena reflows, rather than
+// rotating the entire touch surface when the iPhone changes direction.
+function syncArenaLayout(){
+ if(engineState!=='3d'||!window.royalInput)return
+ let w=pieces.clientWidth,h=pieces.clientHeight
+ if(w&&h)window.royalInput('layout',portrait?Math.min(1,w/h/(1280/600)):0)
+}
+function sync3DState(){if(game&&engineState==='3d')window.royalInput?.('state',game.turn,game.focus?game.focus.holder:-1,game.fields.filter(f=>f.controller===0).length,game.fields.filter(f=>f.controller===1).length)}
+function resize(){
+ if(battle.hidden)return
+ let w=innerWidth,h=innerHeight,next=h>w
+ const size=w+'x'+h
+ if(size===lastSize)return
+ lastSize=size
+ let changed=next!==portrait
+ portrait=next
+ document.body.classList.toggle('portrait-match',portrait)
+ root.style.setProperty('--safeL','env(safe-area-inset-left,0px)')
+ root.style.setProperty('--safeR','env(safe-area-inset-right,0px)')
+ root.style.setProperty('--safeT','env(safe-area-inset-top,0px)')
+ root.style.setProperty('--safeB','env(safe-area-inset-bottom,0px)')
+ for(let [k,v] of Object.entries({w:w+'px',h:h+'px',rot:'0deg',ah:Math.min(h*.96,w/1.77)+'px'}))root.style.setProperty('--'+k,v)
+ if(drag)cancelDrag()
+ if(game){
+  // Complete in-flight visual transitions safely; the existing demo state and
+  // pending turn actions remain intact across viewport changes.
+  battle.querySelectorAll('.fly').forEach(n=>n.getAnimations().forEach(a=>a.cancel()))
+  if(changed){resetRuneBurns();paint()}else layoutPieces()
+ }
+ syncArenaLayout()
+}
+window.addEventListener('resize',resize)
+window.visualViewport?.addEventListener('resize',resize)
+window.addEventListener('orientationchange',()=>requestAnimationFrame(resize))
+function pos(ev){let b=root.getBoundingClientRect();return {x:ev.clientX-b.left,y:ev.clientY-b.top}}
+function center(n){let a=n.getBoundingClientRect();return pos({clientX:a.left+a.width/2,clientY:a.top+a.height/2})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),validFrame=w=>frame&&frame.contentWindow===w&&!battle.hidden;
+const send=(n,a)=>{if(!game?.canAct)return;closeSheet();selected=-1;frame?.contentWindow?.royalEngine?.action(n,a)};
+const title=k=>k?.startsWith('token-')?({recruit:tr('侍從','Recruit'),sand:tr('沙兵','Sand Soldier'),sprite:tr('精靈','Sprite'),bird:tr('戰鷹','Bird'),mech:tr('機甲','Mech'),reflection:tr('映像','Reflection'),gold:tr('金幣','Gold')}[k.slice(6)]||k):k==='back'?tr('暗藏牌','Hidden card'):(DB[k]?titleOf(k):k);
+const cardPic=k=>k==='back'?'<img src="art/back.jpg" alt="" draggable="false">':img(k);
+const area=(loc)=>loc==='base'?{x:portrait?50:53.5,y:portrait?71.5:82,w:portrait?96:32,h:portrait?17.2:28}:loc==='centre'?{x:50,y:50,w:96,h:30}:{x:(Number(loc)+.5)*100/Math.max(1,game?.fields.length||2),y:50,w:100/Math.max(1,game?.fields.length||2)-4,h:portrait?25:30};
+const at=(a)=>'left:'+a.x+'%;top:'+a.y+'%;width:'+a.w+'%;height:'+a.h+'%';
+const point=(x,y)=>({x:pieces.offsetWidth*x/100+pieces.getBoundingClientRect().left-root.getBoundingClientRect().left,y:pieces.offsetHeight*y/100+pieces.getBoundingClientRect().top-root.getBoundingClientRect().top});
+let previous=null,starting=false;
+let battleOpts=null;
+function startBattle(opts=null){
+ battleOpts=opts;
+ if(opts&&opts.tutorial!=null){const yi=DECKS.findIndex(d=>d.id==='masteryi'),ga=DECKS.findIndex(d=>d.id==='garen');if(yi>=0)me=yi;if(ga>=0)foe=ga}
+ const a=record(me),b=record(foe);
+ if(!opts?.tutorial&&opts?.tutorial!==0&&[a,b].some(d=>!d||validateDeck(d).length||!deckInEnv(d,formatEnv))){notify(tr('請先完成牌組驗證','Complete deck validation first'));return}
+ window.royalAudio?.battle(true);cancelOpeningHand();resetRuneBurns();++seq;frame?.remove();frame=null;game=previous=null;selected=-1;starting=true;closeSheet();lobby.hidden=true;document.body.classList.add('match');battle.hidden=false;lastSize='';resize();init3D();
+ pieces.innerHTML='';hud.innerHTML='<div class="engine-loading"><b>'+tr('準備戰場','Preparing arena')+'</b><small>'+tr('載入原版規則及 AI','Loading original rules and AI')+'</small></div><div class="loading-exit">'+btn(tr('返回','Back'),'leave()')+'</div>';
+ let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='runtime/index.html?rev=tut1';battle.append(f);
+ const token=seq;setTimeout(()=>{if(seq===token&&starting)notify(tr('載入需時，請稍候或返回重試','Loading is taking longer; wait or retry'))},12000);
+}
+function leave(){
+ guideIdx=null;battle.querySelector('.guide-coach')?.remove();
+ window.royalAudio?.battle(false);cancelOpeningHand();resetRuneBurns();++seq;starting=false;frame?.remove();frame=null;cancelDrag();closeSheet();game=previous=null;selected=-1;battle.hidden=true;window.royalInput?.('hide');document.body.classList.remove('match','portrait-match');lastSize='';lobby.hidden=false;
+ battle.querySelectorAll('.fly,.glowbox,.versusFlash,.battle-banner,.damage-pop').forEach(n=>n.remove());hud.innerHTML=pieces.innerHTML='';go('home')
+}
+window.royalRuntime={
+ sound(w,name){if(validFrame(w))window.royalAudio?.play(name)},
+ mulligan(w,data){return showOpeningHand(w,data)},
+ finishMulligan(w,ids){return finishOpeningHand(w,ids)},
+ ready(w){if(!validFrame(w))return;starting=false;if(battleOpts&&battleOpts.tutorial!=null)w.royalEngine.startTutorial(battleOpts.tutorial,{env:formatEnv,name:username,en,bypass:!!battleOpts.bypass});else w.royalEngine.start({me:record(me),foe:record(foe),env:formatEnv,difficulty:['easy','normal','hard'][diff],name:username,en})},
+ state(w,g){if(!validFrame(w))return;const old=game,rects=new Map([...pieces.querySelectorAll('[data-uid]')].map(n=>[n.dataset.uid,n.getBoundingClientRect()]));collectRuneBurns(old,g);if(g.over&&!old?.over)window.royalAudio?.play(g.winner===0?"victory":"defeat");game=g;if(selected>=g.players[0].hand.length||old&&old.players[0].hand[selected]?.id!==g.players[0].hand[selected]?.id||!g.canAct)selected=-1;paint();sync3DState();animateUnits(old,g,rects);previous=old},
+ prompt(w,on){if(!validFrame(w))return;frame.classList.toggle('prompting',on);frame.setAttribute('aria-hidden',String(!on));if(on){cancelDrag();closeSheet()}},
+ toast(w,msg){if(validFrame(w))notify(msg)},
+ exit(w){if(validFrame(w))leave()},
+ error(w,msg){if(validFrame(w)){console.error('Rule runtime:',msg);notify(tr('規則引擎遇到錯誤：','Rule engine error: ')+msg);if(!game){hud.innerHTML='<div class="engine-loading">'+tr('載入失敗，請重試','Could not load match. Retry.')+btn(tr('返回','Back'),'leave()')+'</div>'}}},
+ async fx(w,kind,d){if(!validFrame(w))return;await effect(kind,d)}
+};
+function animateUnits(old,g,rects){
+ if(!old)return;for(const pi of [0,1])for(const u of g.players[pi].units){
+  const prev=old.players[pi].units.find(x=>x.uid===u.uid),el=pieces.querySelector('[data-uid="'+u.uid+'"]');
+  if(!el)continue;
+  if(prev&&prev.loc!==u.loc&&rects.has(String(u.uid))){const a=rects.get(String(u.uid)),b=el.getBoundingClientRect();el.animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale(1.13)',zIndex:9},{transform:'translate(0,0) scale(1)',zIndex:4}],{duration:410,easing:'cubic-bezier(.2,.8,.2,1)'})}
+  else if(!prev)el.animate([{opacity:.3,transform:'scale(1.24)'},{opacity:1,transform:'scale(1)'}],{duration:380,easing:'ease-out'});
+ }
+}
+function menu(){let state=engineState==='3d'?'Godot 3D':engineState==='pending'?tr('3D 載入中','Loading 3D'):tr('相容模式','Compatibility mode');sheet(tr('對戰選單','Duel menu'),'<small>'+state+' · '+tr('v1.4 原版規則引擎','v1.4 original rule engine')+'</small>'+btn(tr('返回戰場','Resume'),'closeSheet()','gold')+btn(tr('音樂及音效','Music & sound'),'audioSettings(true)')+btn(tr('重新對戰','Rematch'),'startBattle()')+btn(tr('離開對戰','Return home'),'leave()'))}
+function showLog(){sheet(tr('戰況紀錄','Duel log'),game?.logs.map(s=>'<div class="logrow"><span>'+escapeText(s)+'</span></div>').join('')||'—')}
+function zoom(k){
+ if(!k||k==='back')return;
+ if(k.startsWith('token-'))frame?.contentWindow?.royalEngine?.inspect('token',k.slice(6));
+ else if(k.startsWith('l-'))frame?.contentWindow?.royalEngine?.inspect('legend',k.slice(2));
+ else if(BFS[k])frame?.contentWindow?.royalEngine?.inspect('bf',k);
+ else frame?.contentWindow?.royalEngine?.inspect('card',k)
+}
+function cardList(ids){return '<div class="cardgrid">'+ids.map(k=>btn(cardPic(k),`zoom('${k}')`,'',escapeText(title(k)))).join('')+'</div>'}
+const domainColors={Fury:'#f05a65',Calm:'#55d99a',Mind:'#65baff',Body:'#f99a47',Chaos:'#ba8dff',Order:'#f7d362'};
+// Each token corresponds to one real rune in the original rules snapshot.
+const runeBurns=new Map();
+let runeTail=[0,0];
+const runeNode=id=>battle.querySelector('[data-rune="'+id+'"]');
+function resetRuneBurns(){for(const item of runeBurns.values()){clearTimeout(item.timer);item.overlay.remove()}runeBurns.clear();runeTail=[0,0];battle.querySelectorAll('.rune-animating').forEach(n=>n.classList.remove('rune-animating'))}
+// The overlay is independent of HUD repaints, so every individual burn completes even
+// while an AI action, flight, prompt, or other render happens.
+function collectRuneBurns(old,next){
+ if(!old)return;
+ const now=performance.now(),rect=root.getBoundingClientRect();
+ for(const pi of [0,1]){
+  const nextIds=new Map(next.players[pi].runes.map(r=>[r.id,r]));
+  const changed=old.players[pi].runes.filter(r=>{const n=nextIds.get(r.id);return !n||r.ready&&!n.ready});
+  for(const r of changed){
+   const n=nextIds.get(r.id),node=runeNode(r.id);
+   if(!node||runeBurns.has(r.id))continue;
+   const box=node.getBoundingClientRect(),overlay=document.createElement('div');
+   overlay.className='rune-burn '+(!n?'recycle':'');
+   overlay.style.cssText='left:'+(box.left-rect.left)+'px;top:'+(box.top-rect.top)+'px;width:'+box.width+'px;height:'+box.height+'px;--domain:'+domainColors[r.domain];
+   overlay.innerHTML='<div class="burn-core">'+runeSym(r.domain)+'</div><i class="burn-flame"></i>'+Array.from({length:6},(_,i)=>'<i class="burn-spark" style="--i:'+i+'"></i>').join('');
+   const delay=Math.max(0,runeTail[pi]-now);runeTail[pi]=now+delay+210;
+   overlay.style.setProperty('--delay',delay+'ms');battle.append(overlay);const soundSeq=seq;setTimeout(()=>{if(soundSeq===seq)window.royalAudio?.play(n?'rune':'recycle')},delay);
+   const item={overlay,timer:null};runeBurns.set(r.id,item);
+   item.timer=setTimeout(()=>{overlay.remove();if(runeBurns.get(r.id)===item){runeBurns.delete(r.id);runeNode(r.id)?.classList.remove('rune-animating')}},delay+560);
+  }
+ }
+}
+function runeRack(pi,onBoard=false){
+ const player=game.players[pi],runes=player.runes,n=runes.filter(r=>r.ready).length,spent=runes.length-n;
+ const name=tr(pi?'對手符文':'我的符文',pi?'Opponent runes':'My runes');
+ const gold=player.gold||0,exh=player.goldExh||0;
+ const label=name+' · '+n+' '+tr('可用','ready')+' / '+spent+' '+tr('已用','spent')+' · '+tr('金幣','Gold')+' '+gold+'/'+(gold+exh);
+ const coins=(gold+exh)>0?`<span class="gold-rack" title="${tr('金幣（活躍／總數）','Gold (ready / total)')}"><i class="gold-coin ${gold?'':'spent'}">◆</i><b>${gold}/${gold+exh}</b></span>`:'';
+ return `<button type="button" class="rune-rack ${onBoard?'portrait-rack '+(pi?'rival':'ally'):''}" onclick="resourceMenu(${pi})" aria-label="${label}"><span class="rune-info"><span>${tr('符文','Runes')}</span><b>${n}/${runes.length}</b><small>${spent} ${tr('已用','spent')}</small></span><span class="rune-slots">${runes.map(r=>`<span class="rune-stone ${r.ready?'ready':'spent'} ${runeBurns.has(r.id)?'rune-animating':''}" data-rune="${r.id}" style="--domain:${domainColors[r.domain]||'#bfc5cf'}" title="${domainName(r.domain)} · ${tr(r.ready?'可用':'已用',r.ready?'Ready':'Spent')}">${runeSym(r.domain)}</span>`).join('')||'<small class="no-runes">'+tr('未導引','None')+'</small>'}</span>${coins}</button>`
+}
+function resourceMenu(pi=0){let p=game.players[pi];sheet(tr(pi?'對手資源':'我的資源',pi?'Opponent resources':'My resources'),'<div class="resource-stats">'+[ [tr('主牌','Deck'),p.deck],[tr('符文堆','Rune deck'),p.runeDeck],[tr('活躍符文','Ready runes'),p.runes.filter(r=>r.ready).length+'/'+p.runes.length],[tr('經驗','XP'),p.xp],[tr('金幣（活躍／休眠）','Gold (ready / exhausted)'),p.gold+'/'+p.goldExh],[tr('額外能量','Extra energy'),p.energy],[tr('法術能量','Spell energy'),p.spellEnergy] ].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><div class="resource-runes">'+p.runes.map(r=>'<span style="--r:'+domainColors[r.domain]+'" class="'+(r.ready?'':'exhausted')+'">'+runeSym(r.domain)+' '+domainName(r.domain)+'</span>').join('')+'</div><p>'+tr('棄牌','Discard')+' · '+p.trash.length+'</p>'+cardList(p.trash.slice().reverse()))}
+function actionMenu(){let p=game.players[0],h=game.players[0].hand;sheet(tr('可用行動','Actions'),(p.champion?btn(tr('打出指定英雄','Play champion')+' · '+escapeText(title(p.champion)),"send('champion')",'gold'):'')+(p.legendAbility?btn(tr('使用傳奇異能','Legend ability'),"send('legend')"):'')+(p.trash.includes('unl025')?btn(tr('不死軍團','Play from discard'),"send('undying')"):'')+p.units.filter(u=>u.ability).map(u=>btn(tr('異能','Ability')+' · '+escapeText(u.name),"send('unit',"+u.uid+")")).join('')+p.gear.map(g=>(g.equip?btn(tr('裝備','Equip')+' · '+escapeText(title(g.cardId)),"send('equip',"+g.idx+")"):'')+(g.ability?btn(tr('使用異能','Ability')+' · '+escapeText(title(g.cardId)),"send('gear',"+g.idx+")"):'')).join('')+'<h3>'+tr('手牌','Hand')+' · '+h.length+'</h3>'+h.map((c,i)=>btn(cardPic(c.id)+'<span>'+escapeText(title(c.id))+' · '+c.cost+(c.power?' + '+c.power:'')+'</span>',`handMenu(${i})`,'battle-listcard')).join(''))}
+function handMenu(i){let c=game.players[0].hand[i];if(!c)return;sheet(escapeText(title(c.id)), '<div class="readcard">'+cardPic(c.id)+'<div class="stack"><p>'+escapeText(CARDS[c.id]?.text||DB[c.id]?.text||'')+'</p><p>'+tr('能量','Energy')+' '+c.cost+(c.power?' · '+tr('符能','Power')+' '+c.power:'')+'</p></div></div>'+c.choices.map(o=>btn(escapeText(choiceLabel(o)),`playChoice(${i},'${o.choice}')`,'gold')).join('')+(c.choices.length?'':'<small>'+tr('現時沒有合法出牌位置或費用不足。','No legal play or insufficient resources right now.')+'</small>'))}
+function choiceLabel(o){if(o.choice.startsWith('hide:'))return tr('暗藏','Hide')+' · '+title(game.fields[o.loc].id);if(o.loc==='centre')return tr('施放法術','Cast spell');if(o.loc==='base')return tr('打出到基地','Play to base');return tr('打出到','Play to ') + title(game.fields[o.loc].id)}
+function playChoice(i,choice){const c=game?.players[0].hand[i];if(c&&c.choices.some(o=>o.choice===choice))send('play',{idx:i,id:c.id,choice})}
+function unitMenu(pi,uid){let u=game.players[pi].units.find(u=>u.uid===uid);if(!u)return;let k=u.token?'token-'+u.token:u.cardId;sheet(escapeText(u.name),'<div class="readcard">'+cardPic(k)+'<div class="stack"><p>'+tr('戰力','Might')+' '+u.might+' · '+(u.ready?tr('活躍','Ready'):tr('休眠','Exhausted'))+(u.damage?' · '+tr('受傷','Damage')+' '+u.damage:'')+'</p>'+btn(tr('卡牌詳情','Card details'),`closeSheet();zoom('${k}')`)+'</div></div>'+(pi===0&&game.canAct?(u.ready?btn(tr('選擇單位移動','Select to move'),`send('select',${uid})`,'gold'):'')+(u.ability?btn(tr('使用異能','Use ability'),`send('unit',${uid})`,'gold'):''):''))}
+function zoneMenu(pi,loc){let p=game.players[pi],units=p.units.filter(u=>u.loc===loc);sheet(loc==='base'?tr('基地','Base'):title(game.fields[loc].id),units.map(u=>btn(cardPic(u.token?'token-'+u.token:u.cardId)+'<span>'+escapeText(u.name)+' · '+u.might+(u.ready?'':' · '+tr('休眠','Exhausted'))+'</span>',`unitMenu(${pi},${u.uid})`,'battle-listcard')).join('')+(loc==='base'?p.gear.map(g=>btn(cardPic(g.cardId)+'<span>'+escapeText(title(g.cardId))+'</span>',`gearMenu(${pi},${g.idx})`,'battle-listcard')).join(''):cardList(p.hidden[loc].map(k=>k||'back')))||'<p>'+tr('空區域','Empty zone')+'</p>')}
+function gearMenu(pi,i){let g=game.players[pi].gear[i];if(!g)return;sheet(escapeText(title(g.cardId)),cardPic(g.cardId)+btn(tr('卡牌詳情','Card details'),`closeSheet();zoom('${g.cardId}')`)+(pi===0&&game.canAct?(g.equip?btn(tr('裝備','Equip'),`send('equip',${i})`,'gold'):'')+(g.ability?btn(tr('使用異能','Use ability'),`send('gear',${i})`,'gold'):''):''))}
+function layoutPieces(){const w=pieces.clientWidth,h=pieces.clientHeight;if(!w||!h)return;for(const p of pieces.querySelectorAll('.piece')){
+ const exhausted=p.classList.contains('exhausted'),ch=Math.min(h*Number(p.dataset.h)/100,w*Number(p.dataset.mw)/100*(exhausted?1:782/560)),cw=ch*560/782,bw=exhausted?ch:cw,bh=exhausted?cw:ch;
+ p.style.width=bw+'px';p.style.height=bh+'px';p.style.setProperty('--card-w',cw+'px');p.style.setProperty('--card-h',ch+'px');p.style.left=(w*Number(p.dataset.x)/100-bw/2)+'px';p.style.top=(h*Number(p.dataset.y)/100-bh/2)+'px';
+}}
+if(window.ResizeObserver)new ResizeObserver(()=>{layoutPieces();syncArenaLayout()}).observe(pieces);
+function paint(){
+ if(!game)return;const g=game,p=g.players[0],a=g.players[1],where=(x,y)=>`style="left:${x}%;top:${y}%"`,inset=(x,y,w,h)=>`<i class="inlay" style="${at({x,y,w,h})}"></i>`;
+ const fig=(k,x,y,pi,opts={})=>`<button class="piece ${opts.ready===false?'exhausted':''} ${g.selection.includes(opts.uid)?'unit-picked':''}" data-card="${k}" data-owner="${pi}" data-kind="${opts.kind||'card'}" ${opts.uid!=null?'data-uid="'+opts.uid+'"':''} ${opts.idx!=null?'data-gear="'+opts.idx+'"':''} aria-label="${escapeText(title(k)+(opts.might!=null?' · '+opts.might:'')+(opts.ready===false?' · '+tr('休眠','Exhausted'):''))}" data-x="${x}" data-y="${y}" data-h="${opts.h|| (portrait?14:22)}" data-mw="${opts.mw||(portrait?15:9)}" style="--side:${pi?'var(--red)':'var(--t)'}">${cardPic(k)}${opts.might!=null?'<em>'+opts.might+'</em>':''}${opts.damage?'<i class="unit-damage">−'+opts.damage+'</i>':''}${opts.stunned?'<i class="unit-stun">✦</i>':''}</button>`;
+ const pile=(x,y,n,pi,kind,label)=>`<button class="stackbtn ${kind}" aria-label="${label} ${n}" data-pile="${pi}:${kind}" ${where(x,y)} onclick="resourceMenu(${pi})">${kind==='ash'?ico('decks'):'<img alt="" src="art/'+kind+'.jpg">'}<span>${n}</span></button>`;
+ let board='<i class="seal"><img src="art/icon-192.png" alt=""></i>';
+ const rows=(list,cx,y,width,pi,ht)=>{if(!list.length)return '';const step=Math.min(portrait?14:8.6,width/Math.max(1,list.length)),start=cx-(list.length-1)*step/2;return list.map((u,i)=>fig(u.token?'token-'+u.token:u.cardId,start+i*step,y,pi,{...u,h:ht,mw:Math.min(portrait?13:8.4,step*.98)})).join('')};
+ for(let i=0;i<g.fields.length;i++){const f=g.fields[i],z=area(i);board+=`<button class="field ${f.controller===0?'owned':f.controller===1?'enemy-owned':''} ${g.focus?.kind==='showdown'&&g.combat?.bf===i?'focus-field':''}" data-field="${i}" style="${at(z)}" onclick="fieldTap(${i})">${img(f.id)}<span>${escapeText(title(f.id))}</span><small class="ctrl">${f.controller===0?tr('我方','You'):f.controller===1?'AI':tr('中立','Neutral')}</small></button>`;
+  for(let pi of [1,0]){let q=g.players[pi],y=pi?44:56,units=q.units.filter(u=>u.loc===i);let hidden=q.hidden[i];let list=[...hidden.map(k=>({cardId:'back',ready:true,kind:'hidden'})),...units];board+=rows(list,z.x,y,z.w*.87,pi,portrait?11:13)}}
+ for(const pi of [1,0]){let q=g.players[pi],x=v=>pi?100-v:v,y=portrait?(pi?10.3:89.7):(pi?18:82),by=portrait?(pi?28.5:71.5):(pi?21:79),bX=portrait?50:x(53.5),bw=portrait?96:32;
+  if(portrait){board+=[10,30,50,70,90].map(v=>inset(x(v),y,17.6,17.7)).join('')+inset(50,by,96,17.2)}
+  else board+=[7.7,19.2,30.7,53.5,80.8,92.3].map((v,n)=>inset(x(v),y,n===3?32:10.3,28)).join('');
+  board+=pile(x(portrait?10:7.7),y,q.deck,pi,'back',tr('主牌','Deck'))+pile(x(portrait?70:80.8),y,q.runeDeck,pi,'rune',tr('符文堆','Rune deck'))+pile(x(portrait?90:92.3),y,q.trash.length,pi,'ash',tr('棄牌','Discard'));
+  board+=fig('l-'+q.legend,x(portrait?30:19.2),y,pi,{kind:'legend',ready:q.legendReady,h:portrait?14:23});
+  if(q.champion)board+=fig(q.champion,x(portrait?50:30.7),y,pi,{kind:'champion',h:portrait?14:23});
+  const units=q.units.filter(u=>u.loc==='base'),gears=q.gear.filter(v=>!v.attached).map(v=>({...v,kind:'gear'}));
+  board+=rows([...units,...gears],bX,by,bw*.88,pi,portrait?13:19);
+  board+=`<button class="zonelabel" style="left:${portrait?13:bX}%;top:${by+(portrait?(pi?-7:7):(pi?-10:10))}%" onclick="zoneMenu(${pi},'base')">${tr('基地','Base')} · ${units.length}${q.gear.length?' / '+q.gear.length:''}</button>`
+ }
+ const choices=selected>=0?p.hand[selected]?.choices||[]:[];
+ const spots=choices.filter((o,i)=>choices.findIndex(x=>x.loc===o.loc)===i);
+ board+=spots.map(o=>`<button class="spot" data-drop="${o.loc}" style="${at(area(o.loc))}" onclick="dropAt('${o.loc}')"><span>${escapeText(choiceLabel(o))}</span></button>`).join('');
+ if(!spots.length&&g.selection.length&&g.canAct)board+=g.move.map(loc=>`<button class="spot" data-move="${loc}" style="${at(area(loc))}" onclick="moveAt('${loc}')"><span>${tr('移動到','Move to ')}${loc==='base'?tr('基地','Base'):escapeText(title(g.fields[loc].id))}</span></button>`).join('');
+ pieces.classList.toggle('choosing',spots.length>0||g.selection.length>0);pieces.innerHTML=board;layoutPieces();
+ const who=(i,pi)=>`<button class="who" style="color:var(${pi?'--red':'--t'})" onclick="zoom('l-${g.players[pi].legend}')">${picture(i)}<span>${pi?'AI':escapeText(username)} · ${escapeText(nameOf(i))}<b>${g.players[pi].score} / ${g.victory}</b></span></button>`;
+ const count=p.hand.length;
+ const fan=p.hand.map((c,i)=>{let off=i-(count-1)/2;return `<button class="${i===selected?'picked ':''}${c.choices.length?'legal':''}" data-i="${i}" aria-label="${escapeText(title(c.id))}, ${c.cost} ${tr('能量','energy')}" style="--a:${off*2.7}deg;--dy:${Math.abs(off)*.36}cqh;--gap:min(-.35cqw,calc((54cqw - min(13.46cqh,7.88cqw) * ${count}) / ${Math.max(1,count-1)}));--pgap:min(-3px,calc((90cqw - var(--hand-h) * .716 * ${count}) / ${Math.max(1,count-1)}))">${img(c.id)}</button>`}).join('');
+ const phase=g.over?tr('對局已結束','Match ended'):g.focus?(g.focus.kind==='showdown'?tr('法術對決','Showdown'):tr('反應窗口','Reaction')):g.turn===1?tr('AI 回合','AI turn'):g.phase==='main'?tr('你的主階段','Main phase'):({setup:tr('起手調度','Mulligan'),beginning:tr('起始階段','Beginning'),start:tr('回合開始','Turn start'),draw:tr('抽牌','Draw'),channel:tr('導引符文','Channel'),end:tr('結束階段','End phase')}[g.phase]||tr('結算中','Resolving'));
+ hud.innerHTML=`${portrait?runeRack(1,true)+runeRack(0,true):''}<div class="foehand" aria-label="AI ${a.handCount}">${Array.from({length:Math.min(7,a.handCount)},(_,i)=>'<img src="art/back.jpg" alt="" style="--fan:'+(i-(Math.min(7,a.handCount)-1)/2)+'">').join('')}<b>${a.handCount}</b></div><div class="rail">${who(foe,1)}${portrait?'':runeRack(1)}<div class="turn"><div class="orb"><small>${tr('回合','Turn')}</small><span class="turn-number">${g.turnNo}</span></div><b>${phase}</b><small>XP ${p.xp}${g.focus?' · '+tr('焦點','Focus')+' '+(g.focus.holder===0?tr('你','You'):'AI')+(g.focus.kind==='showdown'?' · '+g.focus.passes+'/2':''):''}</small></div>${portrait?'':runeRack(0)}${who(me,0)}</div>
+ <div class="rail end"><div>${btn(ico('log'),'showLog()','icon',tr('戰況','Log'))}${btn(ico('gear'),'menu()','icon',tr('選單','Menu'))}</div><button class="feed" onclick="showLog()"><strong>${tr('戰況','Duel log')}</strong><span>${escapeText(g.logs[0]||'—')}</span></button>
+ <div class="action">${btn(tr('資源','Resources'),'resourceMenu()')}${btn(tr('行動','Actions'),'actionMenu()')}${btn(selected>=0||g.selection.length?tr('取消選擇','Cancel'):tr('結束回合','End turn'),selected>=0||g.selection.length?'unpick()':"send('end')",'gold')}</div></div>
+ <div class="hand">${fan}</div>${selected>=0?'<div class="guide">'+(spots.length?tr('點選發光位置，或再撳牌查看行動','Tap a glowing zone or tap the card for actions'):tr('再撳查看卡牌／費用','Tap again to inspect'))+'</div>':g.selection.length?'<div class="guide">'+tr('點選發光位置移動','Tap a glowing zone to move')+'</div>':''}`;
+ const buttons=hud.querySelectorAll('.action button');buttons[2].disabled=!g.canAct;
+ if(window.guidePaint)guidePaint();
+}
+function fieldTap(i){if(game.selection.length&&game.move.includes(i))return moveAt(i);sheet(title(game.fields[i].id),btn(tr('戰場效果','Battlefield effect'),`closeSheet();zoom('${game.fields[i].id}')`)+btn(tr('對方單位','Opponent units'),`zoneMenu(1,${i})`)+btn(tr('我方單位','My units'),`zoneMenu(0,${i})`))}
+function dropAt(loc){if(selected<0)return;let i=selected,c=game.players[0].hand[i],opts=c.choices.filter(o=>String(o.loc)===String(loc));if(opts.length===1)playChoice(i,opts[0].choice);else if(opts.length>1)handMenu(i)}
+function moveAt(loc){send('move',loc==='base'?'base':Number(loc))}
+function unpick(){selected=-1;if(game.selection.length)send('clear');paint()}
+function cancelDrag(){clearTimeout(holdTimer);drag?.ghost?.remove();drag=null}
+function tapCard(data){const {card:k,owner,uid,kind,gear}=data,pi=Number(owner);if(uid!=null){let u=game.players[pi].units.find(u=>String(u.uid)===uid);if(pi===0&&u?.ready&&game.canAct){selected=-1;send('select',u.uid)}else unitMenu(pi,Number(uid));return}
+ if(pi===0&&game.canAct&&kind==='champion'){sheet(title(k),btn(tr('打出指定英雄','Play champion'),"send('champion')",'gold')+btn(tr('詳情','Details'),`closeSheet();zoom('${k}')`));return}
+ if(pi===0&&game.canAct&&kind==='legend'){sheet(title(k),btn(tr('使用傳奇異能','Legend ability'),"send('legend')",'gold')+btn(tr('詳情','Details'),`closeSheet();zoom('${k}')`));return}
+ if(kind==='gear')return gearMenu(pi,Number(gear));zoom(k)
+}
+battle.addEventListener('pointerdown',e=>{if(!game||!e.isPrimary)return;let n=e.target.closest('[data-i],[data-card]');if(!n)return;e.preventDefault();battle.setPointerCapture(e.pointerId);let i=n.hasAttribute('data-i')?Number(n.dataset.i):-1,k=i<0?n.dataset.card:game.players[0].hand[i]?.id;drag={...pos(e),i,k,data:{...n.dataset},p:e.pointerId,ghost:null};holdTimer=setTimeout(()=>{if(drag&&!drag.ghost){cancelDrag();zoom(k)}},430)});
+battle.addEventListener('pointermove',e=>{if(!drag||drag.p!==e.pointerId)return;let p=pos(e);if(Math.hypot(p.x-drag.x,p.y-drag.y)>8&&!drag.ghost){clearTimeout(holdTimer);if(drag.i<0||!game.canAct)return;selected=drag.i;if(game.selection.length)frame.contentWindow.royalEngine.action('clear');paint();let el=document.createElement('div');el.className='ghost';el.innerHTML=img(drag.k);battle.append(el);drag.ghost=el}if(drag.ghost){drag.ghost.style.left=p.x+'px';drag.ghost.style.top=p.y-16+'px';let t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.spot');pieces.querySelectorAll('.spot').forEach(b=>b.classList.toggle('hover',t===b))}});
+battle.addEventListener('pointerup',e=>{if(!drag||drag.p!==e.pointerId)return;let {i,k,data,ghost}=drag;cancelDrag();if(i<0)return tapCard(data);if(ghost){let t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');if(t)return dropAt(t.dataset.drop);return unpick()}if(selected===i||!game.canAct){handMenu(i);return}selected=i;if(game.selection.length)frame.contentWindow.royalEngine.action('clear');paint()});
+battle.addEventListener('pointercancel',cancelDrag);
+battle.addEventListener('click',e=>{if(e.detail!==0||!game)return;let n=e.target.closest('[data-i],[data-card]');if(!n)return;if(n.dataset.card)tapCard(n.dataset);else handMenu(+n.dataset.i)});
+async function fly(k,a,b,draw=false){if(!a||!b)return;const token=seq;let n=document.createElement('div');n.className='fly';n.style.height='23%';n.innerHTML=cardPic(k||'back');battle.append(n);let key=(x,y,s,r)=>({left:x+'px',top:y+'px',transform:'translate(-50%,-50%) rotate('+r+'deg) scale('+s+')'});let p={x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-18};if(draw)p={x:root.clientWidth*.5,y:root.clientHeight*.47};let an=n.animate([key(a.x,a.y,.63,-9),{...key(p.x,p.y,draw?1.8:1.3,4),offset:.47},{...key(p.x,p.y,draw?1.8:1.3,0),offset:.64},key(b.x,b.y,.65,0)],{duration:draw?850:610,easing:'ease-in-out',fill:'forwards'});await an.finished.catch(()=>{});n.remove()}
+function flash(loc,kind){let {x,y}=area(loc??'centre');window.royalInput?.(kind,(x-50)*.32,(y-50)*.15);let f=document.createElement('div');f.className='glowbox';f.style.left=x+'%';f.style.top=y+'%';pieces.append(f);setTimeout(()=>f.remove(),730)}
+function banner(msg,kind=''){let f=document.createElement('div');f.className='battle-banner '+kind;f.textContent=msg;battle.append(f);setTimeout(()=>f.remove(),1150)}
+function locate(q,fallback){let n=battle.querySelector(q);return n?center(n):fallback}
+async function effect(kind,d){if(kind==='versus'){let fx=document.createElement('div');fx.className='versusFlash';fx.innerHTML=img(leg(me))+'<b>VS</b>'+img(leg(foe));battle.append(fx);await wait(1100);fx.remove();return}
+ if(kind==='draw'){window.royalAudio?.play('draw');await wait(30);return fly(d.id||'back',locate('[data-pile="'+d.pi+':back"]',point(d.pi?92:8,d.pi?18:82)),locate(d.pi?'.foehand':'.hand [data-i="'+d.idx+'"]',point(50,d.pi?0:100)),true)}
+ if(kind==='play'){window.royalAudio?.play(d.kind==='spell'?'spell':d.kind==='gear'?'gear':'summon');let z=area(d.kind==='spell'?'centre':d.loc??'base'),source=d.pi?'.foehand':'.hand';let b=point(d.pi&&d.loc==='base'?100-z.x:z.x,d.pi&&d.loc==='base'?100-z.y:z.y);await fly(d.id||'back',locate(source,point(50,d.pi?0:100)),b);flash(d.loc??'centre',d.kind==='spell'?'spell':'play');return}
+ if(kind==='banner')return banner(d.msg);
+ if(kind==='focus'){window.royalAudio?.play('focus');return banner(d.to===0?tr('焦點 → 你','Focus → You'):tr('焦點 → AI','Focus → AI'),'spell')}
+ if(kind==='score'){flash(d.bf,'play');return banner((d.pi?'AI':tr('你','You'))+' +1','score')}
+ if(kind==='damage'){window.royalAudio?.play('hit');let n=pieces.querySelector('[data-uid="'+d.uid+'"]');if(n){let p=center(n),e=document.createElement('div');e.className='damage-pop';e.textContent='−'+d.amt;e.style.left=p.x+'px';e.style.top=p.y+'px';battle.append(e);setTimeout(()=>e.remove(),700)}return}
+ if(kind==='event'){window.royalAudio?.play(({conquer:'conquer',hold:'hold',combat:'hit',showdown:'focus',skill:'skill',legend:'skill',champion:'summon'})[d.kind]||'skill');const labels={combat:tr('戰鬥','Combat'),showdown:tr('法術對決','Showdown'),conquer:tr('征服','Conquer'),hold:tr('據守','Hold'),skill:tr('技能發動','Ability'),legend:tr('傳奇異能','Legend'),champion:tr('英雄登場','Champion')};banner(labels[d.kind]||d.title||tr('效果結算','Resolving'),d.kind==='showdown'?'spell':'');flash('centre',d.kind==='showdown'?'spell':'play');await wait(530)}
+}

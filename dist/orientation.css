@@ -1,0 +1,114 @@
+/* Environment subtitles show each expansion while retaining the cumulative formats. */
+.format button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:53px;line-height:1.1;padding:6px 2px}
+.format button small{font:500 11px/1.15 -apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;color:#aeb9c6;letter-spacing:0;text-align:center;max-width:100%;white-space:normal}
+.format button.active small{color:#dfa964;text-shadow:none}
+html[lang="en"] .format button small{max-width:120px}
+@media(max-width:360px){.format{margin-inline:11px}.format button small{font-size:10.5px}}
+/* Home keeps its portrait stack even when the phone is held sideways.
+   WebKit does not need (or permit us to rely on) a screen-orientation lock. */
+@media(orientation:landscape) and (max-height:560px){
+ body:not(.match) #lobby.home{display:flex;flex-direction:column;width:min(100%,375px);height:100%;max-width:375px;padding-inline:0}
+ #lobby.home header{padding:4px 12px 2px;min-height:42px}
+ #lobby.home header .avatar{width:35px;height:35px}
+ #lobby.home .round{min-width:36px;min-height:36px}
+ #lobby.home .format{width:auto;margin:0 12px;min-height:44px}
+ #lobby.home .format button{min-height:44px;padding:4px 1px;gap:2px}
+ #lobby.home .page{display:flex;flex-direction:column;padding:0 12px 7px;overflow:auto}
+ #lobby.home .title{padding:3px 0 0}
+ #lobby.home .title h1{font-size:clamp(18px,9cqh,25px);line-height:1.1}
+ #lobby.home .brand{font-size:10px}.home .brand img{width:15px;height:15px}
+ #lobby.home .show{flex:1;min-height:35px;height:auto;width:100%}
+ #lobby.home .showcase{height:95%;max-height:100%;width:auto}
+ #lobby.home .halo{width:min(58cqh,50cqw)}
+ #lobby.home .choice{gap:1px}
+ #lobby.home .choice .orn{font-size:10px}
+ #lobby.home .choice strong{font-size:clamp(14px,6.5cqh,19px);line-height:1.15;overflow-wrap:anywhere}
+ #lobby.home .gold{min-height:34px;margin:5px auto 0;font-size:14px}
+ #lobby.home nav{padding:3px 3px calc(3px + var(--b))}
+ #lobby.home nav button{height:44px;gap:1px;font-size:11px}
+ #lobby.home nav svg{width:20px;height:20px}
+}
+/* Keep iPhone viewport coordinates native and the play area upright. */
+body.match #root{transform:translate(-50%,-50%)}
+body.match #battle{background-position:center;background-size:cover}
+body.match.portrait-match #battle{
+ --ptop:calc(var(--safeT,0px) + clamp(108px,14cqh,132px));
+ --pfoot:calc(var(--safeB,0px) + clamp(197px,25cqh,226px));
+ background-position:50% 50%;
+}
+.portrait-match #arena{
+ top:var(--ptop);bottom:var(--pfoot);left:calc(10px + var(--safeL));right:calc(10px + var(--safeR));width:auto;height:auto;
+ transform:none;border-radius:9px;background-size:cover;background-position:center;
+}
+.portrait-match #arena:after{inset:1.1% 1.4%}
+.portrait-match #canvas{object-fit:cover;object-position:50% 50%}
+.portrait-match #canvas.live+#pieces .sockets{display:flex}
+.portrait-match #pieces .sockets{width:20%;z-index:3}
+.portrait-match #pieces .sockets i{width:9%}
+.portrait-match #pieces .seal{width:8.5%;z-index:2}
+.portrait-match #pieces .field{height:25%}
+.portrait-match #pieces .field img{width:100%;height:100%;top:0;object-fit:cover;object-position:50% 42%}
+.portrait-match #pieces .field span{font-size:clamp(12px,3.5cqw,16px);line-height:1.12;padding:18px 4px 5px;overflow-wrap:anywhere}
+.portrait-match #pieces .piece em{font-size:clamp(11px,3.25cqw,15px)}
+.portrait-match #pieces .stackbtn{width:16.8%;height:16.2%;padding:1.1% 0}
+.portrait-match #pieces .stackbtn span{font-size:clamp(12px,3.4cqw,16px)}
+.portrait-match #pieces .spot span{font-size:clamp(12px,3.6cqw,16px)}
+/* Controls relocate to the top and bottom of the screen, leaving the mat clear. */
+.portrait-match #hud{--hand-h:min(11.8cqh,22cqw,100px)}
+.portrait-match #hud .rail,.portrait-match #hud .rail.end{inset:0;width:100%;height:100%;padding:0;display:block;pointer-events:none;background:none}
+.portrait-match #hud .who{position:absolute;left:calc(var(--safeL) + 12px);width:min(52%,224px);max-width:52%;height:46px;min-height:0;padding:3px 0;gap:10px;align-items:center}
+.portrait-match #hud .who:first-child{top:calc(var(--safeT) + 6px)}
+.portrait-match #hud .who:last-child{bottom:calc(var(--pfoot) - 49px)}
+.portrait-match #hud .who .avatar{width:37px;height:37px}
+.portrait-match #hud .who span:last-child{font-size:12px;gap:1px;line-height:1.15}
+.portrait-match #hud .who b{font-size:18px}
+.portrait-match #hud .rail.end>div:first-child{position:absolute;top:calc(var(--safeT) + 6px);right:calc(var(--safeR) + 12px)}
+.portrait-match #hud .rail.end .icon{min-width:44px;min-height:44px}
+.portrait-match #hud .rail svg{width:22px}
+.portrait-match #hud .foehand{top:calc(var(--safeT) + 57px);height:clamp(38px,6cqh,52px);left:32%;max-width:43%}
+.portrait-match #hud .foehand img{margin:0 -5px;transform:translateY(calc(var(--fan)*var(--fan)*.7px)) rotate(calc(var(--fan)*4deg))}
+.portrait-match #hud .turn{position:absolute;top:calc(var(--safeT) + 58px);right:calc(var(--safeR) + 12px);width:46%;min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 8px;text-align:left;align-items:center}
+.portrait-match #hud .orb{grid-row:1/3;width:40px;height:40px;font-size:19px}
+.portrait-match #hud .orb small{font-size:10px}
+.portrait-match #hud .turn b{font-size:clamp(12px,3.6cqw,15px);line-height:1.17}
+.portrait-match #hud .turn>small{font-size:11px;line-height:1.15}
+.portrait-match #hud .turn:before{inset:-8px}
+.portrait-match #hud .feed{position:absolute;bottom:calc(var(--pfoot) - 49px);right:calc(var(--safeR) + 10px);width:42%;height:44px;text-align:right;font-size:11px;line-height:1.2;padding:4px 6px}
+.portrait-match #hud .feed strong{font-size:11px;margin-bottom:2px}
+.portrait-match #hud .action{position:absolute;bottom:calc(var(--safeB) + 8px);left:calc(var(--safeL) + 10px);right:calc(var(--safeR) + 10px);width:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.portrait-match #hud .action button{width:100%;height:46px;min-height:44px;max-height:none;font-size:clamp(12px,3.6cqw,16px);gap:3px;letter-spacing:0}
+.portrait-match #hud .action svg{width:18px}
+.portrait-match #hud .hand{width:max-content;max-width:93%;bottom:calc(var(--safeB) + 60px)}
+.portrait-match #hud .hand button{height:var(--hand-h);transform:translateY(calc(var(--dy)*.34)) rotate(var(--a))}
+.portrait-match #hud .hand button+button{margin-left:var(--pgap)}
+.portrait-match #hud .hand button.picked{transform:translateY(-9px) scale(1.11)}
+.portrait-match #hud .guide{top:var(--ptop);bottom:auto;transform:translate(-50%,-55%);font-size:12px;z-index:7}
+.portrait-match .ghost{height:min(22cqh,38cqw)}
+.portrait-match .fly{max-width:42cqw}
+.portrait-match .versusFlash img{width:37%;height:auto;aspect-ratio:560/782;object-fit:contain}
+.portrait-match .versusFlash b{font-size:29px}
+.portrait-match #modal{padding:calc(var(--safeT) + 14px) 12px calc(var(--safeB) + 14px)}
+.portrait-match .sheet{width:100%;max-height:100%;padding:12px 16px 17px}
+.portrait-match .readcard{grid-template-columns:1fr;gap:12px}
+.portrait-match .readcard .detail{max-height:44cqh}
+.portrait-match .sheet .row .detail{max-height:42cqh}
+.portrait-match #toast{top:calc(var(--safeT) + 16px)}
+/* On a small iPhone viewport, shrink the overhead, not the board's cards. */
+@media(max-height:670px) and (orientation:portrait){
+ body.match.portrait-match #battle{--ptop:calc(var(--safeT,0px) + 100px);--pfoot:calc(var(--safeB,0px) + 177px)}
+ .portrait-match #hud .foehand{top:calc(var(--safeT) + 48px);height:35px}
+ .portrait-match #hud .turn{top:calc(var(--safeT) + 48px)}
+ .portrait-match #hud .who{height:39px}
+ .portrait-match #hud .who:last-child,.portrait-match #hud .feed{bottom:calc(var(--pfoot) - 41px)}
+ .portrait-match #hud .feed{height:38px}
+ .portrait-match #hud{--hand-h:min(11.2cqh,21cqw)}
+ .portrait-match #hud .hand{bottom:calc(var(--safeB) + 56px)}
+ .portrait-match #hud .action button{height:44px}
+}
+/* Use only the battlefield's illustrated area, not its printed rules box. */
+.portrait-match #pieces .field img{width:110%;height:200%;top:-43%;object-fit:cover}
+/* Notch / Dynamic Island and home-indicator clearance in either landscape direction. */
+body.match:not(.portrait-match) #hud .rail{padding-left:max(2.2cqw,calc(var(--safeL) + 7px));padding-top:max(3cqh,calc(var(--safeT) + 5px));padding-bottom:max(4cqh,calc(var(--safeB) + 7px))}
+body.match:not(.portrait-match) #hud .rail.end{padding-left:0;padding-right:max(2.2cqw,calc(var(--safeR) + 7px))}
+body.match:not(.portrait-match) #hud .action button{min-height:40px}
+body.match:not(.portrait-match) #hud .hand{bottom:max(4%,calc(var(--safeB) + 4px))}
