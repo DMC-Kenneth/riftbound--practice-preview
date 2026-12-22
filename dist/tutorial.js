@@ -19,7 +19,8 @@ const tutUnlockedNew=(i,done)=>i===0||done.includes(i-1)||done.includes(i);
 function tutRankNew(done){const chDone=TUT_CATALOG.filter(ch=>ch.lessons.every(lv=>done.includes(TUT_FLAT.find(f=>f.id===lv.id).flatIdx))).length;return TUT_RANKS_NEW[Math.min(chDone,TUT_RANKS_NEW.length-1)]}
 /* Guided proof lesson: 打出單位與休眠進場 (play -> end turn -> move -> conquer). */
 const GUIDE_IDX=TUT_FLAT.find(l=>l.id==="enter").flatIdx;
-let guideIdx=null;
+let guideIdx=null,guideMini=false;
+function guideToggleMini(){guideMini=!guideMini;guidePaint()}
 function learnPage(){
  const done=tutProgressNew(),next=TUT_FLAT.findIndex((lv,i)=>!done.includes(i)&&tutUnlockedNew(i,done));
  return heading(tr('教學','Training'),'<small>'+done.length+'/'+TUT_FLAT.length+tr(' 課',' lessons')+'</small>')+
@@ -36,7 +37,7 @@ function learnPage(){
    return `<button class="item tut-row ${isDone?'done':''}" ${un?'':`disabled`} onclick="startGuided(${i})"><span class="tut-no">${isDone?'✓':un?lv.lessonInChapter+1||f.lessonInChapter+1:'🔒'}</span><span><b>${lv.title}</b><small>${lv.sub}・${tr('目標：','Goal: ')}${lv.objective}</small></span>${ico('right')}</button>`}).join('')+
   `</div></div>`}).join('')
 }
-function startGuided(idx,bypass=false){guideIdx=idx;startBattle({tutorial:idx,bypass})}
+function startGuided(idx,bypass=false){guideIdx=idx;guideMini=false;startBattle({tutorial:idx,bypass})}
 function guideExit(){guideIdx=null;leave();go('learn')}
 function guideReplay(){const i=guideIdx;if(i==null)return;startGuided(i,true)}
 /* Map classic highlight selectors to new-shell DOM. Dynamic: once a card/unit is
@@ -60,12 +61,18 @@ function guidePaint(){
  if(!coach){coach=document.createElement('div');coach.className='guide-coach';battle.append(coach)}
  const dots=Array.from({length:t.steps},(_,i)=>`<i class="${i<t.step?'done':i===t.step?'on':''}"></i>`).join('');
  coach.classList.toggle('prompting',!!(frame&&frame.classList.contains('prompting')));
- coach.innerHTML=`<img src="art/l-masteryi.webp" alt=""><div class="guide-main">
+ coach.classList.toggle('mini',guideMini);
+ /* Auto-place opposite the glowing target: target in lower half -> card on top. */
+ const br=battle.getBoundingClientRect();
+ let atTop=true;
+ if(targets.length){const r=targets[0].getBoundingClientRect();atTop=(r.top+r.height/2-br.top)>br.height*0.42}
+ coach.classList.toggle('at-top',atTop);coach.classList.toggle('at-bottom',!atTop);
+ coach.innerHTML=`<img src="art/l-masteryi.webp" alt="">${guideMini?`<button class="guide-mini-btn" onclick="guideToggleMini()">${tr('易大師提示','Coach tip')} ${Math.min(t.step+1,t.steps)}/${t.steps} ▸</button>`:''}<div class="guide-main">
   <div class="guide-head"><b>${tr('易大師教練','Coach Yi')}</b><span>${t.chapter}・${t.lesson}</span></div>
   <div class="guide-obj">${tr('目標：','Goal: ')}${escapeText(t.objective)}</div>
   <div class="guide-step">${t.text}${game.focus?tr('<br><b>法術對決：撳「傳遞焦點」，雙方傳遞後結算征服。</b>','<br><b>Showdown: tap Pass focus.</b>'):''}</div>
   <div class="guide-foot"><span class="guide-dots">${dots}</span><span>${tr('步驟','Step')} ${Math.min(t.step+1,t.steps)}/${t.steps}</span>
-  <button onclick="guideReplay()">${tr('重玩','Replay')}</button><button onclick="guideExit()">${tr('跳過／離開','Skip / exit')}</button></div></div>`;
+  <button onclick="guideToggleMini()">${tr('收起','Minimise')}</button><button onclick="guideReplay()">${tr('重玩','Replay')}</button><button onclick="guideExit()">${tr('跳過／離開','Skip / exit')}</button></div></div>`;
 }
 /* Wrong-tap guard: during guided steps, taps outside target/coach/modal get a
    hint instead of messing up the scripted state. */
