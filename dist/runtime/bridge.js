@@ -3,9 +3,9 @@
 'use strict';
 const host=()=>parent.royalRuntime,copy=x=>JSON.parse(JSON.stringify(x)),text=x=>{const d=document.createElement('div');d.innerHTML=String(x||'');return d.textContent||''};
 const codes=new Map();
-for(const [id,c] of Object.entries(CARDS))codes.set(c.code.toLowerCase(),'../art/'+id+'.webp');
+for(const [id,c] of Object.entries(CARDS))codes.set(c.code.toLowerCase(),'https://dmc-kenneth.github.io/riftbound-practice/dist/art/'+id+'.webp');
 for(const [id,c] of Object.entries(LEGENDS))codes.set(c.code.toLowerCase(),'../art/l-'+id+'.webp');
-for(const [id,c] of Object.entries(BFS))codes.set(c.code.toLowerCase(),'../art/'+id+'.webp');
+for(const [id,c] of Object.entries(BFS))codes.set(c.code.toLowerCase(),'https://dmc-kenneth.github.io/riftbound-practice/dist/art/'+id+'.webp');
 for(const token of Object.keys(TOKEN_INFO))codes.set('token-'+token,'../art/token-'+token+'.webp');
 codes.set('card-back','../art/back.jpg');codes.set('rune-back','../art/rune.jpg');
 cardSrc=code=>codes.get(String(code).toLowerCase())||CARD_PLACEHOLDER;

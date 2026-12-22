@@ -1,13 +1,13 @@
 const pieces=$('#pieces'),hud=$('#hud'),canvas=$('#canvas')
 let engineState='cold',engine,game,frame=null,selected=-1,drag=null,holdTimer,seq=0,portrait=false,lastSize=''
-window.unpackForge=async()=>{let r=await fetch('kernel.bin');if(!r.ok)throw Error('Engine data unavailable');return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':'application/wasm'}})}
+window.unpackForge=async()=>{let r=await fetch((window.__ASSET_BASE__||'')+'kernel.bin');if(!r.ok)throw Error('Engine data unavailable');return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':'application/wasm'}})}
 window.royalReady=()=>{engineState='3d';canvas.classList.add('live');window.royalInput?.('live_rules');syncArenaLayout();sync3DState();if(battle.hidden)window.royalInput?.('hide')}
 function init3D(){
  if(engineState!=='cold'){window.royalInput?.('show');return}
  engineState='pending'
  const fail=e=>{console.warn('Using illustrated board',e);canvas.classList.remove('live');engineState='plate'}
  if(!window.DecompressionStream||!window.WebAssembly)return fail('Compatibility')
- let script=document.createElement('script');script.src='forge.js?rev=responsive5';script.onerror=fail;script.onload=async()=>{
+ let script=document.createElement('script');script.src=(window.__ASSET_BASE__||'')+'forge.js?rev=responsive5';script.onerror=fail;script.onload=async()=>{
  try{
  if(Engine.getMissingFeatures({threads:false}).length)throw Error('WebGL2 unavailable')
  engine=new Engine({executable:'forge',canvas,canvasResizePolicy:0,focusCanvas:false,ensureCrossOriginIsolationHeaders:false,fileSizes:{'forge.pck':1818076,'forge.wasm':32012415},onExit:fail,onAbort:fail})
