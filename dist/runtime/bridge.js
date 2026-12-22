@@ -3,9 +3,9 @@
 'use strict';
 const host=()=>parent.royalRuntime,copy=x=>JSON.parse(JSON.stringify(x)),text=x=>{const d=document.createElement('div');d.innerHTML=String(x||'');return d.textContent||''};
 const codes=new Map();
-for(const [id,c] of Object.entries(CARDS))codes.set(c.code.toLowerCase(),'https://dmc-kenneth.github.io/riftbound-practice/dist/art/'+id+'.webp');
+for(const [id,c] of Object.entries(CARDS))codes.set(c.code.toLowerCase(),'../art/'+id+'.webp');
 for(const [id,c] of Object.entries(LEGENDS))codes.set(c.code.toLowerCase(),'../art/l-'+id+'.webp');
-for(const [id,c] of Object.entries(BFS))codes.set(c.code.toLowerCase(),'https://dmc-kenneth.github.io/riftbound-practice/dist/art/'+id+'.webp');
+for(const [id,c] of Object.entries(BFS))codes.set(c.code.toLowerCase(),'../art/'+id+'.webp');
 for(const token of Object.keys(TOKEN_INFO))codes.set('token-'+token,'../art/token-'+token+'.webp');
 codes.set('card-back','../art/back.jpg');codes.set('rune-back','../art/rune.jpg');
 cardSrc=code=>codes.get(String(code).toLowerCase())||CARD_PLACEHOLDER;
@@ -21,11 +21,11 @@ function handOptions(id,idx){const p=P(0),c=CARDS[id],cost=cardCost(p,c),power=c
 const runeIds=new WeakMap();let runeIdSeq=0;
 const runeId=r=>{if(!runeIds.has(r))runeIds.set(r,++runeIdSeq);return runeIds.get(r)};
 function viewPlayer(p,pi){return {legend:p.legend.id,legendReady:p.legendReady,legendAbility:LEGEND_ACTIVE.includes(p.legend.id)||G.bfs.some(b=>b.id==='sfdbf208'&&b.controller===pi),champion:p.championZone,champReady:!!(p.championZone&&canAffordCard(p,CARDS[p.championZone])),score:p.score,deck:p.mainDeck.length,runeDeck:p.runeDeck.length,handCount:p.hand.length,hand:pi===0?p.hand.map(handOptions):[],runes:p.runes.map(r=>({id:runeId(r),domain:r.domain,ready:r.ready})),energy:p.energyPool||0,spellEnergy:p.energyPoolSpell||0,power:copy(p.powerPool||{}),xp:p.xp||0,gold:p.gold||0,goldExh:p.goldExh||0,trash:[...p.trash],hidden:G.bfs.map((_,i)=>pi===0?[...hiddenIds(p,i)]:hiddenIds(p,i).map(()=>null)),units:p.units.map(u=>({uid:u.uid,cardId:u.cardId,token:u.token||null,name:unitName(u),loc:u.loc,ready:u.ready,might:might(u,G.combat&&G.combat.bf===u.loc?(G.combat.attacker===pi?'atk':'def'):null),damage:u.damage||0,stunned:!!u.stunned,buffs:u.buffs||0,equip:u.equip||0,ability:ability(u)})),gear:p.gear.map((g,i)=>({cardId:g.cardId,idx:i,ready:g.ready,attached:g.attached||null,equip:isEquipment(CARDS[g.cardId]),ability:!!(fxOps(CARDS[g.cardId],'gear').length||(FULL_ACT[g.cardId]&&!FULL_ACT[g.cardId].unit)||['ogn040','ogn081','ogn120','ogn163','ogn204','ogn245'].includes(g.cardId))}))}}
-function snapshot(){if(!G||view!=='game')return null;return {players:[viewPlayer(P(0),0),viewPlayer(P(1),1)],turn:G.turn,turnNo:G.turnNo,phase:G.phase,over:G.over,winner:G.winner,victory:G.victory,canAct:active(),busy,focus:G.focus?{holder:G.focus.holder,kind:G.focus.kind,passes:G.focus.passes}:null,combat:G.combat?{bf:G.combat.bf,attacker:G.combat.attacker}:null,fields:G.bfs.map(b=>({id:b.id,controller:b.controller})),selection:[...selectedUnits],move:moveDests(),logs:G.log.slice(0,160).map(text),tutorial:(typeof tutorial!=='undefined'&&tutorial)?(()=>{const lv=TUT_LEVELS[tutorial.idx],ch=TUT_CHAPTERS[lv.chapter],step=lv.steps[Math.min(tutorial.step,lv.steps.length-1)];return{idx:tutorial.idx,step:tutorial.step,steps:lv.steps.length,chapter:ch.title,lesson:lv.title,objective:lv.objective,text:step?step.text:'',hl:step?step.hl||'':'',done:tutDoneCount(),total:TUT_LEVELS.length,rank:tutRank()}})():null}}
+function snapshot(){if(!G||view!=='game')return null;return {players:[viewPlayer(P(0),0),viewPlayer(P(1),1)],turn:G.turn,turnNo:G.turnNo,phase:G.phase,over:G.over,winner:G.winner,victory:G.victory,canAct:active(),busy,focus:G.focus?{holder:G.focus.holder,kind:G.focus.kind,passes:G.focus.passes}:null,combat:G.combat?{bf:G.combat.bf,attacker:G.combat.attacker}:null,fields:G.bfs.map(b=>({id:b.id,controller:b.controller})),selection:[...selectedUnits],move:moveDests(),logs:G.log.slice(0,160).map(text),tutorial:(typeof tutorial!=='undefined'&&tutorial)?(()=>{const lv=TUT_LEVELS[tutorial.idx],ch=TUT_CHAPTERS[lv.chapter],step=lv.steps[Math.min(tutorial.step,lv.steps.length-1)];return{idx:tutorial.idx,chapterIdx:lv.chapter,step:tutorial.step,steps:lv.steps.length,chapter:ch.title,lesson:lv.title,objective:lv.objective,text:step?step.text:'',hl:step?step.hl||'':'',done:tutDoneCount(),total:TUT_LEVELS.length,rank:tutRank()}})():null}}
 let queued=false,started=false;function emit(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;try{const g=snapshot();if(g)host()?.state(window,g);else if(started&&view!=='game'&&(G?.over||view==='tutorial'))host()?.exit(window)}catch(e){host()?.error(window,e.message);console.error(e)}})}
 const originalLog=log;log=function(msg){originalLog(msg);emit()};
 render=emit;
-function prompt(){const visible=!!(document.querySelector('#modal').children.length||document.querySelector('#zoom').children.length);host()?.prompt(window,visible);emit()}
+function prompt(){const m=document.querySelector('#modal');const visible=!!(m.children.length||document.querySelector('#zoom').children.length);const h=m.innerHTML||'';const kind=h.includes('tut-rpg')||h.includes('開始呢課')?'intro':h.includes('tutdone')?'done':h.includes('focusprompt')?'focus':'';host()?.prompt(window,visible,kind);emit()}
 new MutationObserver(prompt).observe(document.querySelector('#modal'),{childList:true,subtree:true});
 new MutationObserver(prompt).observe(document.querySelector('#zoom'),{childList:true,subtree:true});
 const originalShow=showModal;showModal=html=>{originalShow(html);if(uiLang==='en')try{translateDom(document.querySelector('#modal'))}catch(e){};prompt()};
@@ -46,9 +46,63 @@ playCutscene=async spec=>{emit();await fx('event',{kind:spec.kind,title:text(spe
 // indexes through ask(), applies actual draws, and waits before starting turns.
 const originalAsk=ask;
 ask=html=>html.includes('prep-screen pre-mull mullscreen')&&host()?.mulligan
- ?host().mulligan(window,{hand:[...P(0).hand],first:G.first===0}):originalAsk(html);
+ ?host().mulligan(window,{hand:[...P(0).hand],first:G.first===0})
+ :html.includes('開始呢課')&&typeof tutorial!=='undefined'&&tutorial
+ ?originalAsk(tutRpgHtml(TUT_LEVELS[tutorial.idx],TUT_CHAPTERS[TUT_LEVELS[tutorial.idx].chapter]))
+ :originalAsk(html);
 const originalRunTurns=runTurns;
 runTurns=async()=>{emit();await host()?.finishMulligan?.(window,[...P(0).hand]);await originalRunTurns()};
+
+/* Tutorial sequencing guard: showdown/focus is taught in chapter 4. Before
+   that, auto-pass focus for the player with a coach note so early lessons
+   end at their task instead of forcing an unexplained showdown. */
+const originalShowdownAction=showdownAction;
+showdownAction=async function(pi,bf,passes){
+ if(typeof tutorial!=='undefined'&&tutorial&&pi===0&&TUT_LEVELS[tutorial.idx].chapter<3){
+  showToast('法術對決第四章先學——今課自動傳遞焦點，直接結算。');return false}
+ return originalShowdownAction(pi,bf,passes)};
+/* RPG dialogue intro: Yi/Garen lines one at a time, tap to continue,
+   quest card at the end. Replaces wall-of-text lesson intro. */
+let tutDlg=null,tutDlgTimer=null;
+function tutDlgLines(lv,ch){
+ const plain=h=>text(h).replace(/\s+/g,' ').trim();
+ const split=t=>plain(t).split(/(?<=。|！|？)/).map(x=>x.trim()).filter(x=>x.length>1);
+ const lines=[];
+ split(ch.story).slice(0,2).forEach(t=>lines.push({who:t.includes('蓋倫')&&t.includes('「')?'garen':'yi',t}));
+ if(lv.yi)lines.push({who:'yi',t:plain(lv.yi)});
+ lv.intro.forEach(p=>split(p).forEach(t=>lines.push({who:'yi',t})));
+ return lines.slice(0,10)}
+function tutDlgRender(){
+ const el=document.querySelector('.tut-rpg');if(!el||!tutDlg)return;
+ const {lines,i,lv,ch}=tutDlg,quest=i>=lines.length;
+ const line=quest?null:lines[i];
+ const who=quest?'yi':line.who;
+ el.innerHTML=`<div class="tut-rpg-head"><span>${ch.title}</span><b>${lv.title}</b><small>${lv.sub}</small></div>
+ <div class="tut-rpg-stage"><img class="tut-rpg-portrait ${who}" src="../art/l-${who==='garen'?'garen':'masteryi'}.webp" alt="">
+ ${quest?`<div class="tut-quest"><span>任務</span><b>${lv.objective}</b></div>`:''}</div>
+ <div class="tut-rpg-box" onclick="tutDlgNext()" role="button" aria-label="繼續對話">
+  <div class="tut-rpg-name">${who==='garen'?'陪練蓋倫':'易大師'}</div>
+  <p class="tut-rpg-text"></p>
+  <div class="tut-rpg-foot"><span>${quest?'準備好就開始啦。':(i+1)+' / '+lines.length}</span><span class="tut-rpg-next">${quest?'':'撳一下繼續 ▼'}</span></div>
+ </div>
+ <div class="acts">${quest?`<button class="primary" onclick="answer('go')">開始呢課</button>`:`<button onclick="tutDlgSkip()">跳過對話</button>`}
+ <button onclick="answer('list')">返章節列表</button></div>`;
+ const txt=el.querySelector('.tut-rpg-text');
+ const full=quest?'記住任務目標，照住發光位置一步步做就得。':line.t;
+ clearInterval(tutDlgTimer);let n=0;tutDlg.typing=true;tutDlg.full=full;
+ tutDlgTimer=setInterval(()=>{n+=2;txt.textContent=full.slice(0,n);
+  if(n>=full.length){clearInterval(tutDlgTimer);tutDlg.typing=false}},24);
+ txt.textContent=''}
+window.tutDlgNext=function(){if(!tutDlg)return;
+ if(tutDlg.typing){clearInterval(tutDlgTimer);tutDlg.typing=false;
+  const txt=document.querySelector('.tut-rpg-text');if(txt)txt.textContent=tutDlg.full;return}
+ if(tutDlg.i<tutDlg.lines.length){tutDlg.i++;tutDlgRender()}};
+window.tutDlgSkip=function(){if(!tutDlg)return;tutDlg.i=tutDlg.lines.length;tutDlgRender()};
+function tutRpgHtml(lv,ch){
+ tutDlg={lines:tutDlgLines(lv,ch),i:0,lv,ch};
+ setTimeout(tutDlgRender,30);
+ return `<div class="tut-rpg"></div>`}
+
 window.royalEngine={
  start(opts){if(started)return;started=true;formatEnv=opts.env;difficulty=opts.difficulty;uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name;animSpeed='normal';deckPool=[copy(opts.me),copy(opts.foe)];playerDeckIdx=0;aiDeckIdx=1;startGame().catch(e=>{console.error(e);host()?.error(window,e.message)})},
  inspect(kind,id){window.showZoom(kind,id);prompt()},

@@ -1,16 +1,16 @@
 const pieces=$('#pieces'),hud=$('#hud'),canvas=$('#canvas')
 let engineState='cold',engine,game,frame=null,selected=-1,drag=null,holdTimer,seq=0,portrait=false,lastSize=''
-window.unpackForge=async()=>{let r=await fetch((window.__ASSET_BASE__||'')+'kernel.bin');if(!r.ok)throw Error('Engine data unavailable');return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':'application/wasm'}})}
+window.unpackForge=async()=>{let r=await fetch('kernel.bin');if(!r.ok)throw Error('Engine data unavailable');return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':'application/wasm'}})}
 window.royalReady=()=>{engineState='3d';canvas.classList.add('live');window.royalInput?.('live_rules');syncArenaLayout();sync3DState();if(battle.hidden)window.royalInput?.('hide')}
 function init3D(){
  if(engineState!=='cold'){window.royalInput?.('show');return}
  engineState='pending'
  const fail=e=>{console.warn('Using illustrated board',e);canvas.classList.remove('live');engineState='plate'}
  if(!window.DecompressionStream||!window.WebAssembly)return fail('Compatibility')
- let script=document.createElement('script');script.src=(window.__ASSET_BASE__||'')+'forge.js?rev=responsive5';script.onerror=fail;script.onload=async()=>{
+ let script=document.createElement('script');script.src='forge.js?rev=responsive5';script.onerror=fail;script.onload=async()=>{
  try{
  if(Engine.getMissingFeatures({threads:false}).length)throw Error('WebGL2 unavailable')
- engine=new Engine({executable:'forge',mainPack:(window.__ASSET_BASE__||'')+'forge.pck',canvas,canvasResizePolicy:0,focusCanvas:false,ensureCrossOriginIsolationHeaders:false,fileSizes:{'forge.pck':1818076,'forge.wasm':32012415},onExit:fail,onAbort:fail})
+ engine=new Engine({executable:'forge',canvas,canvasResizePolicy:0,focusCanvas:false,ensureCrossOriginIsolationHeaders:false,fileSizes:{'forge.pck':1818076,'forge.wasm':32012415},onExit:fail,onAbort:fail})
  await engine.startGame()
  }catch(e){fail(e)}}
  document.body.append(script)
@@ -81,7 +81,7 @@ window.royalRuntime={
  finishMulligan(w,ids){return finishOpeningHand(w,ids)},
  ready(w){if(!validFrame(w))return;starting=false;if(battleOpts&&battleOpts.tutorial!=null)w.royalEngine.startTutorial(battleOpts.tutorial,{env:formatEnv,name:username,en,bypass:!!battleOpts.bypass});else w.royalEngine.start({me:record(me),foe:record(foe),env:formatEnv,difficulty:['easy','normal','hard'][diff],name:username,en})},
  state(w,g){if(!validFrame(w))return;const old=game,rects=new Map([...pieces.querySelectorAll('[data-uid]')].map(n=>[n.dataset.uid,n.getBoundingClientRect()]));collectRuneBurns(old,g);if(g.over&&!old?.over)window.royalAudio?.play(g.winner===0?"victory":"defeat");game=g;if(selected>=g.players[0].hand.length||old&&old.players[0].hand[selected]?.id!==g.players[0].hand[selected]?.id||!g.canAct)selected=-1;paint();sync3DState();animateUnits(old,g,rects);previous=old},
- prompt(w,on){if(!validFrame(w))return;frame.classList.toggle('prompting',on);frame.setAttribute('aria-hidden',String(!on));if(on){cancelDrag();closeSheet()}},
+ prompt(w,on,kind){if(!validFrame(w))return;frame.classList.toggle('prompting',on);frame.dataset.promptKind=on?(kind||''):'';frame.setAttribute('aria-hidden',String(!on));if(on){cancelDrag();closeSheet()}if(window.guidePaint)guidePaint()},
  toast(w,msg){if(validFrame(w))notify(msg)},
  exit(w){if(validFrame(w))leave()},
  error(w,msg){if(validFrame(w)){console.error('Rule runtime:',msg);notify(tr('規則引擎遇到錯誤：','Rule engine error: ')+msg);if(!game){hud.innerHTML='<div class="engine-loading">'+tr('載入失敗，請重試','Could not load match. Retry.')+btn(tr('返回','Back'),'leave()')+'</div>'}}},

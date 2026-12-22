@@ -27,7 +27,7 @@ function learnPage(){
  `<div class="tut-hero"><img src="art/l-masteryi.webp" alt=""><div><b>${tr('易大師收徒','Master Yi\'s course')}</b><span>${tr('7 章 21 課，由淺入深；陪練蓋倫。稱號：','7 chapters, 21 lessons. Rank: ')}${tutRankNew(done)}</span>
  <div class="tut-prog"><i style="width:${Math.round(done.length/TUT_FLAT.length*100)}%"></i></div></div></div>
  <div class="stack">
- ${btn(tr('引導教學・第一章（出牌→移動→征服）','Guided chapter 1 (play → move → conquer)'),`startGuided(${GUIDE_IDX},true)`,'gold')}
+ ${btn(tr('引導教學（出牌→移動→征服）','Guided lesson (play → move → conquer)'),`startGuided(${GUIDE_IDX},true)`,'gold')}
  ${next>=0?btn(tr('繼續：','Continue: ')+TUT_FLAT[next].title,`startGuided(${next})`):''}
  </div>`+
  TUT_CATALOG.map((ch,ci)=>{
@@ -56,6 +56,8 @@ function guidePaint(){
  battle.querySelectorAll('.guide-hl').forEach(n=>n.classList.remove('guide-hl'));
  let coach=battle.querySelector('.guide-coach');
  if(guideIdx==null||!game||!game.tutorial){coach?.remove();return}
+ /* Coach only in battle: never over lesson intro/dialogue or completion modal. */
+ if(frame&&['intro','done'].includes(frame.dataset.promptKind)){coach?.remove();battle.querySelectorAll('.guide-hl').forEach(n=>n.classList.remove('guide-hl'));return}
  const t=game.tutorial,targets=guideTargets();
  targets.forEach(n=>n.classList.add('guide-hl'));
  if(!coach){coach=document.createElement('div');coach.className='guide-coach';battle.append(coach)}
@@ -70,7 +72,7 @@ function guidePaint(){
  coach.innerHTML=`<img src="art/l-masteryi.webp" alt="">${guideMini?`<button class="guide-mini-btn" onclick="guideToggleMini()">${tr('易大師提示','Coach tip')} ${Math.min(t.step+1,t.steps)}/${t.steps} ▸</button>`:''}<div class="guide-main">
   <div class="guide-head"><b>${tr('易大師教練','Coach Yi')}</b><span>${t.chapter}・${t.lesson}</span></div>
   <div class="guide-obj">${tr('目標：','Goal: ')}${escapeText(t.objective)}</div>
-  <div class="guide-step">${t.text}${game.focus?tr('<br><b>法術對決：撳「傳遞焦點」，雙方傳遞後結算征服。</b>','<br><b>Showdown: tap Pass focus.</b>'):''}</div>
+  <div class="guide-step">${t.text}${game.focus?(t.chapterIdx<3?tr('<br><b>法術對決第四章先學，今課自動傳遞焦點結算。</b>','<br><b>Showdown is chapter 4; auto-passing.</b>'):tr('<br><b>法術對決：撳「傳遞焦點」，雙方傳遞後結算征服。</b>','<br><b>Showdown: tap Pass focus.</b>')):''}</div>
   <div class="guide-foot"><span class="guide-dots">${dots}</span><span>${tr('步驟','Step')} ${Math.min(t.step+1,t.steps)}/${t.steps}</span>
   <button onclick="guideToggleMini()">${tr('收起','Minimise')}</button><button onclick="guideReplay()">${tr('重玩','Replay')}</button><button onclick="guideExit()">${tr('跳過／離開','Skip / exit')}</button></div></div>`;
 }
