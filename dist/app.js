@@ -17,7 +17,15 @@ const ART_OVERRIDE={jinxRebel:'https://riftbound.chroniclecore.com/unified/OGN-2
 let artSel={};try{artSel=JSON.parse(localStorage.getItem('arcane-royal:art-variants')||'{}')}catch(e){}
 const variantUrl=code=>'https://riftbound.chroniclecore.com/unified/'+code+'_tc.png';
 const art=k=>artSel[k]?variantUrl(artSel[k]):(ART_OVERRIDE[k]||'art/'+k+'.webp');
-function setArtVariant(k,code){if(code)artSel[k]=code;else delete artSel[k];try{localStorage.setItem('arcane-royal:art-variants',JSON.stringify(artSel))}catch(e){}inspect(k,!!document.querySelector('.readcard .row'));render()}
+function setArtVariant(k,code){if(code)artSel[k]=code;else delete artSel[k];try{localStorage.setItem('arcane-royal:art-variants',JSON.stringify(artSel))}catch(e){}
+ if(document.querySelector('.readcard'))inspect(k,!!document.querySelector('.readcard .row'));
+ else if(k.startsWith('l-')&&typeof pickLegend==='function')pickLegend();
+ else if(typeof pickChampion==='function')pickChampion();
+ render()}
+function variantPickerHtml(k){
+ const d=DB[k];if(!d||typeof ART_VARIANTS==='undefined'||!ART_VARIANTS[k])return '';
+ return `<div class="variant-pick"><small>${tr('卡面（超編／異畫）','Card art (overnumber / alt art)')}</small><div class="variant-row"><button class="variant ${!artSel[k]?'on':''}" onclick="setArtVariant('${k}','')"><img src="${ART_OVERRIDE[k]||'art/'+k+'.webp'}" alt=""><span>${tr('基本版','Base')} ${d.code}</span></button>${ART_VARIANTS[k].map(v=>`<button class="variant ${artSel[k]===v.code?'on':''}" onclick="setArtVariant('${k}','${v.code}')"><img src="${variantUrl(v.code)}" alt="" loading="lazy"><span>${v.label}</span></button>`).join('')}</div></div>`;
+}
 const img=(k,cl='')=>`<img class="${cl}" draggable="false" src="${art(k)}" data-art-label="${escapeText(DB[k]?(en?DB[k].en:DB[k].zh):k)}" alt="">`,leg=i=>'l-'+(DECKS[i].legendId||DECKS[i].id),nameOf=i=>en?DECKS[i].champ:DECKS[i].zh.split('・')[0],titleOf=k=>en?DB[k].en:DB[k].zh
 const picture=i=>`<span class="avatar">${img(leg(i))}</span>`
 const options=()=>DECKS.map((_,i)=>i).filter(i=>DECKS[i].level<=level&&deckInEnv(record(i),formatEnv))
@@ -74,7 +82,7 @@ function useDeck(){if(Object.values(decklist(editing)).reduce((a,b)=>a+b,0)!==40
 function adjust(k,n){let list=drafts[editing]??={...DECKS[editing].list};list[k]=Math.max(k===DECKS[editing].hero?1:0,Math.min(3,list[k]+n));let pos=$('.page').scrollTop;render();$('.page').scrollTop=pos;inspect(k,true)}
 function inspect(k,modify=false,back=null){
  let d=DB[k]||DECKS.find(d=>'l-'+d.id===k)
- sheet(escapeText(en?d.en:d.zh),`<div class="readcard"><button class="inspect-card" onclick="openCardViewer('${k}')" aria-label="${tr('放大卡牌','Enlarge card')}">${img(k,'detail')}<span>${tr('撳卡放大 · 拖動睇閃卡效果','Tap to enlarge · Drag for foil effect')}</span></button><div class="stack"><small>${d.code} · ${en?d.zh:d.en}</small><p>${escapeText(d.text||tr('無額外技能描述','No extra ability text'))}</p>${(typeof ART_VARIANTS!=='undefined'&&ART_VARIANTS[k])?`<div class="variant-pick"><small>${tr('卡面（超編／異畫）','Card art (overnumber / alt art)')}</small><div class="variant-row"><button class="variant ${!artSel[k]?'on':''}" onclick="setArtVariant('${k}','')"><img src="${ART_OVERRIDE[k]||'art/'+k+'.webp'}" alt=""><span>${tr('基本版','Base')} ${d.code}</span></button>${ART_VARIANTS[k].map(v=>`<button class="variant ${artSel[k]===v.code?'on':''}" onclick="setArtVariant('${k}','${v.code}')"><img src="${variantUrl(v.code)}" alt="" loading="lazy"><span>${v.label}</span></button>`).join('')}</div></div>`:''}${modify?`<div class="row">${btn('−',`adjust('${k}',-1)`)}<b style="text-align:center">${decklist(editing)[k]}</b>${btn('+',`adjust('${k}',1)`)}</div>`:''}</div></div>`,back)
+ sheet(escapeText(en?d.en:d.zh),`<div class="readcard"><button class="inspect-card" onclick="openCardViewer('${k}')" aria-label="${tr('放大卡牌','Enlarge card')}">${img(k,'detail')}<span>${tr('撳卡放大 · 拖動睇閃卡效果','Tap to enlarge · Drag for foil effect')}</span></button><div class="stack"><small>${d.code} · ${en?d.zh:d.en}</small><p>${escapeText(d.text||tr('無額外技能描述','No extra ability text'))}</p>${variantPickerHtml(k)}${modify?`<div class="row">${btn('−',`adjust('${k}',-1)`)}<b style="text-align:center">${decklist(editing)[k]}</b>${btn('+',`adjust('${k}',1)`)}</div>`:''}</div></div>`,back)
 }
 function online(){return onlinePage()}
 render()
