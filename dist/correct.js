@@ -43,7 +43,7 @@ function correctOpen(){
  const n=corrLoad().length;
  const canEdit=game.canAct&&corrMode()==='ai';
  sheet(tr('⚑ 半自動糾正','⚑ Correction mode'),
-  '<small>'+tr('標記邊步判錯、寫低正確應該點；可以即時手動改局面繼續打。儲存後匯出報告貼俾 Muse，佢查 Rulebook/Judge FAQ 核實，Hang 批准先修引擎。','Mark the wrong ruling, note what should happen, optionally fix the board and keep playing. Export the report for review.')+'</small>'
+  '<small>'+tr('覺得有一步判錯？喺度標記邊步出問題、寫低你認為正確應該點，仲可以即時手動改返局面繼續打。儲存後可以匯出報告，方便跟進修正。','Mark the wrong ruling, note what should happen, optionally fix the board and keep playing. Export the report for review.')+'</small>'
   +(corrMode()!=='ai'?'<p class="corr-warn">'+tr('連線/教學模式：只記錄，唔改局面。','Online/tutorial: record only, board edits disabled.')+'</p>'
     :canEdit?'':'<p class="corr-warn">'+tr('而家唔係你主階段：可以標記記錄，手動修正要等你主階段。','Not your main phase: marking works, board edits wait for your main phase.')+'</p>')
   +'<h3>'+tr('1. 邊類問題？','1. Category')+'</h3><div class="corr-chips">'
@@ -181,12 +181,12 @@ function corrExportSheet(){
   game?()=>correctOpen():null);
 }
 async function corrCopyText(text){
- try{await navigator.clipboard.writeText(text);notify(tr('已複製，貼俾 Muse 就得','Copied — paste it to Muse'));return true}
+ try{await navigator.clipboard.writeText(text);notify(tr('已複製報告','Copied — paste it to Muse'));return true}
  catch(e){
   const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;inset:auto 8px 8px 8px;height:40%';document.body.append(ta);
   ta.focus();ta.select();
   let ok=false;try{ok=document.execCommand('copy')}catch(_){}
-  if(ok){ta.remove();notify(tr('已複製，貼俾 Muse 就得','Copied'))}
+  if(ok){ta.remove();notify(tr('已複製報告','Copied'))}
   else notify(tr('複製唔到，請長按全選下面文字複製','Select the text below to copy'));
   return ok;
  }
