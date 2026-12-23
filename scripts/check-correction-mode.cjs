@@ -7,7 +7,7 @@ const index=read('index.html'),duel=read('dist/duel.js'),app=read('dist/app.js')
  correct=read('dist/correct.js'),css=read('dist/correct.css');
 
 // 接線：index 載入 correct.js/css，HUD ⚑ 掣＋對戰選單＋設定匯出入口
-assert(index.includes('correct.js?rev=submit1')&&index.includes('correct.css?rev=correct1'),'index loads correction mode');
+assert(index.includes('correct.js?rev=correctui1')&&index.includes('correct.css?rev=correctui1'),'index loads correction mode');
 assert(duel.includes("btn('⚑','correctOpen()'"),'HUD flag button opens correction mode');
 assert(duel.includes('半自動糾正（標記判錯/改局面）'),'duel menu entry');
 assert(app.includes('corrReportsSheet()')&&app.includes('我提交過嘅報告'),'settings reports entry');
@@ -28,7 +28,12 @@ for(const s of ['CORR_CATS','corrPickLog','corrPickUnit','corr-note','corrSubmit
  'corrRetryPending','提交報告','報告已提交','riftbound-lobby.riftbound-hk.workers.dev/reports',
  'arcane-royal:corrections:v1','CORR1.','navigator.clipboard'])
  assert(correct.includes(s),'correct.js has '+s);
-for(const sel of ['.corr-chips','.corr-chip','.corr-log','#corr-note','.corr-cols'])
+for(const sel of ['.corr-chips','.corr-chip','.corr-log','#corr-note','.corr-cols','.corr-flow','.corr-sec','.corr-sec-fix','.corr-tiles','.corr-tile','.corr-stats','.corr-submit'])
+ assert(css.includes(sel),'css has '+sel);
+// 圖文並茂排版：流程條、四步圖示分區、手動修正工具格突出
+for(const s of ['corr-flow','CORR_CAT_ICON','corrSec(1','corrSec(2','corrSec(3','corrSec(4','corr-sec-fix','corrTile','corrPlayerSheet(\'score\')','corrPlayerSheet(\'trash\')','🛠️','📤'])
+ assert(correct.includes(s),'correct ui has '+s);
+for(const sel of [])
  assert(css.includes(sel),'css has '+sel);
 
 // 功能：capture 局面＋報告文字＋儲存（stub host 全域）

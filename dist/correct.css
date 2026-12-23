@@ -13,3 +13,34 @@
 .corr-report{flex-wrap:wrap}
 .corr-report small{flex-basis:100%}
 .corr-trashrow>span:last-child,.corr-report>span{display:flex;gap:7px;flex:none}
+/* 圖文並茂排版：流程條＋步驟卡片＋工具格 */
+.corr-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px 6px;border:1px solid #a08b60;border-radius:10px;background:#0d1c2e;font-size:15px;font-weight:700;color:#f5dd9e}
+.corr-flow i{font-style:normal;color:#8fa3b5}
+.corr-sec{border:1px solid #3c4656;border-radius:12px;background:rgba(13,28,46,.72);padding:12px;margin:0}
+.corr-sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.corr-sec-head b{font-size:18px;color:#f5dd9e}
+.corr-sec-head small{margin-left:auto;color:#9fb4c4;font-size:12px;text-align:right}
+.corr-sec-no{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:var(--g,#c9a45c);color:#171106;font-weight:800;font-size:14px}
+.corr-sec-no:empty{display:none}
+.corr-sec-icon{font-size:20px;line-height:1}
+.corr-sec-fix{border:2px solid var(--g,#c9a45c);background:linear-gradient(180deg,rgba(58,44,18,.85),rgba(13,28,46,.9));box-shadow:0 0 14px rgba(201,164,92,.35)}
+.corr-sec-fix .corr-sec-head b{font-size:20px}
+.corr-sub{margin:10px 0 7px;font-size:14px;font-weight:700;color:#c8d4dd}
+.corr-sub:first-child{margin-top:0}
+.corr-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.corr-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:9px 4px;border:1px solid #5b6575;border-radius:10px;background:#13263b;font-size:13px;line-height:1.25;text-align:center}
+.corr-tile:active{border-color:var(--g,#c9a45c);background:#2a2113}
+.corr-tile-icon{font-size:22px;line-height:1}
+.corr-danger{border-color:#8a4a42}
+.corr-applied{padding:8px 10px;border:1px solid #4a7a52;border-radius:8px;background:rgba(24,52,32,.7);font-size:13px;line-height:1.45}
+.corr-stats{display:flex;flex-wrap:wrap;gap:8px}
+.corr-stats span{padding:7px 10px;border:1px solid #3c4656;border-radius:999px;background:#0d1c2e;font-size:14px}
+.corr-group{padding:8px;border-radius:10px}
+.corr-group.corr-focus{outline:2px solid var(--g,#c9a45c);background:rgba(58,44,18,.45)}
+.corr-submit{font-size:19px;padding:15px}
+.corr-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.corr-half{padding:12px 4px;font-size:14px}
+.corr-logs{max-height:190px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:360px){.corr-tiles{grid-template-columns:repeat(2,1fr)}}
+.corr-sec-head b{white-space:nowrap}
+.corr-sec-fix .corr-sec-head small{font-size:11px}

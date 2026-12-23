@@ -4,6 +4,9 @@ const CORR_STORE='arcane-royal:corrections:v1';
 const CORR_API=(typeof window!=='undefined'&&window.__CORR_API__)||'https://riftbound-lobby.riftbound-hk.workers.dev/reports';
 let corrSubmitting=false;
 const CORR_CATS=['應該可以翻開暗藏','呢隻怪唔應該死','呢隻怪應該死','費用應該減1','費用唔應該咁收','應該得到征服分','唔應該得分','戰力計錯','傷害計錯','目標揀錯/唔俾揀','效果冇觸發','效果唔應該觸發','AI行動唔合法','其他'];
+const CORR_CAT_ICON={'應該可以翻開暗藏':'🃏','呢隻怪唔應該死':'🛡️','呢隻怪應該死':'💀','費用應該減1':'💰','費用唔應該咁收':'🧾','應該得到征服分':'🏆','唔應該得分':'🚫','戰力計錯':'⚔️','傷害計錯':'💥','目標揀錯/唔俾揀':'🎯','效果冇觸發':'✨','效果唔應該觸發':'⛔','AI行動唔合法':'🤖','其他':'❓'};
+const corrSec=(n,icon,title,hint,body,cls='')=>'<section class="corr-sec '+cls+'"><div class="corr-sec-head"><span class="corr-sec-no">'+n+'</span><span class="corr-sec-icon">'+icon+'</span><b>'+title+'</b>'+(hint?'<small>'+hint+'</small>':'')+'</div>'+body+'</section>';
+const corrTile=(icon,label,onclick,cls='')=>btn('<span class="corr-tile-icon">'+icon+'</span><span>'+label+'</span>',onclick,'corr-tile '+cls);
 let corr=null;
 const corrVer=()=>{const m=document.title.match(/v\d+\.\d+[a-z]?/);return m?m[0]:'?'};
 const corrMode=()=>battleOpts?.online?'online':(battleOpts&&battleOpts.tutorial!=null?'tutorial':'ai');
@@ -45,24 +48,35 @@ function correctOpen(){
  const n=corrLoad().length;
  const canEdit=game.canAct&&corrMode()==='ai';
  sheet(tr('⚑ 半自動糾正','⚑ Correction mode'),
-  '<small>'+tr('覺得有一步判錯？喺度標記邊步出問題、寫低你認為正確應該點，仲可以即時手動改返局面繼續打。提交報告後會自動送去跟進，唔使自己匯出。','Mark the wrong ruling, note what should happen, optionally fix the board and keep playing. Submitting sends the report for follow-up automatically.')+'</small>'
-  +(corrMode()!=='ai'?'<p class="corr-warn">'+tr('連線/教學模式：只記錄，唔改局面。','Online/tutorial: record only, board edits disabled.')+'</p>'
-    :canEdit?'':'<p class="corr-warn">'+tr('而家唔係你主階段：可以標記記錄，手動修正要等你主階段。','Not your main phase: marking works, board edits wait for your main phase.')+'</p>')
-  +'<h3>'+tr('1. 邊類問題？','1. Category')+'</h3><div class="corr-chips">'
-  +CORR_CATS.map(c=>btn(c,`corrSetCat('${c}')`,'corr-chip'+(corr.cat===c?' on':''))).join('')+'</div>'
-  +'<h3>'+tr('2. 邊步判錯？（最近紀錄，撳一條）','2. Which step?')+'</h3><div class="corr-logs">'
-  +game.logs.slice(0,12).map((s,i)=>btn(escapeText(s),`corrPickLog(${i})`,'corr-log'+(corr.logPick===s?' on':''))).join('')+'</div>'
-  +'<h3>'+tr('涉及單位（可選）','Unit involved (optional)')+'</h3><div class="corr-chips">'
-  +[0,1].flatMap(pi=>game.players[pi].units.map(u=>btn((pi?'對方 ':'我方 ')+escapeText(u.name),`corrPickUnit(${pi},${u.uid})`,'corr-chip'+(corr.unitPick===(pi+':'+u.uid)?' on':'')))).join('')+'</div>'
-  +'<h3>'+tr('3. 正確應該點？','3. What should happen?')+'</h3>'
-  +'<textarea id="corr-note" rows="3" maxlength="500" placeholder="'+tr('例如：我暗藏咗一回合，法術對決應該俾我翻開','e.g. hidden since last turn, showdown should let me flip it')+'">'+escapeText(corr.note)+'</textarea>'
-  +'<h3>'+tr('4. 手動修正局面（即時生效，繼續打）','4. Manual board fix')+'</h3>'
-  +(corr.edits.length?'<small>'+tr('已做修正：','Applied: ')+corr.edits.map(e=>escapeText(e)).join('；')+'</small>':'')
-  +'<div class="corr-chips">'+[0,1].flatMap(pi=>game.players[pi].units.map(u=>btn((pi?'對方 ':'我方 ')+escapeText(u.name)+' · '+u.might,`corrUnitSheet(${pi},${u.uid})`,'corr-chip'))).join('')+'</div>'
-  +btn(tr('玩家工具（分數/抽棄牌/費用/符文/復活）','Player tools'),'corrPlayerSheet()')
-  +btn(corrSubmitting?tr('提交緊…','Submitting…'):tr('提交報告','Submit report'),'corrSubmit()','gold')
-  +btn(tr('我提交過嘅報告','My submitted reports')+' ('+n+')','corrReportsSheet()')
-  +btn(tr('放棄呢宗，返戰場','Discard and resume'),'corr=null;closeSheet()'));
+  '<div class="corr-flow"><span>⚑ '+tr('標記判錯','Mark it')+'</span><i>›</i><span>🛠️ '+tr('即時改局面','Fix board')+'</span><i>›</i><span>📤 '+tr('提交報告','Submit')+'</span></div>'
+  +(corrMode()!=='ai'?'<p class="corr-warn">🔒 '+tr('連線/教學模式：只記錄，唔改局面。','Online/tutorial: record only, board edits disabled.')+'</p>'
+    :canEdit?'':'<p class="corr-warn">⏳ '+tr('唔係你主階段：可標記，改局面要等你主階段。','Not your main phase: marking works, board edits wait.')+'</p>')
+  +corrSec(1,'⚑',tr('邊類問題？','Category'),'',
+   '<div class="corr-chips">'+CORR_CATS.map(c=>btn((CORR_CAT_ICON[c]||'')+' '+c,`corrSetCat('${c}')`,'corr-chip'+(corr.cat===c?' on':''))).join('')+'</div>')
+  +corrSec(2,'🕐',tr('邊步判錯？','Which step?'),tr('撳一條紀錄','Tap a log line'),
+   '<div class="corr-logs">'+game.logs.slice(0,12).map((x,i)=>btn(escapeText(x),`corrPickLog(${i})`,'corr-log'+(corr.logPick===x?' on':''))).join('')+'</div>'
+   +'<div class="corr-sub">👤 '+tr('涉及單位（可選）','Unit involved (optional)')+'</div><div class="corr-chips">'
+   +[0,1].flatMap(pi=>game.players[pi].units.map(u=>btn((pi?'🔴 ':'🔵 ')+escapeText(u.name),`corrPickUnit(${pi},${u.uid})`,'corr-chip'+(corr.unitPick===(pi+':'+u.uid)?' on':'')))).join('')+'</div>')
+  +corrSec(3,'✏️',tr('正確應該點？','What should happen?'),'',
+   '<textarea id="corr-note" rows="2" maxlength="500" placeholder="'+tr('一句講明，例如：暗藏咗一回合，應該俾我翻開','One line, e.g. hidden since last turn, let me flip it')+'">'+escapeText(corr.note)+'</textarea>')
+  +corrSec(4,'🛠️',tr('手動修正局面','Manual board fix'),tr('即時生效 · 改完繼續打','Applies now · keep playing'),
+   (corr.edits.length?'<div class="corr-applied">✅ '+corr.edits.map(e=>escapeText(e)).join('；')+'</div>':'')
+   +'<div class="corr-sub">⚔️ '+tr('改單位：傷害／增益／移動／消滅','Units: damage / buff / move / kill')+'</div>'
+   +'<div class="corr-tiles">'+[0,1].flatMap(pi=>game.players[pi].units.map(u=>corrTile(pi?'🔴':'🔵',escapeText(u.name)+' · ⚔️'+u.might,`corrUnitSheet(${pi},${u.uid})`))).join('')+'</div>'
+   +'<div class="corr-sub">👥 '+tr('改玩家：分數／抽棄牌／費用／復活','Players: score / draw / costs / revive')+'</div>'
+   +'<div class="corr-tiles">'
+   +corrTile('🏆',tr('分數','Score'),"corrPlayerSheet('score')")
+   +corrTile('🎴',tr('抽／棄牌','Draw / discard'),"corrPlayerSheet('cards')")
+   +corrTile('⚡',tr('能量／費用','Energy / costs'),"corrPlayerSheet('costs')")
+   +corrTile('🔷',tr('符文','Runes'),"corrPlayerSheet('runes')")
+   +corrTile('♻️',tr('復活／攞返','Revive / return'),"corrPlayerSheet('trash')")
+   +corrTile('👑',tr('傳奇狀態','Legend'),"corrPlayerSheet('legend')")
+   +'</div>','corr-sec-fix')
+  +btn(corrSubmitting?tr('提交緊…','Submitting…'):'📤 '+tr('提交報告','Submit report'),'corrSubmit()','gold corr-submit')
+  +'<div class="corr-row">'
+  +btn('📋 '+tr('我提交過嘅報告','My reports')+' ('+n+')','corrReportsSheet()','corr-half')
+  +btn('↩️ '+tr('放棄，返戰場','Discard'),'corr=null;closeSheet()','corr-half')
+  +'</div>');
 }
 function corrSetCat(c){corrSyncNote();corr.cat=corr.cat===c?'':c;correctOpen()}
 function corrPickLog(i){corrSyncNote();const s=game.logs[i];corr.logPick=corr.logPick===s?'':s;correctOpen()}
@@ -77,15 +91,20 @@ function corrUnitSheet(pi,uid){
  corrSyncNote();
  const u=game.players[pi].units.find(x=>x.uid===uid);
  if(!u){correctOpen();return}
- const b=(label,op)=>btn(label,`corrUnitDo(${pi},${uid},'${op}')`,'corr-chip');
- sheet(escapeText((pi?'對方 ':'我方 ')+u.name),
-  '<small>'+escapeText(corrUnitStr(pi,u))+'</small>'
-  +'<h3>'+tr('傷害','Damage')+' '+u.damage+'</h3><div class="corr-chips">'+b('傷+1','damage:1')+b('傷−1','damage:-1')+b(tr('清零','Clear'),'damage:clear')+'</div>'
-  +'<h3>'+tr('增益/戰力','Buff/Might')+' +'+u.buffs+'</h3><div class="corr-chips">'+b(tr('增益+1','Buff +1'),'buff:1')+b(tr('增益−1','Buff −1'),'buff:-1')+'</div>'
-  +'<h3>'+tr('狀態','State')+'</h3><div class="corr-chips">'+b(u.ready?tr('改休眠','Exhaust'):tr('改活躍','Ready'),'ready')+b(u.stunned?tr('解暈眩','Unstun'):tr('加暈眩','Stun'),'stun')+'</div>'
-  +'<h3>'+tr('移動到','Move to')+'</h3><div class="corr-chips">'+b(tr('基地','Base'),'move:base')+game.fields.map((f,i)=>b(corrLocName(i),'move:'+i)).join('')+'</div>'
-  +'<h3>'+tr('移除','Remove')+'</h3><div class="corr-chips">'+b(tr('消滅（唔觸發亡語）','Kill (no deathknell)'),'kill')+b(tr('收回手牌','Return to hand'),'bounce')+'</div>'
-  +btn(tr('返糾正面板','Back'),'correctOpen()'));
+ const t=(icon,label,op,cls='')=>corrTile(icon,label,`corrUnitDo(${pi},${uid},'${op}')`,cls);
+ sheet((pi?'🔴 ':'🔵 ')+escapeText(u.name),
+  '<div class="corr-stats">'
+  +'<span>⚔️ '+tr('戰力','Might')+' <b>'+u.might+'</b></span>'
+  +'<span>💥 '+tr('傷害','Damage')+' <b>'+u.damage+'</b></span>'
+  +'<span>✨ '+tr('增益','Buff')+' <b>+'+u.buffs+'</b></span>'
+  +'<span>'+(u.ready?'🟢 '+tr('活躍','Ready'):'💤 '+tr('休眠','Exhausted'))+(u.stunned?' · 💫 '+tr('暈眩','Stunned'):'')+'</span>'
+  +'</div>'
+  +corrSec('','💥',tr('傷害','Damage'),'','<div class="corr-tiles">'+t('➕',tr('傷+1','Damage +1'),'damage:1')+t('➖',tr('傷−1','Damage −1'),'damage:-1')+t('🧹',tr('清零','Clear'),'damage:clear')+'</div>')
+  +corrSec('','✨',tr('增益／戰力','Buff / Might'),'','<div class="corr-tiles">'+t('⬆️',tr('增益+1','Buff +1'),'buff:1')+t('⬇️',tr('增益−1','Buff −1'),'buff:-1')+'</div>')
+  +corrSec('','🔄',tr('狀態','State'),'','<div class="corr-tiles">'+t(u.ready?'💤':'🟢',u.ready?tr('改休眠','Exhaust'):tr('改活躍','Ready'),'ready')+t('💫',u.stunned?tr('解暈眩','Unstun'):tr('加暈眩','Stun'),'stun')+'</div>')
+  +corrSec('','🧭',tr('移動到','Move to'),'','<div class="corr-tiles">'+t('🏠',tr('基地','Base'),'move:base')+game.fields.map((f,i)=>t('🏟️',corrLocName(i),'move:'+i)).join('')+'</div>')
+  +corrSec('','🗑️',tr('移除','Remove'),tr('消滅唔觸發亡語','Kill: no deathknell'),'<div class="corr-tiles">'+t('💀',tr('消滅','Kill'),'kill','corr-danger')+t('↩️',tr('收回手牌','To hand'),'bounce')+'</div>')
+  +btn('⬅️ '+tr('返糾正面板','Back'),'correctOpen()'));
 }
 function corrUnitDo(pi,uid,op){
  const [kind,arg]=op.split(':');
@@ -96,22 +115,26 @@ function corrUnitDo(pi,uid,op){
  else o={kind,uid};
  if(corrDo(o)){if(kind==='kill'||kind==='bounce')correctOpen();else corrUnitSheet(pi,uid)}
 }
-function corrPlayerSheet(){
+function corrPlayerSheet(focus){
  corrSyncNote();
- const tool=(pi,label,op)=>btn(label,`corrPlayerDo(${pi},'${op}')`,'corr-chip');
- const col=pi=>'<div class="corr-col"><h3>'+(pi?tr('對方','Foe'):tr('我方','You'))+' · '+game.players[pi].score+tr('分',' pts')+'</h3><div class="corr-chips">'
-  +tool(pi,tr('分+1','Score +1'),'score:1')+tool(pi,tr('分−1','Score −1'),'score:-1')
-  +tool(pi,tr('抽1張','Draw 1'),'draw')
-  +tool(pi,tr('能量+1','Energy +1'),'energy:1')+tool(pi,tr('能量−1','Energy −1'),'energy:-1')
-  +tool(pi,tr('經驗+1','XP +1'),'xp:1')+tool(pi,tr('經驗−1','XP −1'),'xp:-1')
-  +tool(pi,tr('金幣+1','Gold +1'),'gold:1')+tool(pi,tr('金幣−1','Gold −1'),'gold:-1')
-  +tool(pi,tr('符文活躍1','Ready rune'),'runeReady')+tool(pi,tr('符文休眠1','Exhaust rune'),'runeExhaust')
-  +tool(pi,tr('導引符文','Channel'),'channel')+tool(pi,tr('回收符文','Recycle rune'),'recycleRune')
-  +tool(pi,tr('傳奇活躍/休眠','Legend ready'),'legendReady')
-  +btn(pi?tr('隨機棄1手牌','Discard random'):tr('棄手牌…','Discard…'),pi?`corrPlayerDo(1,'discard')`:'corrDiscardSheet()','corr-chip')
-  +btn(tr('棄牌區復活/攞返…','Trash revive/return…'),`corrTrashSheet(${pi})`,'corr-chip')
-  +'</div></div>';
- sheet(tr('玩家工具','Player tools'),'<div class="corr-cols">'+col(0)+col(1)+'</div>'+btn(tr('返糾正面板','Back'),'correctOpen()'));
+ const t=(pi,icon,label,op)=>corrTile(icon,label,`corrPlayerDo(${pi},'${op}')`);
+ const grp=(pi,id,icon,title,tiles)=>'<div class="corr-group'+(focus===id?' corr-focus':'')+'" id="corr-grp-'+pi+'-'+id+'"><div class="corr-sub">'+icon+' '+title+'</div><div class="corr-tiles">'+tiles+'</div></div>';
+ const col=pi=>'<section class="corr-sec"><div class="corr-sec-head"><span class="corr-sec-icon">'+(pi?'🔴':'🔵')+'</span><b>'+(pi?tr('對方','Foe'):tr('我方','You'))+'</b><small>🏆 '+game.players[pi].score+tr('分',' pts')+'</small></div>'
+  +grp(pi,'score','🏆',tr('分數','Score'),t(pi,'➕',tr('分+1','Score +1'),'score:1')+t(pi,'➖',tr('分−1','Score −1'),'score:-1'))
+  +grp(pi,'cards','🎴',tr('抽／棄牌','Draw / discard'),t(pi,'🃏',tr('抽1張','Draw 1'),'draw')
+    +(pi?corrTile('🗑️',tr('隨機棄1手牌','Discard random'),"corrPlayerDo(1,'discard')"):corrTile('🗑️',tr('棄手牌…','Discard…'),'corrDiscardSheet()')))
+  +grp(pi,'costs','⚡',tr('能量／經驗／金幣','Energy / XP / Gold'),
+     t(pi,'⚡',tr('能量+1','Energy +1'),'energy:1')+t(pi,'⚡',tr('能量−1','Energy −1'),'energy:-1')
+    +t(pi,'⭐',tr('經驗+1','XP +1'),'xp:1')+t(pi,'⭐',tr('經驗−1','XP −1'),'xp:-1')
+    +t(pi,'🪙',tr('金幣+1','Gold +1'),'gold:1')+t(pi,'🪙',tr('金幣−1','Gold −1'),'gold:-1'))
+  +grp(pi,'runes','🔷',tr('符文','Runes'),
+     t(pi,'🟢',tr('符文活躍1','Ready rune'),'runeReady')+t(pi,'💤',tr('符文休眠1','Exhaust rune'),'runeExhaust')
+    +t(pi,'⬇️',tr('導引符文','Channel'),'channel')+t(pi,'♻️',tr('回收符文','Recycle rune'),'recycleRune'))
+  +grp(pi,'legend','👑',tr('傳奇','Legend'),t(pi,'🔄',tr('活躍／休眠','Ready / exhaust'),'legendReady'))
+  +grp(pi,'trash','♻️',tr('棄牌區','Trash'),corrTile('♻️',tr('復活／攞返…','Revive / return…'),`corrTrashSheet(${pi})`))
+  +'</section>';
+ sheet('👥 '+tr('玩家工具','Player tools'),col(0)+col(1)+btn('⬅️ '+tr('返糾正面板','Back'),'correctOpen()'));
+ if(focus)setTimeout(()=>document.querySelector('#corr-grp-0-'+focus)?.scrollIntoView({block:'center'}),60);
 }
 function corrPlayerDo(pi,op){
  const [kind,arg]=op.split(':');
