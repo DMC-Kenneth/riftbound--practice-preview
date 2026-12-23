@@ -44,3 +44,5 @@
 @media(max-width:360px){.corr-tiles{grid-template-columns:repeat(2,1fr)}}
 .corr-sec-head b{white-space:nowrap}
 .corr-sec-fix .corr-sec-head small{font-size:11px}
+
+.corr-undo-row{margin:8px 0 2px}.corr-undo{border-color:#d4af37!important;color:#ffe9a8!important;font-weight:700}.corr-undo-off{opacity:.45}.corr-none{opacity:.85}

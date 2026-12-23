@@ -61,8 +61,10 @@ function correctOpen(){
    '<textarea id="corr-note" rows="2" maxlength="500" placeholder="'+tr('一句講明，例如：暗藏咗一回合，應該俾我翻開','One line, e.g. hidden since last turn, let me flip it')+'">'+escapeText(corr.note)+'</textarea>')
   +corrSec(4,'🛠️',tr('手動修正局面','Manual board fix'),tr('即時生效 · 改完繼續打','Applies now · keep playing'),
    (corr.edits.length?'<div class="corr-applied">✅ '+corr.edits.map((e,i)=>(i+1)+'. '+escapeText(e)).join('；')+'</div>'
-    +'<div class="corr-row">'+btn('↩️ '+tr('回退一步','Undo step')+' ('+corr.edits.length+')','corrUndo(false)','corr-half')
-    +btn('⏮️ '+tr('回退全部','Undo all'),'corrUndo(true)','corr-half')+'</div>':'')
+    :'<div class="corr-applied corr-none">↩️ '+tr('未改過局面；改完一步，呢度會俾你逐步回退。','No edits yet; undo steps will appear here after you edit.')+'</div>')
+   +'<div class="corr-row corr-undo-row'+(corr.edits.length?'':' corr-undo-off')+'">'
+   +btn('↩️ '+tr('回退一步','Undo step')+' ('+corr.edits.length+')','corrUndo(false)','corr-half corr-undo')
+   +btn('⏮️ '+tr('回退全部','Undo all'),'corrUndo(true)','corr-half corr-undo')+'</div>'
    +'<div class="corr-sub">⚔️ '+tr('改單位：傷害／增益／移動／消滅','Units: damage / buff / move / kill')+'</div>'
    +'<div class="corr-tiles">'+[0,1].flatMap(pi=>game.players[pi].units.map(u=>corrTile(pi?'🔴':'🔵',escapeText(u.name)+' · ⚔️'+u.might,`corrUnitSheet(${pi},${u.uid})`))).join('')+'</div>'
    +'<div class="corr-sub">👥 '+tr('改玩家：分數／抽棄牌／費用／復活','Players: score / draw / costs / revive')+'</div>'
