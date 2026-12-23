@@ -27,6 +27,6 @@ assert(css.includes('.config-row .quantity button{min-width:44px;min-height:44px
 
 // cache rev
 assert(index.includes('builder.css?rev=runeqty1'),'builder css rev');
-assert(index.includes('builder.js?rev=var4'),'builder js rev');
+assert(index.includes('builder.js?rev=var6'),'builder js rev');
 
 console.log('PASS builder grid: default 3-col large, 5-col small toggle persisted');
