@@ -7,10 +7,10 @@ function init3D(){
  engineState='pending'
  const fail=e=>{console.warn('Using illustrated board',e);canvas.classList.remove('live');engineState='plate'}
  if(!window.DecompressionStream||!window.WebAssembly)return fail('Compatibility')
- let script=document.createElement('script');script.src=(window.__ASSET_BASE__||'')+'forge.js?rev=responsive5';script.onerror=fail;script.onload=async()=>{
+ let script=document.createElement('script');script.src='forge.js?rev=responsive5';script.onerror=fail;script.onload=async()=>{
  try{
  if(Engine.getMissingFeatures({threads:false}).length)throw Error('WebGL2 unavailable')
- engine=new Engine({executable:(window.__ASSET_BASE__||'')+'forge',canvas,canvasResizePolicy:0,focusCanvas:false,ensureCrossOriginIsolationHeaders:false,fileSizes:{'forge.pck':1818076,'forge.wasm':32012415},onExit:fail,onAbort:fail})
+ engine=new Engine({executable:'forge',canvas,canvasResizePolicy:0,focusCanvas:false,ensureCrossOriginIsolationHeaders:false,fileSizes:{'forge.pck':1818076,'forge.wasm':32012415},onExit:fail,onAbort:fail})
  await engine.startGame()
  }catch(e){fail(e)}}
  document.body.append(script)
@@ -67,7 +67,7 @@ function startBattle(opts=null){
  if(!opts?.tutorial&&opts?.tutorial!==0&&!opts?.online&&[a,b].some(d=>!d||validateDeck(d).length||!deckInEnv(d,formatEnv))){notify(tr('請先完成牌組驗證','Complete deck validation first'));return}
  window.royalAudio?.battle(true);cancelOpeningHand();resetRuneBurns();++seq;frame?.remove();frame=null;game=previous=null;selected=-1;starting=true;closeSheet();lobby.hidden=true;document.body.classList.add('match');battle.hidden=false;lastSize='';resize();init3D();
  pieces.innerHTML='';hud.innerHTML='<div class="engine-loading"><b>'+tr('準備戰場','Preparing arena')+'</b><small>'+(opts?.online?tr('連線對戰載入中','Loading online duel'):tr('載入原版規則及 AI','Loading original rules and AI'))+'</small></div><div class="loading-exit">'+btn(tr('返回','Back'),'leave()')+'</div>';
- let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='runtime/index.html?rev=hidden2';battle.append(f);
+ let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='runtime/index.html?rev=correct1';battle.append(f);
  const token=seq;setTimeout(()=>{if(seq===token&&starting)notify(tr('載入需時，請稍候或返回重試','Loading is taking longer; wait or retry'))},12000);
 }
 function leave(){
@@ -96,7 +96,7 @@ function animateUnits(old,g,rects){
   else if(!prev)el.animate([{opacity:.3,transform:'scale(1.24)'},{opacity:1,transform:'scale(1)'}],{duration:380,easing:'ease-out'});
  }
 }
-function menu(){let state=engineState==='3d'?'Godot 3D':engineState==='pending'?tr('3D 載入中','Loading 3D'):tr('相容模式','Compatibility mode');const on=battleOpts?.online;sheet(tr('對戰選單','Duel menu'),'<small>'+state+' · '+(on?tr('連線對戰・房號 ','Online duel · room ')+escapeText(on.code||''):tr('v1.4 原版規則引擎','v1.4 original rule engine'))+'</small>'+btn(tr('返回戰場','Resume'),'closeSheet()','gold')+(on?btn(tr('聊天','Chat'),'netChatSheet()')+(game&&!game.over?btn(tr('認輸','Concede'),'netConcede()'):''):'')+btn(tr('音樂及音效','Music & sound'),'audioSettings(true)')+(on?'':btn(tr('重新對戰','Rematch'),'startBattle()'))+(on?btn(tr('離開房間','Leave room'),'netLeaveBattleRoom()'):btn(tr('離開對戰','Return home'),'leave()')))}
+function menu(){let state=engineState==='3d'?'Godot 3D':engineState==='pending'?tr('3D 載入中','Loading 3D'):tr('相容模式','Compatibility mode');const on=battleOpts?.online;sheet(tr('對戰選單','Duel menu'),'<small>'+state+' · '+(on?tr('連線對戰・房號 ','Online duel · room ')+escapeText(on.code||''):tr('v1.4 原版規則引擎','v1.4 original rule engine'))+'</small>'+btn(tr('返回戰場','Resume'),'closeSheet()','gold')+(on?btn(tr('聊天','Chat'),'netChatSheet()')+(game&&!game.over?btn(tr('認輸','Concede'),'netConcede()'):''):'')+btn(tr('⚑ 半自動糾正（標記判錯/改局面）','⚑ Correction mode'),'correctOpen()')+btn(tr('音樂及音效','Music & sound'),'audioSettings(true)')+(on?'':btn(tr('重新對戰','Rematch'),'startBattle()'))+(on?btn(tr('離開房間','Leave room'),'netLeaveBattleRoom()'):btn(tr('離開對戰','Return home'),'leave()')))}
 function showLog(){sheet(tr('戰況紀錄','Duel log'),game?.logs.map(s=>'<div class="logrow"><span>'+escapeText(s)+'</span></div>').join('')||'—')}
 function zoom(k){
  if(!k||k==='back')return;
@@ -192,7 +192,7 @@ function paint(){
  const fan=p.hand.map((c,i)=>{let off=i-(count-1)/2;return `<button class="${i===selected?'picked ':''}${c.choices.length?'legal':''}" data-i="${i}" aria-label="${escapeText(title(c.id))}, ${c.cost} ${tr('能量','energy')}" style="--a:${off*2.7}deg;--dy:${Math.abs(off)*.36}cqh;--gap:min(-.35cqw,calc((54cqw - min(13.46cqh,7.88cqw) * ${count}) / ${Math.max(1,count-1)}));--pgap:min(-3px,calc((90cqw - var(--hand-h) * .716 * ${count}) / ${Math.max(1,count-1)}))">${img(c.id)}</button>`}).join('');
  const phase=g.over?tr('對局已結束','Match ended'):g.focus?(g.focus.kind==='showdown'?tr('法術對決','Showdown'):tr('反應窗口','Reaction')):g.turn===1?(battleOpts?.online?tr('對手回合','Opponent turn'):tr('AI 回合','AI turn')):g.phase==='main'?tr('你的主階段','Main phase'):({setup:tr('起手調度','Mulligan'),beginning:tr('起始階段','Beginning'),start:tr('回合開始','Turn start'),draw:tr('抽牌','Draw'),channel:tr('導引符文','Channel'),end:tr('結束階段','End phase')}[g.phase]||tr('結算中','Resolving'));
  hud.innerHTML=`${portrait?runeRack(1,true)+runeRack(0,true):''}<div class="foehand" aria-label="${battleOpts?.online?escapeText(battleOpts.online.oppName||'Opponent'):'AI'} ${a.handCount}">${Array.from({length:Math.min(7,a.handCount)},(_,i)=>'<img src="art/back.jpg" alt="" style="--fan:'+(i-(Math.min(7,a.handCount)-1)/2)+'">').join('')}<b>${a.handCount}</b></div><div class="rail">${who(foe,1)}${portrait?'':runeRack(1)}<div class="turn"><div class="orb"><small>${tr('回合','Turn')}</small><span class="turn-number">${g.turnNo}</span></div><b>${phase}</b><small>XP ${p.xp} / ${a.xp}${g.focus?' · '+tr('焦點','Focus')+' '+(g.focus.holder===0?tr('你','You'):(battleOpts?.online?tr('對手','Opponent'):'AI'))+(g.focus.kind==='showdown'?' · '+g.focus.passes+'/2':''):''}</small></div>${portrait?'':runeRack(0)}${who(me,0)}</div>
- <div class="rail end"><div>${btn(ico('log'),'showLog()','icon',tr('戰況','Log'))}${btn(ico('gear'),'menu()','icon',tr('選單','Menu'))}</div><button class="feed" onclick="showLog()"><strong>${tr('戰況','Duel log')}</strong><span>${escapeText(g.logs[0]||'—')}</span></button>
+ <div class="rail end"><div>${btn(ico('log'),'showLog()','icon',tr('戰況','Log'))}${btn('⚑','correctOpen()','icon',tr('糾正模式','Correction mode'))}${btn(ico('gear'),'menu()','icon',tr('選單','Menu'))}</div><button class="feed" onclick="showLog()"><strong>${tr('戰況','Duel log')}</strong><span>${escapeText(g.logs[0]||'—')}</span></button>
  <div class="action">${btn(tr('資源','Resources'),'resourceMenu()')}${btn(tr('行動','Actions'),'actionMenu()')}${btn(selected>=0||g.selection.length?tr('取消選擇','Cancel'):tr('結束回合','End turn'),selected>=0||g.selection.length?'unpick()':"send('end')",'gold')}</div></div>
  <div class="hand">${fan}</div>${selected>=0?'<div class="guide">'+(spots.length?tr('點選發光位置，或再撳牌查看行動','Tap a glowing zone or tap the card for actions'):tr('再撳查看卡牌／費用','Tap again to inspect'))+'</div>':g.selection.length?'<div class="guide">'+tr('點選發光位置移動','Tap a glowing zone to move')+'</div>':''}`;
  const buttons=hud.querySelectorAll('.action button');buttons[2].disabled=!g.canAct;

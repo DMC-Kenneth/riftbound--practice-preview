@@ -181,6 +181,94 @@ window.royalEngine={
   emit()},
  netDrop(){if(online){online.connected=false;emit()}},
  concede(){if(online&&online.inMatch)Promise.resolve(window.concedeOnline()).catch(()=>{})},
+ /* 半自動糾正模式：玩家手動推翻判斷、改局面繼續打。
+    只喺玩家主階段、無結算/彈窗時先俾改（避免同 async 結算打架）；
+    連線同教學只記錄唔改局面。所有修正寫入 log 標明【手動糾正】，
+    唔觸發亡語/征服/打出等觸發——純局面覆寫，俾玩家跟住正確局面打落去。 */
+ correct(op){
+  const no=msg=>({ok:false,msg});
+  if(!G||view!=='game')return no('未入對戰，改唔到局面');
+  if(typeof online!=='undefined'&&online&&online.inMatch)return no('連線模式只記錄糾正，唔改雙方局面');
+  if(typeof tutorial!=='undefined'&&tutorial)return no('教學模式只記錄糾正，唔改局面');
+  if(G.over)return no('對局已結束');
+  if(busy||modalResolve||G.focus||G.combat)return no('結算/對決進行中，等窗口完結先改（標記記錄隨時得）');
+  if(!(G.turn===0&&G.phase==='main'&&endTurnResolve))return no('要等你主階段先可以手動修正（標記記錄隨時得）');
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const locName=loc=>loc==='base'?'基地':'戰場'+(loc+1)+'（'+BFS[G.bfs[loc].id].zh+'）';
+  const fixControl=()=>{G.bfs.forEach((bf,i)=>{const a=bfUnits(i,0).length,b=bfUnits(i,1).length;
+   bf.controller=a&&!b?0:b&&!a?1:(a&&b?bf.controller:null)})};
+  let msg='';
+  const u=op.uid!=null?unitByUid(op.uid):null;
+  const p=op.pi!=null?P(op.pi):null;
+  switch(op.kind){
+   case 'damage':if(!u)return no('搵唔到單位');u.damage=clamp((u.damage||0)+(op.delta||0),0,99);
+    msg='「'+unitName(u)+'」傷害改為 '+u.damage;break;
+   case 'buff':if(!u)return no('搵唔到單位');u.buffs=clamp((u.buffs||0)+(op.delta||0),0,99);
+    msg='「'+unitName(u)+'」增益改為 +'+u.buffs+'（戰力 '+might(u)+'）';break;
+   case 'ready':if(!u)return no('搵唔到單位');u.ready=!u.ready;
+    msg='「'+unitName(u)+'」改為'+(u.ready?'活躍':'休眠');break;
+   case 'stun':if(!u)return no('搵唔到單位');u.stunned=!u.stunned;
+    msg='「'+unitName(u)+'」'+(u.stunned?'加上暈眩':'解除暈眩');break;
+   case 'move':if(!u)return no('搵唔到單位');
+    if(!(op.loc==='base'||(Number.isInteger(op.loc)&&G.bfs[op.loc])))return no('位置唔合法');
+    u.loc=op.loc;fixControl();
+    msg='「'+unitName(u)+'」移動到'+locName(op.loc)+'（唔計征服/據守觸發）';break;
+   case 'kill':{if(!u)return no('搵唔到單位');const owner=P(u.owner);
+    owner.units.splice(owner.units.indexOf(u),1);
+    owner.gear.forEach(g=>{if(g.attached===u.uid)detachGear(g)});
+    if(!u.token)owner.trash.push(u.cardId);fixControl();
+    msg='「'+unitName(u)+'」被手動消滅（唔觸發亡語）';break}
+   case 'bounce':{if(!u)return no('搵唔到單位');const owner=P(u.owner);
+    owner.units.splice(owner.units.indexOf(u),1);
+    owner.gear.forEach(g=>{if(g.attached===u.uid)detachGear(g)});
+    if(!u.token)owner.hand.push(u.cardId);fixControl();
+    msg='「'+unitName(u)+'」'+(u.token?'被手動移除':'手動收回手牌');break}
+   case 'score':if(!p)return no('搵唔到玩家');p.score=clamp(p.score+(op.delta||0),0,99);
+    msg=whoOf(p)+'分數改為 '+p.score;break;
+   case 'draw':if(!p)return no('搵唔到玩家');if(!drawCard(p,true))return no('抽唔到牌');
+    msg=whoOf(p)+'手動抽1張牌';break;
+   case 'discard':{if(!p||!p.hand.length)return no('冇手牌可棄');
+    const idx=op.pi===0?op.idx:Math.floor(Math.random()*p.hand.length);
+    if(idx<0||idx>=p.hand.length)return no('手牌位置唔合法');
+    const id=p.hand.splice(idx,1)[0];p.trash.push(id);
+    msg=whoOf(p)+'手動棄掉「'+CARDS[id].zh+'」';break}
+   case 'energy':if(!p)return no('搵唔到玩家');p.energyPool=clamp((p.energyPool||0)+(op.delta||0),0,99);
+    msg=whoOf(p)+'額外能量改為 '+p.energyPool;break;
+   case 'xp':if(!p)return no('搵唔到玩家');p.xp=clamp((p.xp||0)+(op.delta||0),0,999);
+    msg=whoOf(p)+'經驗改為 '+p.xp;break;
+   case 'gold':if(!p)return no('搵唔到玩家');p.gold=clamp((p.gold||0)+(op.delta||0),0,99);
+    msg=whoOf(p)+'活躍金幣改為 '+p.gold;break;
+   case 'runeReady':{if(!p)return no('搵唔到玩家');const r=p.runes.find(r=>!r.ready);
+    if(!r)return no('冇休眠符文');r.ready=true;msg=whoOf(p)+'手動活躍1張符文';break}
+   case 'runeExhaust':{if(!p)return no('搵唔到玩家');const r=p.runes.find(r=>r.ready);
+    if(!r)return no('冇活躍符文');r.ready=false;msg=whoOf(p)+'手動休眠1張符文';break}
+   case 'channel':if(!p)return no('搵唔到玩家');if(!channel(p,1,false))return no('符文堆已空');
+    msg=whoOf(p)+'手動導引1張符文（活躍）';break;
+   case 'recycleRune':{if(!p||!p.runes.length)return no('冇符文可回收');
+    const r=p.runes.pop();p.runeDeck.push(r.domain);
+    msg=whoOf(p)+'手動回收1張符文';break}
+   case 'legendReady':if(!p)return no('搵唔到玩家');p.legendReady=!p.legendReady;
+    msg=whoOf(p)+'傳奇改為'+(p.legendReady?'活躍':'休眠');break;
+   case 'revive':{if(!p)return no('搵唔到玩家');const card=CARDS[op.cardId];
+    if(!card||card.type!=='unit')return no('只可以復活單位卡');
+    const ti=p.trash.indexOf(op.cardId);if(ti<0)return no('棄牌區冇呢張卡');
+    if(!(op.loc==='base'||(Number.isInteger(op.loc)&&G.bfs[op.loc])))return no('位置唔合法');
+    p.trash.splice(ti,1);
+    p.units.push({uid:uidSeq++,cardId:op.cardId,owner:op.pi,loc:op.loc,ready:!!op.ready,
+     damage:0,buffs:0,temp:0,equip:0,stunned:false,temporary:card.fx.includes('temporary')});
+    fixControl();
+    msg='「'+card.zh+'」由棄牌區手動復活到'+locName(op.loc)+'（唔觸發打出效果）';break}
+   case 'trashToHand':{if(!p)return no('搵唔到玩家');
+    const ti=p.trash.indexOf(op.cardId);if(ti<0)return no('棄牌區冇呢張卡');
+    p.trash.splice(ti,1);p.hand.push(op.cardId);
+    msg=whoOf(p)+'將「'+CARDS[op.cardId].zh+'」由棄牌區手動攞返手牌';break}
+   default:return no('未知修正操作');
+  }
+  log('【手動糾正】'+msg+'。');
+  if(op.kind==='score')checkWin();
+  render();emit();
+  return {ok:true,msg};
+ },
  startTutorial(idx,opts={}){if(started)return;started=true;formatEnv=opts.env||formatEnv;difficulty='easy';uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name||social.nickname;animSpeed='normal';if(opts.bypass&&idx>0&&!tutProgress.done.includes(idx-1))tutProgress.done.push(idx-1),tutSaveProgress();Promise.resolve(window.startTutorial(idx)).catch(e=>{console.error(e);host()?.error(window,e.message)})},
  action(name,arg){if(!active())return;
   let result;switch(name){

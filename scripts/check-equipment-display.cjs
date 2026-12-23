@@ -32,5 +32,5 @@ assert(duel.includes('XP ${p.xp} / ${a.xp}'),'HUD shows both players XP');
 // CSS 同 cache rev
 for(const sel of ['.equip-strip','.equip-thumb','.equip-more','.unit-buff','.equip-detail'])
  assert(css.includes(sel),'css has '+sel);
-assert(index.includes('duel.js?rev=equip1')&&index.includes('live-rules.css?rev=equip1'),'cache rev bumped');
+assert(index.includes('duel.js?rev=correct1')&&index.includes('live-rules.css?rev=equip1'),'cache rev bumped');
 console.log('PASS equipment display: board thumbs, unit detail rows, long-press zoom, buff/XP marks');
