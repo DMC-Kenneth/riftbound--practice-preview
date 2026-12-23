@@ -88,6 +88,9 @@ function guideTargets(){
  return[]
 }
 function guidePaint(){
+ /* Runtime advances lessons internally （下一課/重玩）; keep host index in sync
+    or coach replay/guard act on the previous lesson. */
+ if(game&&game.tutorial)guideIdx=game.tutorial.idx;
  battle.querySelectorAll('.guide-hl').forEach(n=>n.classList.remove('guide-hl'));
  let coach=battle.querySelector('.guide-coach');
  battle.classList.toggle('guide-on',guideIdx!=null&&!!(game&&game.tutorial));

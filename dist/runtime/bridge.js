@@ -1,6 +1,13 @@
 /* The v1.3 rule runtime owns all decisions. The host owns presentation only. */
 (()=>{
 'use strict';
+/* original.js disables lsGet/lsSet (host owns deck persistence), which also
+   silently killed tutorial progress saving: completion never persisted, so
+   unlock/continue fell back to lesson 1. Restore storage for tutorial keys only. */
+const TUT_STORE_KEYS=new Set([TUT_KEY,TUT_KEY_V1]);
+lsGet=k=>{if(!TUT_STORE_KEYS.has(k))return null;try{return localStorage.getItem(k)}catch(e){return null}};
+lsSet=(k,v)=>{if(!TUT_STORE_KEYS.has(k))return false;try{localStorage.setItem(k,v);return true}catch(e){return false}};
+tutLoadProgress();
 const host=()=>parent.royalRuntime,copy=x=>JSON.parse(JSON.stringify(x)),text=x=>{const d=document.createElement('div');d.innerHTML=String(x||'');return d.textContent||''};
 const codes=new Map();
 for(const [id,c] of Object.entries(CARDS))codes.set(c.code.toLowerCase(),'https://dmc-kenneth.github.io/riftbound-practice/dist/art/'+id+'.webp');
@@ -109,7 +116,7 @@ function tutRpgHtml(lv,ch){
 window.royalEngine={
  start(opts){if(started)return;started=true;formatEnv=opts.env;difficulty=opts.difficulty;uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name;animSpeed='normal';deckPool=[copy(opts.me),copy(opts.foe)];playerDeckIdx=0;aiDeckIdx=1;startGame().catch(e=>{console.error(e);host()?.error(window,e.message)})},
  inspect(kind,id){window.showZoom(kind,id);prompt()},
- startTutorial(idx,opts={}){if(started)return;started=true;formatEnv=opts.env||formatEnv;difficulty='easy';uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name||social.nickname;animSpeed='normal';if(opts.bypass&&idx>0&&!tutProgress.done.includes(idx-1))tutProgress.done.push(idx-1);Promise.resolve(window.startTutorial(idx)).catch(e=>{console.error(e);host()?.error(window,e.message)})},
+ startTutorial(idx,opts={}){if(started)return;started=true;formatEnv=opts.env||formatEnv;difficulty='easy';uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name||social.nickname;animSpeed='normal';if(opts.bypass&&idx>0&&!tutProgress.done.includes(idx-1))tutProgress.done.push(idx-1),tutSaveProgress();Promise.resolve(window.startTutorial(idx)).catch(e=>{console.error(e);host()?.error(window,e.message)})},
  action(name,arg){if(!active())return;
   let result;switch(name){
    case 'play':{if(P(0).hand[arg.idx]!==arg.id)return;const h=handOptions(P(0).hand[arg.idx],arg.idx);if(h.id!==arg.id||!h.choices.some(c=>c.choice===arg.choice))return;handSel={idx:arg.idx,id:h.id};result=window.handSelConfirm(arg.choice);break}

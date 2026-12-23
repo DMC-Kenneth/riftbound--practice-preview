@@ -67,7 +67,7 @@ function startBattle(opts=null){
  if(!opts?.tutorial&&opts?.tutorial!==0&&[a,b].some(d=>!d||validateDeck(d).length||!deckInEnv(d,formatEnv))){notify(tr('請先完成牌組驗證','Complete deck validation first'));return}
  window.royalAudio?.battle(true);cancelOpeningHand();resetRuneBurns();++seq;frame?.remove();frame=null;game=previous=null;selected=-1;starting=true;closeSheet();lobby.hidden=true;document.body.classList.add('match');battle.hidden=false;lastSize='';resize();init3D();
  pieces.innerHTML='';hud.innerHTML='<div class="engine-loading"><b>'+tr('準備戰場','Preparing arena')+'</b><small>'+tr('載入原版規則及 AI','Loading original rules and AI')+'</small></div><div class="loading-exit">'+btn(tr('返回','Back'),'leave()')+'</div>';
- let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='runtime/index.html?rev=tut1';battle.append(f);
+ let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='runtime/index.html?rev=tut2';battle.append(f);
  const token=seq;setTimeout(()=>{if(seq===token&&starting)notify(tr('載入需時，請稍候或返回重試','Loading is taking longer; wait or retry'))},12000);
 }
 function leave(){
@@ -83,7 +83,7 @@ window.royalRuntime={
  state(w,g){if(!validFrame(w))return;const old=game,rects=new Map([...pieces.querySelectorAll('[data-uid]')].map(n=>[n.dataset.uid,n.getBoundingClientRect()]));collectRuneBurns(old,g);if(g.over&&!old?.over)window.royalAudio?.play(g.winner===0?"victory":"defeat");game=g;if(selected>=g.players[0].hand.length||old&&old.players[0].hand[selected]?.id!==g.players[0].hand[selected]?.id||!g.canAct)selected=-1;paint();sync3DState();animateUnits(old,g,rects);previous=old},
  prompt(w,on,kind){if(!validFrame(w))return;frame.classList.toggle('prompting',on);frame.dataset.promptKind=on?(kind||''):'';frame.setAttribute('aria-hidden',String(!on));if(on){cancelDrag();closeSheet()}if(window.guidePaint)guidePaint()},
  toast(w,msg){if(validFrame(w))notify(msg)},
- exit(w){if(validFrame(w))leave()},
+ exit(w){if(!validFrame(w))return;const wasTut=battleOpts&&battleOpts.tutorial!=null;leave();if(wasTut)go('learn')},
  error(w,msg){if(validFrame(w)){console.error('Rule runtime:',msg);notify(tr('規則引擎遇到錯誤：','Rule engine error: ')+msg);if(!game){hud.innerHTML='<div class="engine-loading">'+tr('載入失敗，請重試','Could not load match. Retry.')+btn(tr('返回','Back'),'leave()')+'</div>'}}},
  async fx(w,kind,d){if(!validFrame(w))return;await effect(kind,d)}
 };
