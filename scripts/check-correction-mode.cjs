@@ -7,10 +7,10 @@ const index=read('index.html'),duel=read('dist/duel.js'),app=read('dist/app.js')
  correct=read('dist/correct.js'),css=read('dist/correct.css');
 
 // 接線：index 載入 correct.js/css，HUD ⚑ 掣＋對戰選單＋設定匯出入口
-assert(index.includes('correct.js?rev=correct1')&&index.includes('correct.css?rev=correct1'),'index loads correction mode');
+assert(index.includes('correct.js?rev=submit1')&&index.includes('correct.css?rev=correct1'),'index loads correction mode');
 assert(duel.includes("btn('⚑','correctOpen()'"),'HUD flag button opens correction mode');
 assert(duel.includes('半自動糾正（標記判錯/改局面）'),'duel menu entry');
-assert(app.includes('corrExportSheet()'),'settings export entry');
+assert(app.includes('corrReportsSheet()')&&app.includes('我提交過嘅報告'),'settings reports entry');
 assert(runtimeIndex.includes('bridge.js?rev=correct1')&&duel.includes("runtime/index.html?rev=correct1"),'bridge cache rev bumped');
 
 // bridge 修正入口：guard（連線/教學/結算/非主階段）＋全部操作種類
@@ -24,8 +24,9 @@ assert(bridge.includes("log('【手動糾正】'"),'edits are logged as manual c
 assert(bridge.includes("if(op.kind==='score')checkWin()"),'score edit rechecks win');
 
 // host 面板：類別、log 揀選、單位揀選、自由文字、儲存、匯出/複製/清除
-for(const s of ['CORR_CATS','corrPickLog','corrPickUnit','corr-note','corrSave','corrExportSheet',
- 'corrCopyAll','corrClearAll','arcane-royal:corrections:v1','CORR1.','navigator.clipboard'])
+for(const s of ['CORR_CATS','corrPickLog','corrPickUnit','corr-note','corrSubmit','corrReportsSheet',
+ 'corrRetryPending','提交報告','報告已提交','riftbound-lobby.riftbound-hk.workers.dev/reports',
+ 'arcane-royal:corrections:v1','CORR1.','navigator.clipboard'])
  assert(correct.includes(s),'correct.js has '+s);
 for(const sel of ['.corr-chips','.corr-chip','.corr-log','#corr-note','.corr-cols'])
  assert(css.includes(sel),'css has '+sel);
@@ -54,7 +55,7 @@ const ctx={
     units:[],gear:[],hidden:[[],[null]],trash:[]}
   ]}
 };
-vm.runInNewContext(correct+`
+vm.runInNewContext(correct+`(async()=>{
 const scene=corrScene();
 assert.equal(scene.ver,'v1.9d');assert.equal(scene.env,'set3');assert.equal(scene.mode,'ai');
 assert.equal(scene.turnNo,5);assert.equal(scene.players[0].score,3);
@@ -64,8 +65,22 @@ assert(scene.players[0].hidden[0].includes('暗藏牌'),'own hidden named');
 assert.equal(scene.players[1].hand,'4張(未知)','opponent hand stays hidden');
 assert.deepEqual(scene.logs,['之前一步','最新一步'],'logs chronological');
 corr={scene,cat:'應該可以翻開暗藏',logPick:'最新一步',unitPick:'',note:'暗藏咗一回合應該俾翻',edits:['分數改為 4'],at:new Date().toISOString()};
-corrSave();
+let posted=null;
+globalThis.fetch=async(url,opts)=>{posted={url,body:JSON.parse(opts.body)};
+ return {ok:true,json:async()=>({ok:true,id:'R-TEST123'})}};
+await corrSubmit();
 const saved=corrLoad();assert.equal(saved.length,1);assert.equal(saved[0].cat,'應該可以翻開暗藏');
+assert.equal(saved[0].status,'submitted');assert.equal(saved[0].serverId,'R-TEST123');
+assert(posted.url.endsWith('/reports')&&posted.body.clientId===saved[0].clientId,'posted with clientId');
+assert.equal(posted.body.scene.players[0].legend,'吉茵珂絲','scene posted');
+/* 提交失敗保留本機待重試，之後重試成功 */
+globalThis.fetch=async()=>{throw new Error('offline')};
+corr={scene,cat:'其他',logPick:'',unitPick:'',note:'第二宗',edits:[],at:new Date().toISOString()};
+await corrSubmit();
+assert.equal(corrLoad()[1].status,'pending','failed submit kept pending');
+globalThis.fetch=async()=>({ok:true,json:async()=>({ok:true,id:'R-TEST456'})});
+await corrRetryPending();
+assert.equal(corrLoad()[1].status,'submitted');assert.equal(corrLoad()[1].serverId,'R-TEST456');
 const text=corrText(saved[0]);
 assert(text.includes('【符文戰場糾正報告】v1.9d · 第三彈'));
 assert(text.includes('玩家認為正確：暗藏咗一回合應該俾翻'));
@@ -74,6 +89,6 @@ assert(text.includes('JSON碼：CORR1.'));
 const decoded=JSON.parse(decodeURIComponent(escape(atob(text.split('CORR1.')[1]))));
 assert.equal(decoded.scene.players[0].legend,'吉茵珂絲','JSON code round-trips');
 assert(text.length<6000,'report fits in chat: '+text.length);
-console.log('PASS correction capture/export functional ('+text.length+' chars)');
-`,{...ctx,assert,atob,btoa,escape,unescape});
-console.log('PASS correction mode: marking, scene capture, manual edits, export wiring');
+console.log('PASS correction capture/submit functional ('+text.length+' chars)');
+})().catch(e=>{console.error(e);process.exit(1)});`,{...ctx,assert,atob,btoa,escape,unescape,crypto,setTimeout});
+console.log('PASS correction mode: marking, scene capture, manual edits, submit wiring');

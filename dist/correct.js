@@ -1,6 +1,8 @@
-/* 半自動糾正模式（host 端）：玩家標記判錯＋手動改局面，capture 局面報告俾 Muse 查 Rulebook/Judge FAQ。
+/* 半自動糾正模式（host 端）：玩家標記判錯＋手動改局面，提交報告自動送後台跟進。
    引擎修正經 bridge royalEngine.correct()；連線/教學只記錄唔改局面（bridge 亦有 guard）。 */
 const CORR_STORE='arcane-royal:corrections:v1';
+const CORR_API=(typeof window!=='undefined'&&window.__CORR_API__)||'https://riftbound-lobby.riftbound-hk.workers.dev/reports';
+let corrSubmitting=false;
 const CORR_CATS=['應該可以翻開暗藏','呢隻怪唔應該死','呢隻怪應該死','費用應該減1','費用唔應該咁收','應該得到征服分','唔應該得分','戰力計錯','傷害計錯','目標揀錯/唔俾揀','效果冇觸發','效果唔應該觸發','AI行動唔合法','其他'];
 let corr=null;
 const corrVer=()=>{const m=document.title.match(/v\d+\.\d+[a-z]?/);return m?m[0]:'?'};
@@ -43,7 +45,7 @@ function correctOpen(){
  const n=corrLoad().length;
  const canEdit=game.canAct&&corrMode()==='ai';
  sheet(tr('⚑ 半自動糾正','⚑ Correction mode'),
-  '<small>'+tr('覺得有一步判錯？喺度標記邊步出問題、寫低你認為正確應該點，仲可以即時手動改返局面繼續打。儲存後可以匯出報告，方便跟進修正。','Mark the wrong ruling, note what should happen, optionally fix the board and keep playing. Export the report for review.')+'</small>'
+  '<small>'+tr('覺得有一步判錯？喺度標記邊步出問題、寫低你認為正確應該點，仲可以即時手動改返局面繼續打。提交報告後會自動送去跟進，唔使自己匯出。','Mark the wrong ruling, note what should happen, optionally fix the board and keep playing. Submitting sends the report for follow-up automatically.')+'</small>'
   +(corrMode()!=='ai'?'<p class="corr-warn">'+tr('連線/教學模式：只記錄，唔改局面。','Online/tutorial: record only, board edits disabled.')+'</p>'
     :canEdit?'':'<p class="corr-warn">'+tr('而家唔係你主階段：可以標記記錄，手動修正要等你主階段。','Not your main phase: marking works, board edits wait for your main phase.')+'</p>')
   +'<h3>'+tr('1. 邊類問題？','1. Category')+'</h3><div class="corr-chips">'
@@ -58,8 +60,8 @@ function correctOpen(){
   +(corr.edits.length?'<small>'+tr('已做修正：','Applied: ')+corr.edits.map(e=>escapeText(e)).join('；')+'</small>':'')
   +'<div class="corr-chips">'+[0,1].flatMap(pi=>game.players[pi].units.map(u=>btn((pi?'對方 ':'我方 ')+escapeText(u.name)+' · '+u.might,`corrUnitSheet(${pi},${u.uid})`,'corr-chip'))).join('')+'</div>'
   +btn(tr('玩家工具（分數/抽棄牌/費用/符文/復活）','Player tools'),'corrPlayerSheet()')
-  +btn(tr('儲存呢宗糾正報告','Save report'),'corrSave()','gold')
-  +btn(tr('匯出已存報告','Export saved reports')+' ('+n+')','corrExportSheet()')
+  +btn(corrSubmitting?tr('提交緊…','Submitting…'):tr('提交報告','Submit report'),'corrSubmit()','gold')
+  +btn(tr('我提交過嘅報告','My submitted reports')+' ('+n+')','corrReportsSheet()')
   +btn(tr('放棄呢宗，返戰場','Discard and resume'),'corr=null;closeSheet()'));
 }
 function corrSetCat(c){corrSyncNote();corr.cat=corr.cat===c?'':c;correctOpen()}
@@ -138,15 +140,66 @@ function corrTrashDo(pi,cardId,kind){
  const o=kind==='revive'?{kind,pi,cardId,loc:'base',ready:false}:{kind,pi,cardId};
  if(corrDo(o))corrTrashSheet(pi);
 }
-function corrSave(){
+function corrClientId(){
+ try{return crypto.randomUUID()}catch(e){}
+ return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+}
+async function corrPost(report){
+ const resp=await fetch(CORR_API,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({clientId:report.clientId,cat:report.cat,logPick:report.logPick,
+   unit:report.unit,note:report.note,edits:report.edits,at:report.at,
+   nickname:(typeof username!=='undefined'?username:''),scene:report.scene})});
+ const data=await resp.json().catch(()=>({}));
+ if(!resp.ok||!data.ok)throw new Error(data.msg||('HTTP '+resp.status));
+ return data.id;
+}
+function corrMarkSubmitted(clientId,serverId){
+ const all=corrLoad();const r=all.find(x=>x.clientId===clientId);
+ if(r){r.status='submitted';r.serverId=serverId;corrStore(all)}
+}
+async function corrRetryPending(){
+ for(const r of corrLoad().filter(x=>x.status==='pending'&&x.clientId)){
+  try{corrMarkSubmitted(r.clientId,await corrPost(r))}catch(e){/* 留待下次再試 */}
+ }
+}
+async function corrSubmit(){
+ if(corrSubmitting)return;
  corrSyncNote();
  if(!corr.cat&&!corr.note.trim()&&!corr.edits.length){notify(tr('揀個類別或者寫低正確應該點先','Pick a category or write what should happen'));return}
  const unit=corr.unitPick?(()=>{const[pi,uid]=corr.unitPick.split(':');const u=game.players[+pi].units.find(x=>x.uid===+uid);return u?corrUnitStr(+pi,u):corr.unitPick})():'';
- const report={id:Date.now(),at:corr.at,cat:corr.cat||'其他',logPick:corr.logPick,unit,note:corr.note.trim(),edits:corr.edits,scene:corr.scene};
+ const report={id:Date.now(),clientId:corrClientId(),status:'pending',serverId:'',
+  at:corr.at,cat:corr.cat||'其他',logPick:corr.logPick,unit,note:corr.note.trim(),
+  edits:corr.edits,scene:corr.scene};
+ /* 先存本機，提交失敗都唔會唔見，之後自動重試（同一 clientId 唔會重複入庫） */
  const all=corrLoad();all.push(report);corrStore(all);
- corr=null;
- notify(tr('糾正報告已儲存','Report saved'));
- corrExportSheet();
+ corr=null;corrSubmitting=true;correctOpenResume();
+ try{
+  const serverId=await corrPost(report);
+  corrMarkSubmitted(report.clientId,serverId);
+  corrSubmitting=false;
+  sheet(tr('⚑ 報告已提交','⚑ Report submitted'),
+   '<p>'+tr('多謝回報！報告編號：','Thanks! Report ID: ')+'<b>'+escapeText(serverId)+'</b></p>'
+   +'<p><small>'+tr('我哋會跟進核對，修正會喺之後版本推出。','We will review it and ship fixes in a later version.')+'</small></p>'
+   +btn(tr('返戰場','Back to duel'),'closeSheet()','gold')
+   +btn(tr('我提交過嘅報告','My submitted reports'),'corrReportsSheet()'));
+ }catch(e){
+  corrSubmitting=false;
+  sheet(tr('⚑ 提交唔到','⚑ Submit failed'),
+   '<p>'+tr('暫時連唔到後台，報告已保留喺呢部裝置，之後會自動再試提交，唔會唔見。','Could not reach the server. The report is kept on this device and will retry automatically.')+'</p>'
+   +btn(tr('即刻再試','Retry now'),'corrRetrySheet()','gold')
+   +btn(tr('返戰場','Back to duel'),'closeSheet()'));
+ }
+}
+function correctOpenResume(){ /* 提交期間面板顯示提交緊狀態 */
+ sheet(tr('⚑ 半自動糾正','⚑ Correction mode'),
+  '<p>'+tr('提交緊報告…','Submitting report…')+'</p>');
+}
+async function corrRetrySheet(){
+ await corrRetryPending();
+ const pending=corrLoad().filter(x=>x.status==='pending').length;
+ notify(pending?tr('仲有 '+pending+' 宗未提交到，之後會自動再試','Still pending, will retry automatically')
+  :tr('全部報告已提交','All reports submitted'));
+ corrReportsSheet();
 }
 function corrText(r){
  const s=r.scene;
@@ -169,19 +222,21 @@ function corrText(r){
  ].filter(Boolean);
  return lines.join('\n');
 }
-function corrExportSheet(){
+function corrReportsSheet(){
  const all=corrLoad();
- sheet(tr('糾正報告匯出','Export correction reports'),
-  all.length?all.map((r,i)=>'<div class="corr-report"><b>'+escapeText(r.cat)+'</b><small>'+new Date(r.id).toLocaleString()+' · '+escapeText(r.scene.ver)+' · '+escapeText(r.note||r.logPick||'')+'</small><span>'
-   +btn(tr('複製報告','Copy'),`corrCopy(${i})`,'corr-chip')
-   +btn(tr('刪除','Delete'),`corrDelete(${i})`,'corr-chip')+'</span></div>').join('')
-   +btn(tr('複製全部','Copy all'),'corrCopyAll()','gold')
-   +btn(tr('清除全部','Clear all'),'corrClearAll()')
-  :'<p>'+tr('未有已存報告。對戰中撳 ⚑ 標記判錯。','No saved reports yet. Tap ⚑ in a duel to mark a ruling.')+'</p>',
+ sheet(tr('我提交過嘅報告','My submitted reports'),
+  all.length?all.map((r,i)=>'<div class="corr-report"><b>'+escapeText(r.cat)+'</b><small>'+new Date(r.id).toLocaleString()+' · '+escapeText(r.scene.ver)+' · '
+   +(r.status==='submitted'?tr('已提交 ','Submitted ')+escapeText(r.serverId||''):tr('待提交（會自動再試）','Pending (auto-retry)'))
+   +' · '+escapeText(r.note||r.logPick||'')+'</small><span>'
+   +(r.status==='pending'?btn(tr('即刻再試','Retry'),`corrRetrySheet()`,'corr-chip'):'')
+   +btn(tr('複製報告（後備）','Copy (backup)'),`corrCopy(${i})`,'corr-chip')
+   +btn(tr('刪除紀錄','Delete record'),`corrDelete(${i})`,'corr-chip')+'</span></div>').join('')
+   +btn(tr('清除全部紀錄','Clear all records'),'corrClearAll()')
+  :'<p>'+tr('未提交過報告。對戰中撳 ⚑ 標記判錯。','No reports yet. Tap ⚑ in a duel to mark a ruling.')+'</p>',
   game?()=>correctOpen():null);
 }
 async function corrCopyText(text){
- try{await navigator.clipboard.writeText(text);notify(tr('已複製報告','Copied — paste it to Muse'));return true}
+ try{await navigator.clipboard.writeText(text);notify(tr('已複製報告','Copied'));return true}
  catch(e){
   const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;inset:auto 8px 8px 8px;height:40%';document.body.append(ta);
   ta.focus();ta.select();
@@ -193,9 +248,12 @@ async function corrCopyText(text){
 }
 function corrCopy(i){const all=corrLoad();if(all[i])corrCopyText(corrText(all[i]))}
 function corrCopyAll(){corrCopyText(corrLoad().map(corrText).join('\n\n---\n\n'))}
-function corrDelete(i){const all=corrLoad();all.splice(i,1);corrStore(all);corrExportSheet()}
+function corrDelete(i){const all=corrLoad();all.splice(i,1);corrStore(all);corrReportsSheet()}
 function corrClearAll(){
- sheet(tr('清除全部糾正報告？','Clear all reports?'),
-  btn(tr('係，清除','Yes, clear'),'corrStore([]);corrExportSheet()','gold')
-  +btn(tr('唔好','Keep'),'corrExportSheet()'));
+ sheet(tr('清除全部報告紀錄？（已提交嘅後台報告唔受影響）','Clear local records?'),
+  btn(tr('係，清除','Yes, clear'),'corrStore([]);corrReportsSheet()','gold')
+  +btn(tr('唔好','Keep'),'corrReportsSheet()'));
 }
+
+/* 開 game 時自動重試未提交到嘅報告 */
+if(typeof fetch==='function'&&typeof setTimeout==='function')setTimeout(()=>{corrRetryPending().catch(()=>{})},3000);
