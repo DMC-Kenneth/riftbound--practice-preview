@@ -10,14 +10,14 @@ lsSet=(k,v)=>{if(!TUT_STORE_KEYS.has(k))return false;try{localStorage.setItem(k,
 tutLoadProgress();
 const host=()=>parent.royalRuntime,copy=x=>JSON.parse(JSON.stringify(x)),text=x=>{const d=document.createElement('div');d.innerHTML=String(x||'');return d.textContent||''};
 const codes=new Map();
-for(const [id,c] of Object.entries(CARDS))codes.set(c.code.toLowerCase(),'https://dmc-kenneth.github.io/riftbound-practice/dist/art/'+id+'.webp');
+for(const [id,c] of Object.entries(CARDS))codes.set(c.code.toLowerCase(),'../art/'+id+'.webp');
 for(const [id,c] of Object.entries(LEGENDS))codes.set(c.code.toLowerCase(),'../art/l-'+id+'.webp');
-for(const [id,c] of Object.entries(BFS))codes.set(c.code.toLowerCase(),'https://dmc-kenneth.github.io/riftbound-practice/dist/art/'+id+'.webp');
+for(const [id,c] of Object.entries(BFS))codes.set(c.code.toLowerCase(),'../art/'+id+'.webp');
 for(const token of Object.keys(TOKEN_INFO))codes.set('token-'+token,'../art/token-'+token+'.webp');
 codes.set('card-back','../art/back.jpg');codes.set('rune-back','../art/rune.jpg');
 cardSrc=code=>codes.get(String(code).toLowerCase())||CARD_PLACEHOLDER;
 cropCardArt=code=>Promise.resolve(cardSrc(code));
-const active=()=>!!(G&&view==='game'&&G.turn===0&&G.phase==='main'&&!G.over&&!busy&&endTurnResolve&&!modalResolve);
+const active=()=>!!(G&&view==='game'&&G.turn===0&&G.phase==='main'&&!G.over&&!busy&&!modalResolve&&(endTurnResolve||onlineGuest()));
 function ability(u){return !!(hasFx(u,'viPump')||hasFx(u,'leeAscetic')||hasFx(u,'sett')||hasFx(u,'udyr')||u.cardId==='ogn111'||u.cardId==='unl160'||(typeof u.loc==='number'&&G.bfs[u.loc].id==='unlbf213')||(FULL_ACT[u.cardId]?.unit))}
 function handOptions(id,idx){const p=P(0),c=CARDS[id],cost=cardCost(p,c),power=cardPowerCost(p,c),ok=active()&&canAffordCard(p,c)&&!p.cantPlay;let choices=[];
  if(ok){choices=c.type==='unit'?playLocOptions(0,c).filter(o=>o.ok).map(o=>({choice:'loc:'+o.loc,loc:o.loc,label:o.label})):[{choice:'play',loc:c.type==='gear'?'base':'centre',label:c.type==='gear'?'基地':'施放法術'}]}
@@ -29,7 +29,11 @@ const runeIds=new WeakMap();let runeIdSeq=0;
 const runeId=r=>{if(!runeIds.has(r))runeIds.set(r,++runeIdSeq);return runeIds.get(r)};
 function viewPlayer(p,pi){return {legend:p.legend.id,legendReady:p.legendReady,legendAbility:LEGEND_ACTIVE.includes(p.legend.id)||G.bfs.some(b=>b.id==='sfdbf208'&&b.controller===pi),champion:p.championZone,champReady:!!(p.championZone&&canAffordCard(p,CARDS[p.championZone])),score:p.score,deck:p.mainDeck.length,runeDeck:p.runeDeck.length,handCount:p.hand.length,hand:pi===0?p.hand.map(handOptions):[],runes:p.runes.map(r=>({id:runeId(r),domain:r.domain,ready:r.ready})),energy:p.energyPool||0,spellEnergy:p.energyPoolSpell||0,power:copy(p.powerPool||{}),xp:p.xp||0,gold:p.gold||0,goldExh:p.goldExh||0,trash:[...p.trash],hidden:G.bfs.map((_,i)=>pi===0?[...hiddenIds(p,i)]:hiddenIds(p,i).map(()=>null)),units:p.units.map(u=>({uid:u.uid,cardId:u.cardId,token:u.token||null,name:unitName(u),loc:u.loc,ready:u.ready,might:might(u,G.combat&&G.combat.bf===u.loc?(G.combat.attacker===pi?'atk':'def'):null),damage:u.damage||0,stunned:!!u.stunned,buffs:u.buffs||0,equip:u.equip||0,ability:ability(u)})),gear:p.gear.map((g,i)=>({cardId:g.cardId,idx:i,ready:g.ready,attached:g.attached||null,equip:isEquipment(CARDS[g.cardId]),ability:!!(fxOps(CARDS[g.cardId],'gear').length||(FULL_ACT[g.cardId]&&!FULL_ACT[g.cardId].unit)||['ogn040','ogn081','ogn120','ogn163','ogn204','ogn245'].includes(g.cardId))}))}}
 function snapshot(){if(!G||view!=='game')return null;return {players:[viewPlayer(P(0),0),viewPlayer(P(1),1)],turn:G.turn,turnNo:G.turnNo,phase:G.phase,over:G.over,winner:G.winner,victory:G.victory,canAct:active(),busy,focus:G.focus?{holder:G.focus.holder,kind:G.focus.kind,passes:G.focus.passes}:null,combat:G.combat?{bf:G.combat.bf,attacker:G.combat.attacker}:null,fields:G.bfs.map(b=>({id:b.id,controller:b.controller})),selection:[...selectedUnits],move:moveDests(),logs:G.log.slice(0,160).map(text),tutorial:(typeof tutorial!=='undefined'&&tutorial)?(()=>{const lv=TUT_LEVELS[tutorial.idx],ch=TUT_CHAPTERS[lv.chapter],step=lv.steps[Math.min(tutorial.step,lv.steps.length-1)];return{idx:tutorial.idx,chapterIdx:lv.chapter,step:tutorial.step,steps:lv.steps.length,chapter:ch.title,lesson:lv.title,objective:lv.objective,text:step?step.text:'',hl:step?step.hl||'':'',done:tutDoneCount(),total:TUT_LEVELS.length,rank:tutRank()}})():null}}
-let queued=false,started=false;function emit(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;try{const g=snapshot();if(g)host()?.state(window,g);else if(started&&view!=='game'&&(G?.over||view==='tutorial'))host()?.exit(window)}catch(e){host()?.error(window,e.message);console.error(e)}})}
+let queued=false,started=false;function emit(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;
+ /* bridge 覆蓋咗 render，原版 render 入面嘅 scheduleSnapshot 唔會行：
+    房主每次狀態變化都要排快照俾客人，唔係客人會停喺 setup。 */
+ if(typeof online!=='undefined'&&online&&online.role==='host'&&online.inMatch)scheduleSnapshot();
+ try{const g=snapshot();if(g)host()?.state(window,g);else if(started&&view!=='game'&&(G?.over||view==='tutorial'))host()?.exit(window)}catch(e){host()?.error(window,e.message);console.error(e)}})}
 const originalLog=log;log=function(msg){originalLog(msg);emit()};
 render=emit;
 function prompt(){const m=document.querySelector('#modal');const visible=!!(m.children.length||document.querySelector('#zoom').children.length);const h=m.innerHTML||'';const kind=h.includes('tut-rpg')||h.includes('開始呢課')?'intro':h.includes('tutdone')?'done':h.includes('focusprompt')?'focus':'';host()?.prompt(window,visible,kind);emit()}
@@ -52,11 +56,11 @@ playCutscene=async spec=>{emit();await fx('event',{kind:spec.kind,title:text(spe
 // Parent presents the full-arena fan. The engine still returns the selected
 // indexes through ask(), applies actual draws, and waits before starting turns.
 const originalAsk=ask;
-ask=html=>html.includes('prep-screen pre-mull mullscreen')&&host()?.mulligan
+ask=html=>{if(typeof online!=='undefined'&&online&&online.oppName)html=html.replaceAll('AI 對手',online.oppName).replaceAll('AI opponent',online.oppName);return html.includes('prep-screen pre-mull mullscreen')&&host()?.mulligan
  ?host().mulligan(window,{hand:[...P(0).hand],first:G.first===0})
  :html.includes('開始呢課')&&typeof tutorial!=='undefined'&&tutorial
  ?originalAsk(tutRpgHtml(TUT_LEVELS[tutorial.idx],TUT_CHAPTERS[TUT_LEVELS[tutorial.idx].chapter]))
- :originalAsk(html);
+ :originalAsk(html)};
 const originalRunTurns=runTurns;
 runTurns=async()=>{emit();await host()?.finishMulligan?.(window,[...P(0).hand]);await originalRunTurns()};
 
@@ -113,9 +117,70 @@ function tutRpgHtml(lv,ch){
  setTimeout(tutDlgRender,30);
  return `<div class="tut-rpg"></div>`}
 
+/* ===== 連線對戰接駁（新版主頁揸 Peer 連線，呢度揸引擎狀態） =====
+   主頁 dist/online.js 負責大廳同 WebRTC；訊息經 send callback 出去，
+   入嚟嘅訊息由 royalEngine.onlineMsg 餵返原版 onOnlineMsg 狀態機：
+   房主權威、客人遮蔽快照、遠端彈窗、intent、重連、認輸全部沿用舊版。 */
+/* 官方預組原裝含禁卡：主頁驗證有例外，引擎冇。喺 bridge 對齊：
+   official 牌組只豁免禁卡錯誤，其他合法性照驗。
+   （主頁收客人牌組時會核對係咪真・原裝預組，唔係就剝走 official。） */
+const originalValidateDeck=validateDeck;
+validateDeck=d=>{const errs=originalValidateDeck(d);
+ return d&&d.official?errs.filter(e=>!e.includes('禁卡')):errs};
+function netFakeConn(send){return{send:msg=>{try{send(msg)}catch(e){}},close(){}}}
+function netSetupCommon(opts){
+ started=true;formatEnv=opts.env||formatEnv;uiLang=opts.en?'en':'zh';
+ document.documentElement.lang=opts.en?'en':'zh-Hant';
+ social.nickname=opts.name||social.nickname;animSpeed='normal';view='online'}
+function netGuestPrompt(msg){
+ /* 客人調度：用新版全屏起手 UI，唔用舊彈窗 */
+ if(String(msg.html||'').includes('mullscreen')&&host()?.mulligan&&G&&P(0)){
+  const id=msg.id;
+  host().mulligan(window,{hand:[...P(0).hand],first:G.first===0})
+   .then(ids=>{onlineSend({t:'answer',id,value:ids});
+    const t=setInterval(()=>{if(!G||G.phase!=='setup'){clearInterval(t);
+     if(G)host()?.finishMulligan?.(window,[...P(0).hand])}},250);
+    setTimeout(()=>clearInterval(t),60000)});
+  return true}
+ return false}
+function netFixPromptImgs(html){
+ /* sanitizeRemoteHtml 會剝走 img src（只准 assets/）；原圖係 ../art/，
+    渲染後按次序補返本機卡圖路徑，唔執行對方任何程式碼。 */
+ const srcs=[...String(html||'').matchAll(/<img[^>]+src="(\.\.\/art\/[a-z0-9\-./]+)"/gi)].map(m=>m[1]);
+ if(!srcs.length)return;
+ const imgs=document.querySelectorAll('#modal img');
+ imgs.forEach((im,i)=>{if(srcs[i]&&!im.getAttribute('src'))im.src=srcs[i]})}
+
 window.royalEngine={
  start(opts){if(started)return;started=true;formatEnv=opts.env;difficulty=opts.difficulty;uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name;animSpeed='normal';deckPool=[copy(opts.me),copy(opts.foe)];playerDeckIdx=0;aiDeckIdx=1;startGame().catch(e=>{console.error(e);host()?.error(window,e.message)})},
  inspect(kind,id){window.showZoom(kind,id);prompt()},
+ startOnlineHost(opts){if(started)return;netSetupCommon(opts);
+  deckPool=[copy(opts.myDeck),copy(opts.guestDeck)];playerDeckIdx=0;aiDeckIdx=1;
+  online={role:'host',code:opts.code,peer:null,conn:netFakeConn(opts.send),
+   connected:true,oppName:opts.oppName||'朋友',env:formatEnv,
+   hostDeck:copy(opts.myDeck),guestDeck:copy(opts.guestDeck),guestEnv:formatEnv,
+   hostReady:true,guestReady:true,inMatch:false,preMatch:false,
+   pendingPrompts:new Map(),promptSeq:0,lastSnapJson:'',snapTimer:null,error:''};
+  emit()},
+ beginOnlineMatch(){if(!online||online.role!=='host'||online.inMatch)return;
+  Promise.resolve(window.startOnlineMatch()).catch(e=>{console.error(e);host()?.error(window,e.message)})},
+ startOnlineGuest(opts){if(started)return;netSetupCommon(opts);
+  deckPool=[copy(opts.myDeck),copy(opts.myDeck)];playerDeckIdx=0;aiDeckIdx=1;
+  online={role:'guest',code:opts.code,peer:null,conn:netFakeConn(opts.send),
+   connected:true,oppName:opts.oppName||'房主',env:formatEnv,
+   hostDeckName:opts.hostDeck?opts.hostDeck.name:'',
+   hostLegend:opts.hostDeck?opts.hostDeck.legend:'',
+   hostSide:opts.hostDeck?opts.hostDeck.side||0:0,
+   hostReady:true,myReady:true,inMatch:true,remotePromptId:null,
+   localPrompt:false,error:''};
+  emit()},
+ onlineMsg(msg){if(!online||!msg)return;
+  if(online.role==='guest'&&msg.t==='prompt'&&netGuestPrompt(msg))return;
+  onOnlineMsg(msg,online.conn);
+  if(online.role==='guest'&&msg.t==='prompt')netFixPromptImgs(msg.html);
+  emit()},
+ netDrop(){if(online){online.connected=false;emit()}},
+ concede(){if(online&&online.inMatch)Promise.resolve(window.concedeOnline()).catch(()=>{})},
  startTutorial(idx,opts={}){if(started)return;started=true;formatEnv=opts.env||formatEnv;difficulty='easy';uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name||social.nickname;animSpeed='normal';if(opts.bypass&&idx>0&&!tutProgress.done.includes(idx-1))tutProgress.done.push(idx-1),tutSaveProgress();Promise.resolve(window.startTutorial(idx)).catch(e=>{console.error(e);host()?.error(window,e.message)})},
  action(name,arg){if(!active())return;
   let result;switch(name){

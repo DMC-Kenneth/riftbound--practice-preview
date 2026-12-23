@@ -1,0 +1,28 @@
+/* 連線頁（跟新版風格） */
+.netcard{background:#0b1828b8;border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
+.netcard h3{color:var(--g);font-size:17px}
+.netroomcard{text-align:center;justify-items:center}
+.netroomcode{font:700 40px Georgia,"Songti TC",serif;letter-spacing:.28em;color:var(--g);text-indent:.28em}
+.netcodeinput{text-align:center;font-size:24px;letter-spacing:.3em;text-transform:uppercase;font-family:Georgia,serif}
+.netbadge{display:inline-block;padding:4px 14px;border-radius:20px;border:1px solid #947854;color:#c8d4dd;font-size:13px}
+.netbadge.on{border-color:var(--t);color:var(--t)}
+.neterror{color:#ff9d94;font-size:14px;line-height:1.6}
+.netfighter{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.netfighter>span:last-child{flex:1;display:grid;gap:2px;min-width:0}
+.netfighter b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.netfighter small{color:#a7bbc9}
+.netready{color:var(--t)!important}
+.netempty{display:grid;place-items:center;color:var(--g);font:700 20px Georgia,serif;background:#12263c}
+.netchatlist{display:grid;gap:6px;max-height:180px;overflow:auto;padding:4px 2px;align-content:start}
+.netchatlist.battle{max-height:46vh}
+.netchatmsg{font-size:14px;line-height:1.5;color:#d5e1eb;word-break:break-word}
+.netchatmsg b{color:var(--g)}
+.netchatmsg.me b{color:var(--t)}
+.netchatmsg.sys{color:#8fa6b8;font-size:13px;text-align:center}
+.netchatrow{display:flex;gap:9px;align-items:stretch}
+.netchatrow input{flex:1;min-width:0}
+.netchatrow .gold,.netchatrow .secondary{width:auto;flex:none;padding:0 18px;min-height:48px}
+.netfriend{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.netfriend b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.netfriend .netmini{width:auto;flex:none;padding:0 14px;min-height:42px;font-size:15px}
+.online .item .avatar{flex:none}
