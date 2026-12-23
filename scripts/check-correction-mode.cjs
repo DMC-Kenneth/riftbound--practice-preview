@@ -7,11 +7,11 @@ const index=read('index.html'),duel=read('dist/duel.js'),app=read('dist/app.js')
  correct=read('dist/correct.js'),css=read('dist/correct.css');
 
 // 接線：index 載入 correct.js/css，HUD ⚑ 掣＋對戰選單＋設定匯出入口
-assert(index.includes('correct.js?rev=correctui3')&&index.includes('correct.css?rev=correctui3'),'index loads correction mode');
+assert(index.includes('correct.js?rev=correctui4')&&index.includes('correct.css?rev=correctui3'),'index loads correction mode');
 assert(duel.includes("btn('⚑','correctOpen()'"),'HUD flag button opens correction mode');
 assert(duel.includes('半自動糾正（標記判錯/改局面）'),'duel menu entry');
 assert(app.includes('corrReportsSheet()')&&app.includes('我提交過嘅報告'),'settings reports entry');
-assert(runtimeIndex.includes('bridge.js?rev=undo1')&&duel.includes("runtime/index.html?rev=correct1"),'bridge cache rev bumped');
+assert(runtimeIndex.includes('bridge.js?rev=undo2')&&duel.includes("runtime/index.html?rev=correct1"),'bridge cache rev bumped');
 
 // bridge 修正入口：guard（連線/教學/結算/非主階段）＋全部操作種類
 assert(bridge.includes('correct(op){'),'bridge exposes correct()');
@@ -23,6 +23,8 @@ for(const kind of ['damage','buff','ready','stun','move','kill','bounce','score'
 assert(bridge.includes("log('【手動糾正】'"),'edits are logged as manual corrections');
 assert(bridge.includes("if(op.kind==='score')checkWin()"),'score edit rechecks win');
 assert(bridge.includes('corrUndoStack')&&bridge.includes("op.kind==='undo'" )&&bridge.includes("op.kind==='undoAll'"),'manual correction undo stack');
+assert(bridge.includes("kind:'action'")&&bridge.includes('undoDepth:corrUndoStack.length'),'game action undo snapshots');
+assert(correct.includes('game.undoDepth'),'panel shows game step count');
 assert(correct.includes('corrUndo(false)')&&correct.includes('corrUndo(true)')&&correct.includes('回退一步')&&correct.includes('回退全部'),'undo buttons in correction panel');
 
 // host 面板：類別、log 揀選、單位揀選、自由文字、儲存、匯出/複製/清除

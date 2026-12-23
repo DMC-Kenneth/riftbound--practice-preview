@@ -28,6 +28,7 @@ function handOptions(id,idx){const p=P(0),c=CARDS[id],cost=cardCost(p,c),power=c
 const runeIds=new WeakMap();let runeIdSeq=0;
 const runeId=r=>{if(!runeIds.has(r))runeIds.set(r,++runeIdSeq);return runeIds.get(r)};
 function viewPlayer(p,pi){return {legend:p.legend.id,legendReady:p.legendReady,legendAbility:LEGEND_ACTIVE.includes(p.legend.id)||G.bfs.some(b=>b.id==='sfdbf208'&&b.controller===pi),champion:p.championZone,champReady:!!(p.championZone&&canAffordCard(p,CARDS[p.championZone])),score:p.score,deck:p.mainDeck.length,runeDeck:p.runeDeck.length,handCount:p.hand.length,hand:pi===0?p.hand.map(handOptions):[],runes:p.runes.map(r=>({id:runeId(r),domain:r.domain,ready:r.ready})),energy:p.energyPool||0,spellEnergy:p.energyPoolSpell||0,power:copy(p.powerPool||{}),xp:p.xp||0,gold:p.gold||0,goldExh:p.goldExh||0,trash:[...p.trash],hidden:G.bfs.map((_,i)=>pi===0?[...hiddenIds(p,i)]:hiddenIds(p,i).map(()=>null)),hiddenFlip:pi===0?flippableHidden(0).map(h=>({bf:h.bf,id:h.id})):[],units:p.units.map(u=>({uid:u.uid,cardId:u.cardId,token:u.token||null,name:unitName(u),loc:u.loc,ready:u.ready,might:currentMight(u),atkBonus:typeof u.loc==='number'?Math.max(0,might(u,'atk')-might(u)):0,defBonus:typeof u.loc==='number'?Math.max(0,might(u,'def')-might(u)):0,damage:u.damage||0,stunned:!!u.stunned,buffs:u.buffs||0,equip:u.equip||0,ability:ability(u)})),gear:p.gear.map((g,i)=>({cardId:g.cardId,idx:i,ready:g.ready,attached:g.attached||null,equip:isEquipment(CARDS[g.cardId]),ability:!!(fxOps(CARDS[g.cardId],'gear').length||(FULL_ACT[g.cardId]&&!FULL_ACT[g.cardId].unit)||['ogn040','ogn081','ogn120','ogn163','ogn204','ogn245'].includes(g.cardId))}))}}
+let corrUndoStack=[];
 function snapshot(){if(!G||view!=='game')return null;return {players:[viewPlayer(P(0),0),viewPlayer(P(1),1)],turn:G.turn,turnNo:G.turnNo,phase:G.phase,over:G.over,winner:G.winner,victory:G.victory,canAct:active(),busy,focus:G.focus?{holder:G.focus.holder,kind:G.focus.kind,passes:G.focus.passes}:null,combat:G.combat?{bf:G.combat.bf,attacker:G.combat.attacker}:null,fields:G.bfs.map(b=>({id:b.id,controller:b.controller})),selection:[...selectedUnits],move:moveDests(),logs:G.log.slice(0,160).map(text),tutorial:(typeof tutorial!=='undefined'&&tutorial)?(()=>{const lv=TUT_LEVELS[tutorial.idx],ch=TUT_CHAPTERS[lv.chapter],step=lv.steps[Math.min(tutorial.step,lv.steps.length-1)];return{idx:tutorial.idx,chapterIdx:lv.chapter,step:tutorial.step,steps:lv.steps.length,chapter:ch.title,lesson:lv.title,objective:lv.objective,text:step?step.text:'',hl:step?step.hl||'':'',done:tutDoneCount(),total:TUT_LEVELS.length,rank:tutRank()}})():null}}
 let queued=false,started=false;function emit(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;
  /* bridge 覆蓋咗 render，原版 render 入面嘅 scheduleSnapshot 唔會行：
@@ -151,7 +152,6 @@ function netFixPromptImgs(html){
  const imgs=document.querySelectorAll('#modal img');
  imgs.forEach((im,i)=>{if(srcs[i]&&!im.getAttribute('src'))im.src=srcs[i]})}
 
-let corrUndoStack=[];
 window.royalEngine={
  start(opts){if(started)return;started=true;corrUndoStack=[];formatEnv=opts.env;difficulty=opts.difficulty;uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name;animSpeed='normal';deckPool=[copy(opts.me),copy(opts.foe)];playerDeckIdx=0;aiDeckIdx=1;startGame().catch(e=>{console.error(e);host()?.error(window,e.message)})},
  inspect(kind,id){window.showZoom(kind,id);prompt()},
@@ -195,17 +195,17 @@ window.royalEngine={
   if(busy||modalResolve||G.focus||G.combat)return no('結算/對決進行中，等窗口完結先改（標記記錄隨時得）');
   if(!(G.turn===0&&G.phase==='main'&&endTurnResolve))return no('要等你主階段先可以手動修正（標記記錄隨時得）');
   if(op.kind==='undo'||op.kind==='undoAll'){
-   if(!corrUndoStack.length)return no('冇手動修正步數可以回退');
+   if(!corrUndoStack.length)return no('冇步數可以回退');
    const snap=op.kind==='undoAll'?corrUndoStack[0]:corrUndoStack[corrUndoStack.length-1];
    const undone=op.kind==='undoAll'?corrUndoStack.length:1;
    corrUndoStack=op.kind==='undoAll'?[]:corrUndoStack.slice(0,-1);
    G=snap.g;uidSeq=snap.uidSeq;selectedUnits.clear();targetMode=null;
-   const msg='已回退'+undone+'步手動修正';
+   const msg='已回退'+undone+'步'+(snap.label?'（'+snap.label+'）':'');
    log('【手動糾正】'+msg+'（剩 '+corrUndoStack.length+' 步可回退）。');
    render();emit();
-   return {ok:true,msg,undoDepth:corrUndoStack.length};
+   return {ok:true,msg,undoDepth:corrUndoStack.length,undoneKind:op.kind==='undoAll'?'all':(snap.kind||'manual')};
   }
-  const corrSnap={g:structuredClone(G),uidSeq};
+  const corrSnap={g:structuredClone(G),uidSeq,kind:'manual',label:''};
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const locName=loc=>loc==='base'?'基地':'戰場'+(loc+1)+'（'+BFS[G.bfs[loc].id].zh+'）';
   const fixControl=()=>{G.bfs.forEach((bf,i)=>{const a=bfUnits(i,0).length,b=bfUnits(i,1).length;
@@ -277,7 +277,7 @@ window.royalEngine={
     msg=whoOf(p)+'將「'+CARDS[op.cardId].zh+'」由棄牌區手動攞返手牌';break}
    default:return no('未知修正操作');
   }
-  corrUndoStack.push(corrSnap);if(corrUndoStack.length>50)corrUndoStack.shift();
+  corrSnap.label=msg;corrUndoStack.push(corrSnap);if(corrUndoStack.length>50)corrUndoStack.shift();
   log('【手動糾正】'+msg+'。');
   if(op.kind==='score')checkWin();
   render();emit();
@@ -285,6 +285,8 @@ window.royalEngine={
  },
  startTutorial(idx,opts={}){if(started)return;started=true;formatEnv=opts.env||formatEnv;difficulty='easy';uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name||social.nickname;animSpeed='normal';if(opts.bypass&&idx>0&&!tutProgress.done.includes(idx-1))tutProgress.done.push(idx-1),tutSaveProgress();Promise.resolve(window.startTutorial(idx)).catch(e=>{console.error(e);host()?.error(window,e.message)})},
  action(name,arg){if(!active())return;
+  const undoSnap=['play','move','end','legend','champion','unit','equip','gear','undying','flipHidden'].includes(name)&&!(typeof online!=='undefined'&&online&&online.inMatch)&&!(typeof tutorial!=='undefined'&&tutorial)
+   ?{g:structuredClone(G),uidSeq,kind:'action',label:{play:'打出卡牌',move:'移動單位',end:'結束回合',legend:'傳奇異能',champion:'打出冠軍',unit:'單位異能',equip:'裝備',gear:'裝備異能',undying:'不滅',flipHidden:'翻開暗藏'}[name]||name,logLen:G.log.length}:null;
   let result;switch(name){
    case 'play':{if(P(0).hand[arg.idx]!==arg.id)return;const h=handOptions(P(0).hand[arg.idx],arg.idx);if(h.id!==arg.id||!h.choices.some(c=>c.choice===arg.choice))return;handSel={idx:arg.idx,id:h.id};result=window.handSelConfirm(arg.choice);break}
    case 'select':clearHandSel();window.toggleUnit(arg);break;
@@ -302,7 +304,9 @@ window.royalEngine={
     if(onlineGuest()){onlineSend({t:'intent',act:'flipHidden',bf,id});break}
     busy=true;result=Promise.resolve(playHidden(0,bf,id)).finally(()=>{busy=false;render()});break}
   }
-  Promise.resolve(result).catch(e=>{console.error(e);host()?.error(window,e.message)});emit();
+  Promise.resolve(result).then(()=>{
+   if(undoSnap&&G&&G.log.length!==undoSnap.logLen){corrUndoStack.push(undoSnap);if(corrUndoStack.length>50)corrUndoStack.shift();emit()}
+  }).catch(e=>{console.error(e);host()?.error(window,e.message)});emit();
  }
 };
 let lastTutStep=-1;setInterval(()=>{const st=(typeof tutorial!=='undefined'&&tutorial)?tutorial.idx*100+tutorial.step:-1;if(st!==lastTutStep){lastTutStep=st;emit()}},300);

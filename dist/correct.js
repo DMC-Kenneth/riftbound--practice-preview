@@ -61,9 +61,9 @@ function correctOpen(){
    '<textarea id="corr-note" rows="2" maxlength="500" placeholder="'+tr('一句講明，例如：暗藏咗一回合，應該俾我翻開','One line, e.g. hidden since last turn, let me flip it')+'">'+escapeText(corr.note)+'</textarea>')
   +corrSec(4,'🛠️',tr('手動修正局面','Manual board fix'),tr('即時生效 · 改完繼續打','Applies now · keep playing'),
    (corr.edits.length?'<div class="corr-applied">✅ '+corr.edits.map((e,i)=>(i+1)+'. '+escapeText(e)).join('；')+'</div>'
-    :'<div class="corr-applied corr-none">↩️ '+tr('未改過局面；改完一步，呢度會俾你逐步回退。','No edits yet; undo steps will appear here after you edit.')+'</div>')
-   +'<div class="corr-row corr-undo-row'+(corr.edits.length?'':' corr-undo-off')+'">'
-   +btn('↩️ '+tr('回退一步','Undo step')+' ('+corr.edits.length+')','corrUndo(false)','corr-half corr-undo')
+    :'<div class="corr-applied corr-none">↩️ '+tr('打出單位、移動、用法術同手動修正，每一步都可以喺呢度回退。','Play, move, spells and manual edits can each be undone here.')+'</div>')
+   +'<div class="corr-row corr-undo-row'+((game.undoDepth||0)?'':' corr-undo-off')+'">'
+   +btn('↩️ '+tr('回退一步','Undo step')+' ('+(game.undoDepth||0)+')','corrUndo(false)','corr-half corr-undo')
    +btn('⏮️ '+tr('回退全部','Undo all'),'corrUndo(true)','corr-half corr-undo')+'</div>'
    +'<div class="corr-sub">⚔️ '+tr('改單位：傷害／增益／移動／消滅','Units: damage / buff / move / kill')+'</div>'
    +'<div class="corr-tiles">'+[0,1].flatMap(pi=>game.players[pi].units.map(u=>corrTile(pi?'🔴':'🔵',escapeText(u.name)+' · ⚔️'+u.might,`corrUnitSheet(${pi},${u.uid})`))).join('')+'</div>'
@@ -96,7 +96,7 @@ function corrUndo(all){
  const r=frame?.contentWindow?.royalEngine?.correct?.({kind:all?'undoAll':'undo'});
  if(!r){notify(tr('引擎未就緒','Engine not ready'));return}
  if(!r.ok){notify(r.msg);return}
- if(all)corr.edits=[];else corr.edits.pop();
+ if(all)corr.edits=[];else if(r.undoneKind==='manual')corr.edits.pop();
  notify('↩️ '+r.msg);correctOpen();
 }
 function corrUnitSheet(pi,uid){
