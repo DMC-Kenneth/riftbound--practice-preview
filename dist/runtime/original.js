@@ -4550,7 +4550,8 @@ const FULL_SPELL={
    ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
    if(pick)p.hand.push(pick);
    recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length)}
-  if(canPay(p,0,1,"Chaos")&&await askYes(pi,"精準射擊重複","付渾沌符能重複？",false)){await pay(p,0,1,"Chaos");await FULL_SPELL.sfd122(pi)}},
+  const[,repPw]=ezOptionalCost(pi,0,1);
+  if(canPay(p,0,repPw,"Chaos")&&await askYes(pi,"精準射擊重複",repPw?"付渾沌符能重複？":"免費重複（伊澤瑞爾減費）？",false)){await pay(p,0,repPw,"Chaos");await FULL_SPELL.sfd122(pi)}},
  sfd129:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi,"誘惑：移動敵方單位",{spell:true});if(!t)return;
   const dests=["base",0,1].filter(d=>d!==t.loc&&allUnits().some(u=>u.owner===t.owner&&u.loc===d));
   if(!dests.length)return;
@@ -4604,11 +4605,24 @@ const FULL_SPELL={
   const toks=[];for(let i=0;i<n;i++)toks.push(spawnToken(pi,"sand","base"));
   toks.slice(0,2).forEach(u=>u.ready=true);log(`崛起！打出${n}名沙兵，活躍其中2名。`)},
  sfd200:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi,"奧術躍遷：放逐友方單位再打出",{spell:true});
-  if(a&&!a.token){const id=a.cardId,loc=a.loc;
+  if(a){const id=a.cardId,origLoc=a.loc;
+   /* 唔好喺重打之前 updateControl：唯一單位被放逐後戰場即失控制，
+      重打位置變非法，單位會留喺放逐區消失（玩家反映）。
+      規則上單位 pending 喺連鎖，戰場控制未轉移，擁有者可揀返原戰場。 */
+   const controlled=bfIdxs().filter(i=>G.bfs[i].controller===pi);
    P(pi).units.splice(P(pi).units.indexOf(a),1);
-   P(pi).gear.forEach(g=>{if(g.attached===a.uid)detachGear(g)});updateControl();
-   P(pi).banished.push(id);
-   await playFromZone(pi,id,{freeEnergy:true,freePower:true,loc,fromZone:"banish"})}
+   P(pi).gear.forEach(g=>{if(g.attached===a.uid)detachGear(g)});
+   if(a.token){log(`奧術躍遷放逐「${unitName(a)}」：衍生物被放逐即消失，無法再打出。`);updateControl()}
+   else{const locs=[...new Set([origLoc,"base",...controlled])];
+    let loc=origLoc;
+    if(locs.length>1&&!P(pi).isAI){
+     const v=await askP(pi,`<h3>奧術躍遷</h3><p class="mut">擁有者免費打出「${CARDS[id].zh}」到邊度？</p><div class="acts">${locs.map(l=>`<button onclick="answer('${l}')">${l==="base"?"基地":BFS[G.bfs[l].id].zh}</button>`).join("")}</div>`);
+     loc=v==="base"?"base":Number(v);if(!locs.includes(loc))loc=origLoc}
+    P(pi).playedThisTurn++;
+    await playUnit(pi,id,loc,{});
+    await afterPlayCard(pi,CARDS[id]);
+    if(typeof loc==="number"&&!G.combat&&bfUnits(loc,opp(pi)).length)await showdown(pi,loc);
+    else await flushPendingConquers()}}
   const b=await chooseUnit(pi,u=>u.owner!==pi&&typeof u.loc==="number","奧術躍遷：對戰場敵方單位造成3傷",{spell:true});
   if(b)await dealDamage(b,3,pi,true,{fromSpell:true});
   P(pi).banished.push("sfd200")},
@@ -5122,7 +5136,15 @@ const FULL_ACT={
    updateControl()}},
 };
 /* ===== 潛能怒放 UNL：逐張效果（跟英文原文，繁中卡文對照） ===== */
+/* 伊澤瑞爾・不世之才 sfd149：你支付的可選額外費用減少1能量或任意符能。
+   重施（820.1）同加速（805.1）都係可選額外費用，官方 FAQ 明確包埋；
+   偏折係強制額外費用唔減，裝備係啟動費用唔減。 */
+function ezHas(pi){return P(pi).units.some(u=>u.cardId==="sfd149")}
+function ezOptionalCost(pi,e,pw){e=Math.max(0,e||0);pw=Math.max(0,pw||0);
+ if(ezHas(pi)&&(e>0||pw>0)){if(e>0)e--;else pw--}
+ return[e,pw]}
 async function repeatAsk(pi,e,pw,dom,label){const p=P(pi);
+ [e,pw]=ezOptionalCost(pi,e,pw);
  if(!canPay(p,e,pw,dom))return false;
  if(!await askYes(pi,label||"重複",`付 ${e} 能量${pw?"＋"+pw+"符能":""}重複此法術效果？`,true))return false;
  await pay(p,e,pw,dom);return true}
@@ -5383,16 +5405,20 @@ Object.assign(FULL_SPELL,{
      const t=await chooseUnit(pi,x=>typeof x.loc==="number","華麗謝幕：令戰場單位本回合戰力-4",{spell:true});
      if(t)await tempMight(pi,t,-4)}}];
   const used=new Set();let first=true;
-  while(true){const avail=modes.filter(m=>!used.has(m.k)&&(first||canPay(p,m.e,m.pw,m.dom)));
+  while(true){const avail=modes.filter(m=>{const[ee,pp]=first?[m.e,m.pw]:ezOptionalCost(pi,m.e,m.pw);
+    return!used.has(m.k)&&(first||canPay(p,ee,pp,m.dom))});
    if(!avail.length)break;
    let m;
    if(p.isAI)m=avail.find(x=>x.k==="bf")||avail[0];
    else{const k=await askP(pi,`<h3>華麗謝幕</h3><p class="mut">${first?"揀一個模式":"可付重複費用再揀未用模式"}</p><div class="acts">${avail.map(x=>`<button onclick="answer('${x.k}')">${x.label}${first?"":`（重複 ${x.e}能量${x.pw?"+"+x.pw+"符能":""}）`}</button>`).join("")}${first?"":'<button onclick="answer(null)">唔再重複</button>'}</div>`);
     if(!k)break;m=modes.find(x=>x.k===k)}
-   if(!first)await pay(p,m.e,m.pw,m.dom);
+   if(!first){const[ee,pp]=ezOptionalCost(pi,m.e,m.pw);await pay(p,ee,pp,m.dom)}
    used.add(m.k);first=false;await m.run()}},
  unl184:async pi=>{const t=await chooseUnit(pi,x=>x.owner===pi,"血性獵殺：放逐友方單位",{spell:true});
-  if(!t||t.token)return;const id=t.cardId,owner=t.owner;
+  if(!t)return;const id=t.cardId,owner=t.owner;
+  if(t.token){P(owner).units.splice(P(owner).units.indexOf(t),1);
+   P(owner).gear.forEach(g=>{if(g.attached===t.uid)detachGear(g)});
+   log(`血性獵殺放逐「${unitName(t)}」：衍生物被放逐即消失，無法再打出。`);updateControl();return}
   P(owner).units.splice(P(owner).units.indexOf(t),1);
   P(owner).gear.forEach(g=>{if(g.attached===t.uid)detachGear(g)});
   updateControl();
@@ -5652,10 +5678,10 @@ async function prepareScopedSpell(pi,card,opts){
  const batches=[await selectScopedTargets(pi,kind,opts)];
  let extra=0;
  if(bellows&&!opts.repeat){
-  const energy=G.bfs.some(b=>b.id==="sfdbf211"&&b.controller===pi)?0:1;
+  let[energy,bellowsPw]=ezOptionalCost(pi,G.bfs.some(b=>b.id==="sfdbf211"&&b.controller===pi)?0:1,1);
   const prior=p._payPurpose;p._payPurpose="spell";
-  try{if(canPay(p,energy,1,"Mind")&&(p.isAI?(difficulty==="hard"&&Math.random()<.5):await askYes(pi,"風箱吐息・重複",`額外支付 ${energy} 能量＋1 心智符能，再選一組最多3個同位置目標？`,false))){
-    await pay(p,energy,1,"Mind");extra=energy;batches.push(await selectScopedTargets(pi,kind))
+  try{if(canPay(p,energy,bellowsPw,"Mind")&&(p.isAI?(difficulty==="hard"&&Math.random()<.5):await askYes(pi,"風箱吐息・重複",`額外支付 ${energy} 能量${bellowsPw?"＋"+bellowsPw+" 心智符能":""}，再選一組最多3個同位置目標？`,false))){
+    await pay(p,energy,bellowsPw,"Mind");extra=energy;batches.push(await selectScopedTargets(pi,kind))
   }}finally{p._payPurpose=prior}
  }
  return {scopedTargets:batches,extra}
@@ -6025,6 +6051,7 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
 }
 async function maybeRepeat(pi,card,energy,power,domain){const p=P(pi);
  if([0,1].some(i=>G.bfs[i].id==="sfdbf211"&&G.bfs[i].controller===pi))energy=Math.max(0,energy-1);
+ [energy,power]=ezOptionalCost(pi,energy,power);
  if(!canPay(p,energy,power,domain))return;
  let yes=p.isAI?(difficulty==="hard"&&Math.random()<0.5):await askP(pi,`<h3>重複</h3><p>付 ${energy} 能量${power?" + "+power+" 符能":""} 重複「${card.zh}」效果？</p><div class="acts"><button class="primary" onclick="answer(true)">重複</button><button onclick="answer(false)">唔重複</button></div>`);
  if(yes){await pay(p,energy,power,domain);const c2=Object.assign({},card,{fx:card.fx.filter(f=>!f.startsWith("repeat"))});await resolveSpell(pi,c2,{repeat:true})}}
@@ -6439,7 +6466,10 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
   log(`「${card.zh}」打唔出：${why}。`);
   if(!p.isAI)await askP(pi,`<h3>打唔出「${card.zh}」</h3><p>${why}。未收任何費用。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
   return false}
- if(card.type==="unit"&&opts.loc!==undefined&&cardId!=="unl166"&&!legalPlayLocs(pi,card).includes(opts.loc)){log("指定位置不合法，未支付費用。");return false}
+ if(card.type==="unit"&&opts.loc!==undefined&&cardId!=="unl166"&&!legalPlayLocs(pi,card).includes(opts.loc)){
+  /* 效果指定位置唔合法（例如放逐唯一單位後戰場失控、艾娃進攻戰場）：
+     改為揀合法位置，唔好令張牌消失。 */
+  log(`「${card.zh}」指定位置不合法，改揀合法打出位置。`);opts=Object.assign({},opts);delete opts.loc}
  let energy=opts.energyOverride!==undefined?opts.energyOverride:cardCost(p,card,opts);
  let power=opts.powerOverride!==undefined?opts.powerOverride:cardPowerCost(p,card,opts);
  let domain=opts.powerDomainOverride||powerDomain(card),accel=false,paidExtra=false;
@@ -6459,8 +6489,8 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
  const optCost={sfd013:[1,"Fury"],sfd067:[0,"Mind"],sfd098:[1,null],sfd109:[0,"Body"],sfd160:[0,null],
   unl052:[0,"Calm"],unl028:[0,"Fury"],unl122:[0,"Chaos"]};
  if(optCost[cardId]&&!opts.noOptCost){
-  const[e2,dom2]=optCost[cardId];const pw2=cardId==="sfd109"?2:dom2?1:0;
-  const ee=Math.max(0,e2-ezDiscount);
+  const[e2,dom2]=optCost[cardId];let pw2=cardId==="sfd109"?2:dom2?1:0;
+  const[ee,pw2d]=ezOptionalCost(pi,e2,pw2);pw2=pw2d;
   const canExtra=cardId==="sfd160"?p.gear.length>0:
    cardId==="unl052"?canPay(p,energy,power+1,"Calm")&&P(opp(pi)).units.length>0:
    cardId==="unl122"?p.playedSpellThisTurn&&canPay(p,energy,power+1,"Chaos"):
