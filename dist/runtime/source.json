@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "787f8b62e67b9cc1dbcec8a662dc4d1ba47ccb4c31bf0102da74a70f89852d0f",
+  "runtime_sha256": "912051a9e7e90498d64e959cf3173ad3d21c786a9acc51f74c3affbe56d982d8",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -16,6 +16,9 @@
     "reflection-copy-deathknell-808",
     "ezreal-arcane-shift-replay-and-prodigy-optional-cost-820",
     "yi-lone-defender-current-might-display",
-    "falling-star-icathian-rain-multi-hit-same-target"
+    "falling-star-icathian-rain-multi-hit-same-target",
+    "anson-no-legal-target-spell-gate",
+    "kaisa-ornn-legend-power-payment-prompt",
+    "combat-simultaneous-death-cleanup-467-468"
   ]
 }

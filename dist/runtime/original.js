@@ -3611,8 +3611,12 @@ function krakenBuffsAvailable(p){return p.units.reduce((s,u)=>s+(u.buffs||0),0)}
 function minPowerCost(p,card,opts){let pw=cardPowerCost(p,card,opts);
  if(card.fx.includes("krakenBuffPowerCost"))pw=Math.max(0,pw-Math.min(pw,krakenBuffsAvailable(p)));
  return pw}
+function legendPowerFor(p,card){return p.legendReady&&((card.type==="spell"&&p.legend.id==="kaisa")||(card.type==="gear"&&p.legend.id==="ornn"))?1:0}
 function canAffordCard(p,card,opts){const prev=p._payPurpose;p._payPurpose=card.type;
+ const poolKey=card.type==="spell"?"powerPoolSpell":card.type==="gear"?"powerPoolGear":null;
+ if(poolKey&&legendPowerFor(p,card))p[poolKey]=(p[poolKey]||0)+1;
  let ok=canPay(p,cardCost(p,card,opts),minPowerCost(p,card,opts),powerDomain(card));
+ if(poolKey&&legendPowerFor(p,card))p[poolKey]--;
  if(!ok&&card.id==="unl089"&&p.spentSpell4ThisTurn)ok=canPay(p,card.energy,card.power,"Mind");
  p._payPurpose=prev;return ok}
 async function discardCards(pi,n,reason){const p=P(pi);let done=0;
@@ -6158,6 +6162,7 @@ if(c.type==="unit"&&!c.fx.includes("reactionUnit"))return false;
 if(c.type==="gear"&&!c.fx.includes("quickdraw"))return false;
 if(!(c.timing.includes("action")||c.timing.includes("reaction")))return false;
 if(c.fx.some(f=>f.startsWith("counter"))||c.fx.includes("riposte"))return false;
+if(c.type==="spell"&&!reactionTargetOk(pi,id))return false;
 return canAffordCard(p,c)})}
 async function showdownAction(pi,bf,passes){const p=P(pi);
 if(p.isAI)return aiShowdown(pi,bf);
@@ -6261,11 +6266,15 @@ async function combat(attacker,bf){const defender=opp(attacker);
  [...Object.entries(assignA),...Object.entries(assignD)].forEach(([uid,amt])=>{
  if(amt>0&&!prevented.has(Number(uid)))fxDamageNum(Number(uid),amt)});
  const tie=atkTotal===defTotal;
- for(const u of[...bfUnits(bf,attacker),...bfUnits(bf,defender)]){
-  u.wasMighty=isMighty(u);
+ /* 戰鬥傷害同時造成，死亡亦同時判定：先以傷害結算當刻戰力影低致命名單，
+    唔可以逐隻殺令後死單位因同伴先死而即時獲得獨自防守等加成生還。 */
+ const combatUnits=[...bfUnits(bf,attacker),...bfUnits(bf,defender)];
+ combatUnits.forEach(u=>{u.wasMighty=isMighty(u)});
+ const combatDeaths=combatUnits.filter(u=>{
   const elder=P(opp(u.owner)).units.some(x=>hasFx(x,"elderDragon"));
-  if(!prevented.has(u.uid)&&u.damage>0&&(elder||u.damage>=might(u,u.owner===attacker?"atk":"def")))
-   await killUnit(u,"戰鬥",{inCombat:true,killerPi:opp(u.owner)})}
+  return !prevented.has(u.uid)&&u.damage>0&&(elder||u.damage>=might(u,u.owner===attacker?"atk":"def"))});
+ for(const u of combatDeaths){
+  if(unitByUid(u.uid))await killUnit(u,"戰鬥",{inCombat:true,killerPi:opp(u.owner)})}
  await healAll();
  // Combat Cleanup recalls surviving attackers if defenders remain. The damage
  // trigger survives healing/recall and resolves BEFORE final combat result/control.
@@ -6483,6 +6492,10 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
   log("血錢打唔出：戰場上無2戰力或以下、可以選擇嘅單位做目標。未收任何費用。");
   if(!p.isAI)await askP(pi,`<h3>打唔出「血錢」</h3><p>戰場上無2戰力或以下、可以選擇嘅單位做目標。未收任何費用。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
   return false}
+ if(card.type==="spell"&&!opts.counterCast&&!reactionTargetOk(pi,cardId)){
+  log(`「${card.zh}」打唔出：而家無合法目標。未收任何費用。`);
+  if(!p.isAI)await askP(pi,`<h3>打唔出「${card.zh}」</h3><p>而家無合法目標。未收任何費用。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
+  return false}
  if(cardId==="unl173"&&!p.units.some(isMighty)){
   log("犧牲：必須摧毀一名友方威猛單位作額外費用，而家無威猛單位，打唔出。");return false}
  /* 無合法打出位置就唔好收費（例如棲息暗翼龍本回合未征服任何戰場） */
@@ -6601,6 +6614,9 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
   if(ids.length){loyaltyPick=await chooseCardId(pi,ids,"忠誠不渝：選擇從棄牌區打出的單位（動物屬性費用減2能量）",true);
    if(loyaltyPick&&isAnimalCard(CARDS[loyaltyPick])){loyaltyAnimal=true;energy=Math.max(0,energy-2)}}}
  p._payPurpose=card.type;
+ if(power>poolPower(p,domain)&&legendPowerFor(p,card)){
+  const use=p.isAI?true:await askYes(pi,p.legend.zh,`休眠傳奇產生任意符能，支付「${card.zh}」其中1符能，唔使回收符文？`,true);
+  if(use)await legendAbility(pi)}
  if(!canPay(p,energy,power,domain)){
   /* 海怪獵人打唔出：退還已消耗增益（連妖精龍金幣一併還原），唔可以白白蝕增益 */
   if(krakenSpent.length){krakenSpent.forEach(u=>{if(unitByUid(u.uid))u.buffs++});
@@ -7344,7 +7360,7 @@ async function heimerAbility(pi,u){const p=P(pi);
  if(idx===null||idx===undefined)return;
  u.ready=false;await options[Number(idx)].run()}
 window.useLegend=async function(pi){if(onlineGuest()){onlineSend({t:"intent",act:"useLegend"});return}
- pi=pi||0;if(busy||G.turn!==pi||G.phase!=="main")return;busy=true;try{await runCancelable(pi,"傳奇異能",()=>legendAbility(pi))}finally{busy=false;render()}};
+ pi=pi||0;const reactionLegend=["kaisa","ornn","darius","ezreal"].includes(P(pi).legend.id);if(busy||(!reactionLegend&&(G.turn!==pi||G.phase!=="main")))return;busy=true;try{await runCancelable(pi,"傳奇異能",()=>legendAbility(pi))}finally{busy=false;render()}};
 window.equip=async function(gi,pi){if(onlineGuest()){onlineSend({t:"intent",act:"equip",gi});return}
  pi=pi||0;if(busy||G.turn!==pi||G.phase!=="main")return;busy=true;try{await equipGear(pi,P(pi).gear[gi],false)}finally{busy=false;render()}};
 window.gearAbility=async function(gi,pi){if(onlineGuest()){onlineSend({t:"intent",act:"gearAbility",gi});return}
@@ -7465,7 +7481,7 @@ async function aiShowdown(pi,bf){const p=P(pi);
  const theirTotal=theirs.reduce((s,u)=>s+might(u,"def"),0);
  const cards=playableInShowdown(pi);
  const buff=cards.find(id=>["buff5","buff2draw","enGarde","giveAssault3","giveAssault2","block","dangerZone","siphon","sfd001","sfd194","sfd196","ogs024","ogs008"].some(f=>CARDS[id].fx.includes(f)||id===f));
- if(buff&&theirs.length&&myTotal<=theirTotal&&myTotal+3>theirTotal){
+ if(buff&&mine.length&&theirs.length&&myTotal<=theirTotal&&myTotal+3>theirTotal){
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,buff,{target:mine[0],bf}))||p.playedThisTurn>before}
  if(cards.includes("ogs020")&&mine.length&&myTotal<=theirTotal){
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,"ogs020",{bf}))||p.playedThisTurn>before}
