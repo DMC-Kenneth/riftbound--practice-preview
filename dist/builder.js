@@ -2,6 +2,10 @@
 const PREVIEW_STORE='arcane-royal:my-decks:v1'
 const presetCount=DECKS.length
 let myDecks=[],draft=null,editId=null,buildZone='main',buildScope='pool',buildType='',buildQuery='',storageOK=true,setupOpen=true
+const BUILD_GRID_KEY='arcane-royal:builder-grid'
+let buildGrid='large'
+try{if(localStorage.getItem(BUILD_GRID_KEY)==='small')buildGrid='small'}catch(e){}
+function setBuildGrid(v){buildGrid=v==='small'?'small':'large';try{localStorage.setItem(BUILD_GRID_KEY,buildGrid)}catch(e){}preserveBuilder()}
 const clone=d=>JSON.parse(JSON.stringify(d))
 const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0)
 const domainName=k=>en?k:DOM[k]
@@ -99,8 +103,8 @@ function buildPage(){
  </div><div class="builder-config" ${setupOpen?"":"hidden"}>${btn(tr('符文','Runes')+' <b>'+sum(draft.runes)+'/12</b>','pickRunes()')}${btn(tr('戰場','Battlefields')+' <b>'+draft.bfs.length+'/3</b>','pickFields()')}</div>
  <div class="builder-tabs">${btn(tr('主牌','Main')+' <b id="main-count">'+n+'/40</b>',"setBuildZone('main')",buildZone==='main'?'active':'')}${btn(tr('副牌','Side')+' <b id="side-count">'+side+'/10</b>',"setBuildZone('side')",buildZone==='side'?'active':'')}</div>
  <div class="builder-search"><input id="card-query" aria-label="${tr('搜尋卡牌','Search cards')}" placeholder="${tr('搜尋卡名／編號','Name or card code')}" value="${escapeText(buildQuery)}" oninput="buildQuery=this.value;refreshCards()"><select aria-label="${tr('卡牌類型','Card type')}" onchange="buildType=this.value;refreshCards()">${[['',tr('全部','All')],['unit',tr('單位','Unit')],['spell',tr('法術','Spell')],['gear',tr('裝備','Gear')]].map(([k,t])=>'<option value="'+k+'" '+(k===buildType?'selected':'')+'>'+t+'</option>').join('')}</select></div>
- <div class="builder-view">${btn(tr('卡牌庫','Card pool'),"setBuildScope('pool')",buildScope==='pool'?'active':'')}${btn(tr('已加入','In deck'),"setBuildScope('chosen')",buildScope==='chosen'?'active':'')}<small id="card-result"></small></div></div>
- <div class="builder-scroll"><div id="buildercards" class="builder-cards"></div></div>
+ <div class="builder-view">${btn(tr('卡牌庫','Card pool'),"setBuildScope('pool')",buildScope==='pool'?'active':'')}${btn(tr('已加入','In deck'),"setBuildScope('chosen')",buildScope==='chosen'?'active':'')}${btn(buildGrid==='large'?tr('⊟ 縮細','⊟ Small'):tr('⊞ 放大','⊞ Large'),"setBuildGrid(buildGrid==='large'?'small':'large')",'grid-toggle')}<small id="card-result"></small></div></div>
+ <div class="builder-scroll"><div id="buildercards" class="builder-cards grid-${buildGrid}"></div></div>
  <footer class="builder-footer"><div id="build-status"></div><div class="builder-save">${btn(tr('更多','More'),'builderMore()')}${btn(tr('儲存牌組','Save deck'),'saveDraft(false)','gold')}${btn(tr('儲存並選用','Save & use'),'saveDraft(true)','gold')}</div></footer>`
 }
 function setBuildZone(v){buildZone=v;preserveBuilder()}
