@@ -15,6 +15,7 @@ for(const [id,c] of Object.entries(LEGENDS))codes.set(c.code.toLowerCase(),'../a
 for(const [id,c] of Object.entries(BFS))codes.set(c.code.toLowerCase(),'../art/'+id+'.webp');
 for(const token of Object.keys(TOKEN_INFO))codes.set('token-'+token,'../art/token-'+token+'.webp');
 codes.set('card-back','../art/back.jpg');codes.set('rune-back','../art/rune.jpg');
+codes.set('ogn-202','https://riftbound.chroniclecore.com/unified/OGN-202_tc.png');codes.set('sfd-037','https://riftbound.chroniclecore.com/unified/SFD-037_tc.png');
 cardSrc=code=>codes.get(String(code).toLowerCase())||CARD_PLACEHOLDER;
 cropCardArt=code=>Promise.resolve(cardSrc(code));
 const active=()=>!!(G&&view==='game'&&G.turn===0&&G.phase==='main'&&!G.over&&!busy&&!modalResolve&&(endTurnResolve||onlineGuest()));
