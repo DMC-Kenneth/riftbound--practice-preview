@@ -47,7 +47,7 @@ assert.throws(()=>net.netSerializeMsg({t:'x',data:'y'.repeat(1000000)}),
 /* 檔案接線 */
 const index=fs.readFileSync('index.html','utf8');
 for(const f of ['online.css?rev=net2','peerjs.min.js?rev=net1',
- 'online.js?rev=net3','app.js?rev=net2','duel.js?rev=correct1'])
+ 'online.js?rev=net3','app.js?rev=holo1','duel.js?rev=correct1'])
  assert(index.includes(f),'index loads '+f);
 new vm.Script(fs.readFileSync('dist/peerjs.min.js','utf8'));
 assert(fs.statSync('dist/peerjs.min.js').size>50000,'peerjs local file');

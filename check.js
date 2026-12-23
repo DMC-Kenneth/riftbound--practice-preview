@@ -102,4 +102,6 @@ require('./scripts/check-equipment-display.cjs')
 
 require('./scripts/check-builder-grid.cjs')
 
+require('./scripts/check-card-viewer.cjs')
+
 require('./scripts/check-correction-mode.cjs')

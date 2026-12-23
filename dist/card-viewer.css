@@ -1,0 +1,24 @@
+/* PTCG Pocket-style immersive card viewer: drag to tilt, holographic glare follows. */
+.sheet .readcard{justify-items:center}
+.sheet .readcard>.stack{width:100%}
+.inspect-card{position:relative;display:block;width:min(76vw,310px);max-width:100%;margin:0 auto;padding:0;border-radius:14px;overflow:hidden;background:#0a1727;box-shadow:0 16px 42px #000a,0 0 0 1px #d8b87888;touch-action:manipulation}
+.inspect-card img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;pointer-events:none}
+.inspect-card span{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;padding:6px 11px;border-radius:999px;background:#04101fd9;border:1px solid #f0d79a99;color:#ffe9b8;font-size:12px;font-weight:700;box-shadow:0 5px 18px #0009;pointer-events:none}
+.card-viewer{position:fixed;inset:0;z-index:300;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,#315b7d 0,#162c46 38%,#07111f 76%);animation:cardViewerIn .22s ease-out;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card-viewer:before{content:'';position:absolute;inset:-20%;background:radial-gradient(circle at var(--cv-bg-x,50%) var(--cv-bg-y,42%),#8ee8ff33,transparent 34%),linear-gradient(125deg,transparent 30%,#ffffff12 45%,transparent 60%);transform:translate3d(var(--cv-bg-shift-x,0),var(--cv-bg-shift-y,0),0);pointer-events:none}
+@keyframes cardViewerIn{from{opacity:0}to{opacity:1}}
+.card-viewer-stage{position:relative;width:min(88vw,calc(76dvh*.716),430px);aspect-ratio:.716;perspective:1150px;perspective-origin:50% 46%}
+.card-viewer-card{position:absolute;inset:0;border-radius:4.6%/3.3%;overflow:hidden;background:#0a1727;transform-style:preserve-3d;will-change:transform;box-shadow:var(--cv-shadow,0 34px 80px #000c),0 0 0 1px #ffffff55,0 0 34px #7ddcff33}
+.card-viewer-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.card-viewer-holo,.card-viewer-glare,.card-viewer-sparkle,.card-viewer-edge{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.card-viewer-holo{background:
+ radial-gradient(circle at var(--cv-mx,50%) var(--cv-my,50%),#fff8 0,#8ee8ff55 18%,transparent 42%),
+ repeating-linear-gradient(112deg,#ff004c42 0 7%,#ff8a0042 14%,#ffee0042 21%,#00ff8542 28%,#00cfff42 35%,#7a00ff42 42%,#ff004c42 49%);
+ background-size:150% 150%,220% 220%;background-position:var(--cv-mx,50%) var(--cv-my,50%),var(--cv-holo-x,50%) var(--cv-holo-y,50%);
+ mix-blend-mode:color-dodge;opacity:var(--cv-holo-opacity,.18);filter:saturate(1.35) contrast(1.08)}
+.card-viewer-glare{background:radial-gradient(circle at var(--cv-mx,50%) var(--cv-my,50%),#ffffffe8 0,#ffffff80 13%,#bdefff38 30%,transparent 55%),linear-gradient(var(--cv-sweep-angle,115deg),transparent 32%,#ffffff55 46%,#8ee8ff33 52%,transparent 66%);background-size:120% 120%,240% 240%;background-position:center,var(--cv-sweep-x,50%) var(--cv-sweep-y,50%);mix-blend-mode:screen;opacity:var(--cv-glare-opacity,.34)}
+.card-viewer-sparkle{background-image:radial-gradient(circle,#fff 0 1px,transparent 1.6px),radial-gradient(circle,#bdefff 0 1px,transparent 1.8px),radial-gradient(circle,#ffe9b8 0 .8px,transparent 1.4px);background-size:37px 43px,53px 61px,29px 31px;background-position:var(--cv-spark-x,0) var(--cv-spark-y,0),calc(var(--cv-spark-x,0)*-1.4) calc(var(--cv-spark-y,0)*1.2),calc(var(--cv-spark-y,0)*1.1) calc(var(--cv-spark-x,0)*-.7);mix-blend-mode:screen;opacity:var(--cv-spark-opacity,.16)}
+.card-viewer-edge{box-shadow:inset 0 0 0 1px #ffffff70,inset 0 0 22px #ffffff26,inset var(--cv-edge-x,0) var(--cv-edge-y,0) 28px #8ee8ff55}
+.card-viewer-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:2;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#071525d9;border:1px solid #f0d79a88;color:#ffe9b8;font-size:28px;line-height:1;box-shadow:0 8px 24px #0009}
+.card-viewer-hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);white-space:nowrap;padding:8px 14px;border-radius:999px;background:#04101fd9;border:1px solid #ffffff33;color:#eaf6ff;font-size:13px;font-weight:700;box-shadow:0 8px 24px #0008;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.card-viewer{animation:none}}

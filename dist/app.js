@@ -69,7 +69,7 @@ function useDeck(){if(Object.values(decklist(editing)).reduce((a,b)=>a+b,0)!==40
 function adjust(k,n){let list=drafts[editing]??={...DECKS[editing].list};list[k]=Math.max(k===DECKS[editing].hero?1:0,Math.min(3,list[k]+n));let pos=$('.page').scrollTop;render();$('.page').scrollTop=pos;inspect(k,true)}
 function inspect(k,modify=false,back=null){
  let d=DB[k]||DECKS.find(d=>'l-'+d.id===k)
- sheet(escapeText(en?d.en:d.zh),`<div class="readcard">${img(k,'detail')}<div class="stack"><small>${d.code} · ${en?d.zh:d.en}</small><p>${escapeText(d.text||tr('無額外技能描述','No extra ability text'))}</p>${modify?`<div class="row">${btn('−',`adjust('${k}',-1)`)}<b style="text-align:center">${decklist(editing)[k]}</b>${btn('+',`adjust('${k}',1)`)}</div>`:''}</div></div>`,back)
+ sheet(escapeText(en?d.en:d.zh),`<div class="readcard"><button class="inspect-card" onclick="openCardViewer('${k}')" aria-label="${tr('放大卡牌','Enlarge card')}">${img(k,'detail')}<span>${tr('撳卡放大 · 拖動睇閃卡效果','Tap to enlarge · Drag for foil effect')}</span></button><div class="stack"><small>${d.code} · ${en?d.zh:d.en}</small><p>${escapeText(d.text||tr('無額外技能描述','No extra ability text'))}</p>${modify?`<div class="row">${btn('−',`adjust('${k}',-1)`)}<b style="text-align:center">${decklist(editing)[k]}</b>${btn('+',`adjust('${k}',1)`)}</div>`:''}</div></div>`,back)
 }
 function online(){return onlinePage()}
 render()
