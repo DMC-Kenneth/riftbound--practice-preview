@@ -11,7 +11,7 @@ assert(index.includes('correct.js?rev=correctui1')&&index.includes('correct.css?
 assert(duel.includes("btn('⚑','correctOpen()'"),'HUD flag button opens correction mode');
 assert(duel.includes('半自動糾正（標記判錯/改局面）'),'duel menu entry');
 assert(app.includes('corrReportsSheet()')&&app.includes('我提交過嘅報告'),'settings reports entry');
-assert(runtimeIndex.includes('bridge.js?rev=correct1')&&duel.includes("runtime/index.html?rev=correct1"),'bridge cache rev bumped');
+assert(runtimeIndex.includes('bridge.js?rev=defbonus1')&&duel.includes("runtime/index.html?rev=correct1"),'bridge cache rev bumped');
 
 // bridge 修正入口：guard（連線/教學/結算/非主階段）＋全部操作種類
 assert(bridge.includes('correct(op){'),'bridge exposes correct()');
@@ -39,7 +39,7 @@ for(const sel of [])
 // 功能：capture 局面＋報告文字＋儲存（stub host 全域）
 const storage=new Map();
 const ctx={
- console,document:{title:'符文戰場 · Arcane Royal v1.9e',querySelector:()=>null},
+ console,document:{title:'符文戰場 · Arcane Royal v1.9f',querySelector:()=>null},
  localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
  tr:(a,b)=>a,escapeText:x=>String(x),notify:()=>{},sheet:()=>{},closeSheet:()=>{},btn:(t,f,c)=>'<button>'+t+'</button>',
  formatEnv:'set3',battleOpts:null,frame:null,
@@ -62,7 +62,7 @@ const ctx={
 };
 vm.runInNewContext(correct+`(async()=>{
 const scene=corrScene();
-assert.equal(scene.ver,'v1.9e');assert.equal(scene.env,'set3');assert.equal(scene.mode,'ai');
+assert.equal(scene.ver,'v1.9f');assert.equal(scene.env,'set3');assert.equal(scene.mode,'ai');
 assert.equal(scene.turnNo,5);assert.equal(scene.players[0].score,3);
 assert(scene.players[0].units[0].includes('堅毅普羅')&&scene.players[0].units[0].includes('戰力3'));
 assert(scene.players[0].units[0].includes('裝備:遊走鞋'),'scene lists equipment');
@@ -87,7 +87,7 @@ globalThis.fetch=async()=>({ok:true,json:async()=>({ok:true,id:'R-TEST456'})});
 await corrRetryPending();
 assert.equal(corrLoad()[1].status,'submitted');assert.equal(corrLoad()[1].serverId,'R-TEST456');
 const text=corrText(saved[0]);
-assert(text.includes('【符文戰場糾正報告】v1.9e · 第三彈'));
+assert(text.includes('【符文戰場糾正報告】v1.9f · 第三彈'));
 assert(text.includes('玩家認為正確：暗藏咗一回合應該俾翻'));
 assert(text.includes('玩家手動修正：分數改為 4'));
 assert(text.includes('JSON碼：CORR1.'));

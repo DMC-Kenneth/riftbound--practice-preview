@@ -3437,6 +3437,8 @@ function might(u,ctx){ /* ctx: 'atk'|'def'|null */
  if(ctx==="def"&&u.temporary&&typeof u.loc==="number"&&G.bfs[u.loc].id==="unlbf208")m+=1;
  if(P(u.owner).legend.id==="masteryi3"&&P(u.owner).xp>=6)m+=1;
  return Math.max(0,m)}
+function combatCtx(u){return G&&G.combat&&typeof u.loc==="number"&&G.combat.bf===u.loc?(G.combat.attacker===u.owner?"atk":"def"):null}
+function currentMight(u){return might(u,combatCtx(u))}
 function isMighty(u){return might(u)>=5}
 function hasGanking(u){const c=CARDS[u.cardId]||{fx:[]};return c.fx.includes("ganking")||(c.fx.includes("sivirMerc")&&P(u.owner).spentPowerThisTurn>=2)||(typeof u.loc==="number"&&G.bfs[u.loc].id==="ognbf297")||P(u.owner).units.some(x=>x.loc===u.loc&&P(u.owner).gear.some(g=>g.attached===x.uid&&g.cardId==="sfd192"))||u.tempGanking||P(u.owner).gear.some(g=>g.attached===u.uid&&(CARDS[g.cardId].fx.includes("ganking")||CARDS[g.cardId].fx.includes("equipGanking")))||(c.fx.includes("ragingSoul")&&P(u.owner).discardedThisTurn)||(c.fx.includes("bilgeBully")&&u.buffs>0)||(c.fx.includes("fioraVict")&&isMighty(u))||(isMech(u)&&P(u.owner).units.some(x=>hasFx(x,"breakneck")))||c.fx.some(f=>{const mm=f.match(/^levelGanking:(\d+)$/);return mm&&P(u.owner).xp>=+mm[1]})||(c.fx.includes("wilyNewtfish")&&P(u.owner).xpGainedThisTurn)}
 function hasTank(u){return hasFx(u,"tank")||(u.token&&P(u.owner).units.some(x=>hasFx(x,"lilliaProtector")))||P(u.owner).gear.some(g=>g.attached===u.uid&&CARDS[g.cardId].fx.includes("tank"))||u.tempTank||P(u.owner).gear.some(g=>g.attached===u.uid&&CARDS[g.cardId].fx.includes("equipTank"))}
@@ -3830,15 +3832,36 @@ async function dealDamage(u,amt,srcPi,isSpellAbility,opts){opts=opts||{};
  if(isSpellAbility)amt+=bonusDamage(srcPi,opts.fromSpell);
  if(u.doubleDamageTaken)amt*=2;
  if(isSpellAbility&&typeof u.loc==="number"&&G.bfs[u.loc].id==="void")amt+=1;
- u.damage+=amt;log(`「${unitName(u)}」受到 ${amt} 點傷害（累計 ${u.damage}/${might(u)}）。`);fxDamageNum(u.uid,amt);
+ u.damage+=amt;log(`「${unitName(u)}」受到 ${amt} 點傷害（累計 ${u.damage}/${currentMight(u)}）。`);fxDamageNum(u.uid,amt);
  const decree=imperialSources(); // capture only effects active when positive damage was dealt
- if(u.guillotine){u.guillotine=false;await killUnit(u,"諾克薩斯斷頭台",{killerPi:srcPi,bySpell:opts.fromSpell})}
- else if(P(srcPi).units.some(x=>hasFx(x,"elderDragon"))&&srcPi!==u.owner&&amt>0)
-  await killUnit(u,"遠古巨龍：任意傷害即消滅敵方單位",{killerPi:srcPi,bySpell:opts.fromSpell});
- else if(u.damage>=might(u))await killUnit(u,null,{killerPi:srcPi,bySpell:opts.fromSpell});
+ if(!opts.deferLethal){
+  if(u.guillotine){u.guillotine=false;await killUnit(u,"諾克薩斯斷頭台",{killerPi:srcPi,bySpell:opts.fromSpell})}
+  else if(P(srcPi).units.some(x=>hasFx(x,"elderDragon"))&&srcPi!==u.owner&&amt>0)
+   await killUnit(u,"遠古巨龍：任意傷害即消滅敵方單位",{killerPi:srcPi,bySpell:opts.fromSpell});
+  else if(u.damage>=currentMight(u))await killUnit(u,null,{killerPi:srcPi,bySpell:opts.fromSpell});
+ }
  if(decree.length)await resolveImperialDamage(u.uid,decree,!!G.combat);
  return true}
 async function healAll(){allUnits().forEach(u=>u.damage=0)}
+/* Falling Star / Icathian Rain: choose every target up front (the same unit
+   may be chosen repeatedly, Deflect is paid per choice), then deal each hit
+   with no death cleanup in between, so one lone unit can take every hit. */
+async function resolveMultiHit(pi,count,amount,label){
+ const targets=[];
+ for(let i=0;i<count;i++){
+  const t=await chooseUnit(pi,u=>true,`${label}（${i+1}/${count}）：對一名單位造成${amount}點傷害（可揀同一單位）`,{spell:true});
+  if(!t)break;
+  targets.push(t);
+ }
+ for(const t of targets)if(unitByUid(t.uid))await dealDamage(t,amount,pi,true,{fromSpell:true,deferLethal:true});
+ for(const t of [...new Map(targets.map(x=>[x.uid,x])).values()]){
+  if(!unitByUid(t.uid))continue;
+  if(t.guillotine){t.guillotine=false;await killUnit(t,"諾克薩斯斷頭台",{killerPi:pi,bySpell:true})}
+  else if(P(pi).units.some(x=>hasFx(x,"elderDragon"))&&pi!==t.owner)
+   await killUnit(t,"遠古巨龍：任意傷害即消滅敵方單位",{killerPi:pi,bySpell:true});
+  else if(t.damage>=currentMight(t))await killUnit(t,null,{killerPi:pi,bySpell:true});
+ }
+}
 function protectedFromChoice(pi,u){return u.owner!==pi&&(u.cardId==="sfd105"||hasFx(u,"baron")||
  (u.cardId==="unl059"&&P(u.owner).xp>=16)||
  (typeof u.loc==="number"&&P(u.owner).units.some(x=>x.uid!==u.uid&&x.loc===u.loc&&hasFx(x,"wildclawGuard")&&might(u)<might(x))))}
@@ -3863,7 +3886,7 @@ const optionalPick=!!opts.optional||!!opts.finishLabel||/取消唔/.test(title);
   const cancelBtn=opts.finishLabel?`<button onclick="answer(null)">${opts.finishLabel}</button>`
    :canCancel?`<button onclick="answer(null)">取消（退還卡牌同費用）</button>`
    :optionalPick||!inAction?`<button onclick="answer(null)">取消</button>`:"";
-const uid=await askP(pi,`<h3>${title}</h3><p class="mut">金光係合法目標，撳一張卡選擇${canCancel?"；取消會退還卡牌同費用":""}</p><div class="pickgrid">${list.map(u=>`<button class="pickcard targetcard" onclick="answer(${u.uid})">${u.token&&TOKEN_INFO[u.token]?`<img src="${tokenImg(u.token)}" alt="${esc(unitName(u))}衍生物卡圖">`:`<img src="${cardImg(CARDS[u.cardId])}" alt="${esc(unitName(u))}">`}<span class="plabel">${esc(unitName(u))}<br>${u.owner===pi?"我方":"敵方"}・戰力${might(u)}${u.damage?"・傷"+u.damage:""}<br>${u.loc==="base"?"基地":BFS[G.bfs[u.loc].id].zh}${u.owner!==pi&&deflectAmt(u)?"・偏折"+deflectAmt(u):""}</span></button>`).join("")}</div><div class="acts">${cancelBtn}</div>`);
+const uid=await askP(pi,`<h3>${title}</h3><p class="mut">金光係合法目標，撳一張卡選擇${canCancel?"；取消會退還卡牌同費用":""}</p><div class="pickgrid">${list.map(u=>`<button class="pickcard targetcard" onclick="answer(${u.uid})">${u.token&&TOKEN_INFO[u.token]?`<img src="${tokenImg(u.token)}" alt="${esc(unitName(u))}衍生物卡圖">`:`<img src="${cardImg(CARDS[u.cardId])}" alt="${esc(unitName(u))}">`}<span class="plabel">${esc(unitName(u))}<br>${u.owner===pi?"我方":"敵方"}・戰力${currentMight(u)}${typeof u.loc==="number"&&!combatCtx(u)&&might(u,"def")>might(u)?"・防守+"+(might(u,"def")-might(u)):""}${u.damage?"・傷"+u.damage:""}<br>${u.loc==="base"?"基地":BFS[G.bfs[u.loc].id].zh}${u.owner!==pi&&deflectAmt(u)?"・偏折"+deflectAmt(u):""}</span></button>`).join("")}</div><div class="acts">${cancelBtn}</div>`);
   targetMode=null;render();
   if((uid===null||uid===undefined)&&canCancel)throwCancelCast(pi);
 chosen=uid&&list.some(u=>u.uid===uid)?unitByUid(uid):null}
@@ -4465,8 +4488,7 @@ const FULL_SPELL={
    while(p.runes.length>2){const r=p.runes.pop();p.runeDeck.unshift(r.domain)}
    while(p.hand.length>2){const id=p.hand.pop();p.mainDeck.unshift(id)}}
   updateControl();log("神聖審判：雙方各保留2單位/2裝備/2符文/2手牌，其餘回收。")},
- ogn248:async pi=>{for(let i=0;i<6;i++){const t=await chooseUnit(pi,u=>true,`艾卡西亞暴雨（${i+1}/6）：對一名單位造成2傷`,{spell:true});
-   if(t)await dealDamage(t,2,pi,true,{fromSpell:true});else break}},
+ ogn248:async pi=>{await resolveMultiHit(pi,6,2,"艾卡西亞暴雨")},
  ogn250:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi&&u.loc==="base","風暴使者：揀基地友方單位",{spell:true});if(!a)return;
   let bf=P(pi).isAI?0:await askP(pi,`<h3>風暴使者</h3><p>選擇戰場</p><div class="acts"><button onclick="answer(0)">${BFS[G.bfs[0].id].zh}</button><button onclick="answer(1)">${BFS[G.bfs[1].id].zh}</button></div>`);
   bf=Number(bf);const amt=might(a);
@@ -5989,8 +6011,11 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
   const t=await T(u=>typeof u.loc==="number","造成等同棄牌費用的傷害");
   if(t&&discarded&&p.trash.length>trashBefore)await dealDamage(t,CARDS[discarded].energy,pi,true);
   else if(!discarded)log("嗨起來！：無棄到牌，唔造成傷害。")}
- else if(fx.includes("fallingStar")){for(let i=0;i<2;i++){const t=await chooseUnit(pi,u=>true,"降世星辰：對一名單位造成3點傷害");if(t)await dealDamage(t,3,pi,true)}}
- else if(fx.includes("singularity")){for(let i=0;i<2;i++){const t=await chooseUnit(pi,u=>true,"宇宙奇點：對一名單位造成6點傷害（可取消）");if(t)await dealDamage(t,6,pi,true);else break}}
+ else if(fx.includes("fallingStar"))await resolveMultiHit(pi,2,3,"降世星辰");
+ else if(fx.includes("singularity")){const chosen=new Set(),targets=[];
+  for(let i=0;i<2;i++){const t=await chooseUnit(pi,u=>!chosen.has(u.uid),`宇宙奇點（${i+1}/2）：對最多兩名不同單位各造成6點傷害（可取消）`,{spell:true});
+   if(!t)break;chosen.add(t.uid);targets.push(t)}
+  for(const t of targets)if(unitByUid(t.uid))await dealDamage(t,6,pi,true,{fromSpell:true})}
  else if(fx.includes("bounceSmall")){const t=await T(u=>typeof u.loc==="number"&&might(u)<=3,"將戰力3或以下單位返回手牌");if(t)await bounceUnit(t)}
  else if(fx.includes("bounceBF")){const t=await T(u=>typeof u.loc==="number","將戰場單位返回手牌");if(t)await bounceUnit(t)}
  else if(fx.includes("moveToBase")){const t=await T(u=>typeof u.loc==="number","將單位移動到其基地");if(t)await moveUnitTo(pi,t,"base",{noShowdown:true})}

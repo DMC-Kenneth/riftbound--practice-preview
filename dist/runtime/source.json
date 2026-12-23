@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "06dee5f8c6308b930849be2785812aeb8e5f70a62f768f28b170c2bcd9070331",
+  "runtime_sha256": "787f8b62e67b9cc1dbcec8a662dc4d1ba47ccb4c31bf0102da74a70f89852d0f",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -14,6 +14,8 @@
     "charm-any-enemy-move-and-cancel-target-refund",
     "hidden-flip-timing-811",
     "reflection-copy-deathknell-808",
-    "ezreal-arcane-shift-replay-and-prodigy-optional-cost-820"
+    "ezreal-arcane-shift-replay-and-prodigy-optional-cost-820",
+    "yi-lone-defender-current-might-display",
+    "falling-star-icathian-rain-multi-hit-same-target"
   ]
 }
