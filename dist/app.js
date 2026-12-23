@@ -19,9 +19,11 @@ const variantUrl=code=>'https://riftbound.chroniclecore.com/unified/'+code+'_tc.
 const art=k=>artSel[k]?variantUrl(artSel[k]):(ART_OVERRIDE[k]||'art/'+k+'.webp');
 function setArtVariant(k,code){if(code)artSel[k]=code;else delete artSel[k];try{localStorage.setItem('arcane-royal:art-variants',JSON.stringify(artSel))}catch(e){}
  if(document.querySelector('.readcard'))inspect(k,!!document.querySelector('.readcard .row'));
+ else if(document.querySelector('.sheet .variant-pick')){
+  if(k.startsWith('l-')&&typeof pickLegend==='function')pickLegend();
+  else if(typeof pickChampion==='function')pickChampion();
+ }
  else if(document.querySelector('.builder-picks')&&typeof preserveBuilder==='function'){preserveBuilder();return}
- else if(k.startsWith('l-')&&typeof pickLegend==='function')pickLegend();
- else if(typeof pickChampion==='function')pickChampion();
  render()}
 function variantPickerHtml(k){
  const d=DB[k];if(!d||typeof ART_VARIANTS==='undefined'||!ART_VARIANTS[k])return '';
