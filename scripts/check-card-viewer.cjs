@@ -28,7 +28,7 @@ assert(css.includes('.card-viewer-glare'),'moving glare layer');
 assert(css.includes('.card-viewer-sparkle'),'sparkle layer');
 assert(css.includes('mask-image:var(--cv-mask-edge)'),'sparkle is masked to details');
 assert(css.includes('touch-action:none'),'drag does not scroll page');
-assert(index.includes('card-viewer.css?rev=holo2'),'viewer css cache rev');
+assert(index.includes('card-viewer.css?rev=var1'),'viewer css cache rev');
 assert(index.includes('card-viewer.js?rev=holo2'),'viewer js cache rev');
 
 console.log('PASS card viewer: image-derived multi-layer foil masks, drag 3D tilt, spring back');

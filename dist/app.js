@@ -13,7 +13,12 @@ const icons={
  close:'M5 5l14 14M5 19 19 5',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',edit:'M4 20l5-1L21 7l-4-4L5 15Z M14 6l4 4',gear:'M9 3l1-1h4l1 3 3 1 2-1 2 4-2 2v3l2 2-2 4-3-1-3 1-1 2h-3l-1-3-3-1-2 1-2-4 2-2v-3L2 8l2-3 3 1Z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',log:'M4 5h16M4 12h16M4 19h16',draw:'M3 6v15h12M7 3h13v14H7Z M10 10h7m-3-3 3 3-3 3',refresh:'M20 6v5h-5 M4 18v-5h5 M20 11a8 8 0 0 0-15-3 M4 13a8 8 0 0 0 15 3'}
 const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
 const btn=(txt,fn,cl='secondary',lab='')=>`<button class="${cl}" onclick="${fn}" ${lab?'aria-label="'+lab+'"':''}>${txt}</button>`
-const ART_OVERRIDE={jinxRebel:'https://riftbound.chroniclecore.com/unified/OGN-202_tc.png',sfd037:'https://riftbound.chroniclecore.com/unified/SFD-037_tc.png'},art=k=>ART_OVERRIDE[k]||'art/'+k+'.webp',img=(k,cl='')=>`<img class="${cl}" draggable="false" src="${art(k)}" data-art-label="${escapeText(DB[k]?(en?DB[k].en:DB[k].zh):k)}" alt="">`,leg=i=>'l-'+(DECKS[i].legendId||DECKS[i].id),nameOf=i=>en?DECKS[i].champ:DECKS[i].zh.split('・')[0],titleOf=k=>en?DB[k].en:DB[k].zh
+const ART_OVERRIDE={jinxRebel:'https://riftbound.chroniclecore.com/unified/OGN-202_tc.png',sfd037:'https://riftbound.chroniclecore.com/unified/SFD-037_tc.png'};
+let artSel={};try{artSel=JSON.parse(localStorage.getItem('arcane-royal:art-variants')||'{}')}catch(e){}
+const variantUrl=code=>'https://riftbound.chroniclecore.com/unified/'+code+'_tc.png';
+const art=k=>artSel[k]?variantUrl(artSel[k]):(ART_OVERRIDE[k]||'art/'+k+'.webp');
+function setArtVariant(k,code){if(code)artSel[k]=code;else delete artSel[k];try{localStorage.setItem('arcane-royal:art-variants',JSON.stringify(artSel))}catch(e){}inspect(k,!!document.querySelector('.readcard .row'));render()}
+const img=(k,cl='')=>`<img class="${cl}" draggable="false" src="${art(k)}" data-art-label="${escapeText(DB[k]?(en?DB[k].en:DB[k].zh):k)}" alt="">`,leg=i=>'l-'+(DECKS[i].legendId||DECKS[i].id),nameOf=i=>en?DECKS[i].champ:DECKS[i].zh.split('・')[0],titleOf=k=>en?DB[k].en:DB[k].zh
 const picture=i=>`<span class="avatar">${img(leg(i))}</span>`
 const options=()=>DECKS.map((_,i)=>i).filter(i=>DECKS[i].level<=level&&deckInEnv(record(i),formatEnv))
 const decklist=i=>drafts[i]||DECKS[i].list
@@ -69,7 +74,7 @@ function useDeck(){if(Object.values(decklist(editing)).reduce((a,b)=>a+b,0)!==40
 function adjust(k,n){let list=drafts[editing]??={...DECKS[editing].list};list[k]=Math.max(k===DECKS[editing].hero?1:0,Math.min(3,list[k]+n));let pos=$('.page').scrollTop;render();$('.page').scrollTop=pos;inspect(k,true)}
 function inspect(k,modify=false,back=null){
  let d=DB[k]||DECKS.find(d=>'l-'+d.id===k)
- sheet(escapeText(en?d.en:d.zh),`<div class="readcard"><button class="inspect-card" onclick="openCardViewer('${k}')" aria-label="${tr('放大卡牌','Enlarge card')}">${img(k,'detail')}<span>${tr('撳卡放大 · 拖動睇閃卡效果','Tap to enlarge · Drag for foil effect')}</span></button><div class="stack"><small>${d.code} · ${en?d.zh:d.en}</small><p>${escapeText(d.text||tr('無額外技能描述','No extra ability text'))}</p>${modify?`<div class="row">${btn('−',`adjust('${k}',-1)`)}<b style="text-align:center">${decklist(editing)[k]}</b>${btn('+',`adjust('${k}',1)`)}</div>`:''}</div></div>`,back)
+ sheet(escapeText(en?d.en:d.zh),`<div class="readcard"><button class="inspect-card" onclick="openCardViewer('${k}')" aria-label="${tr('放大卡牌','Enlarge card')}">${img(k,'detail')}<span>${tr('撳卡放大 · 拖動睇閃卡效果','Tap to enlarge · Drag for foil effect')}</span></button><div class="stack"><small>${d.code} · ${en?d.zh:d.en}</small><p>${escapeText(d.text||tr('無額外技能描述','No extra ability text'))}</p>${(typeof ART_VARIANTS!=='undefined'&&ART_VARIANTS[k])?`<div class="variant-pick"><small>${tr('卡面（超編／異畫）','Card art (overnumber / alt art)')}</small><div class="variant-row"><button class="variant ${!artSel[k]?'on':''}" onclick="setArtVariant('${k}','')"><img src="${ART_OVERRIDE[k]||'art/'+k+'.webp'}" alt=""><span>${tr('基本版','Base')} ${d.code}</span></button>${ART_VARIANTS[k].map(v=>`<button class="variant ${artSel[k]===v.code?'on':''}" onclick="setArtVariant('${k}','${v.code}')"><img src="${variantUrl(v.code)}" alt="" loading="lazy"><span>${v.label}</span></button>`).join('')}</div></div>`:''}${modify?`<div class="row">${btn('−',`adjust('${k}',-1)`)}<b style="text-align:center">${decklist(editing)[k]}</b>${btn('+',`adjust('${k}',1)`)}</div>`:''}</div></div>`,back)
 }
 function online(){return onlinePage()}
 render()
