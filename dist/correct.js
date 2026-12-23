@@ -60,7 +60,9 @@ function correctOpen(){
   +corrSec(3,'✏️',tr('正確應該點？','What should happen?'),'',
    '<textarea id="corr-note" rows="2" maxlength="500" placeholder="'+tr('一句講明，例如：暗藏咗一回合，應該俾我翻開','One line, e.g. hidden since last turn, let me flip it')+'">'+escapeText(corr.note)+'</textarea>')
   +corrSec(4,'🛠️',tr('手動修正局面','Manual board fix'),tr('即時生效 · 改完繼續打','Applies now · keep playing'),
-   (corr.edits.length?'<div class="corr-applied">✅ '+corr.edits.map(e=>escapeText(e)).join('；')+'</div>':'')
+   (corr.edits.length?'<div class="corr-applied">✅ '+corr.edits.map((e,i)=>(i+1)+'. '+escapeText(e)).join('；')+'</div>'
+    +'<div class="corr-row">'+btn('↩️ '+tr('回退一步','Undo step')+' ('+corr.edits.length+')','corrUndo(false)','corr-half')
+    +btn('⏮️ '+tr('回退全部','Undo all'),'corrUndo(true)','corr-half')+'</div>':'')
    +'<div class="corr-sub">⚔️ '+tr('改單位：傷害／增益／移動／消滅','Units: damage / buff / move / kill')+'</div>'
    +'<div class="corr-tiles">'+[0,1].flatMap(pi=>game.players[pi].units.map(u=>corrTile(pi?'🔴':'🔵',escapeText(u.name)+' · ⚔️'+u.might,`corrUnitSheet(${pi},${u.uid})`))).join('')+'</div>'
    +'<div class="corr-sub">👥 '+tr('改玩家：分數／抽棄牌／費用／復活','Players: score / draw / costs / revive')+'</div>'
@@ -86,6 +88,14 @@ function corrDo(op){
  if(!r){notify(tr('引擎未就緒','Engine not ready'));return false}
  if(!r.ok){notify(r.msg);return false}
  corr.edits.push(r.msg);notify('⚑ '+r.msg);return true;
+}
+function corrUndo(all){
+ corrSyncNote();
+ const r=frame?.contentWindow?.royalEngine?.correct?.({kind:all?'undoAll':'undo'});
+ if(!r){notify(tr('引擎未就緒','Engine not ready'));return}
+ if(!r.ok){notify(r.msg);return}
+ if(all)corr.edits=[];else corr.edits.pop();
+ notify('↩️ '+r.msg);correctOpen();
 }
 function corrUnitSheet(pi,uid){
  corrSyncNote();

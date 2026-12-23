@@ -151,8 +151,9 @@ function netFixPromptImgs(html){
  const imgs=document.querySelectorAll('#modal img');
  imgs.forEach((im,i)=>{if(srcs[i]&&!im.getAttribute('src'))im.src=srcs[i]})}
 
+let corrUndoStack=[];
 window.royalEngine={
- start(opts){if(started)return;started=true;formatEnv=opts.env;difficulty=opts.difficulty;uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name;animSpeed='normal';deckPool=[copy(opts.me),copy(opts.foe)];playerDeckIdx=0;aiDeckIdx=1;startGame().catch(e=>{console.error(e);host()?.error(window,e.message)})},
+ start(opts){if(started)return;started=true;corrUndoStack=[];formatEnv=opts.env;difficulty=opts.difficulty;uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name;animSpeed='normal';deckPool=[copy(opts.me),copy(opts.foe)];playerDeckIdx=0;aiDeckIdx=1;startGame().catch(e=>{console.error(e);host()?.error(window,e.message)})},
  inspect(kind,id){window.showZoom(kind,id);prompt()},
  startOnlineHost(opts){if(started)return;netSetupCommon(opts);
   deckPool=[copy(opts.myDeck),copy(opts.guestDeck)];playerDeckIdx=0;aiDeckIdx=1;
@@ -193,6 +194,18 @@ window.royalEngine={
   if(G.over)return no('對局已結束');
   if(busy||modalResolve||G.focus||G.combat)return no('結算/對決進行中，等窗口完結先改（標記記錄隨時得）');
   if(!(G.turn===0&&G.phase==='main'&&endTurnResolve))return no('要等你主階段先可以手動修正（標記記錄隨時得）');
+  if(op.kind==='undo'||op.kind==='undoAll'){
+   if(!corrUndoStack.length)return no('冇手動修正步數可以回退');
+   const snap=op.kind==='undoAll'?corrUndoStack[0]:corrUndoStack[corrUndoStack.length-1];
+   const undone=op.kind==='undoAll'?corrUndoStack.length:1;
+   corrUndoStack=op.kind==='undoAll'?[]:corrUndoStack.slice(0,-1);
+   G=snap.g;uidSeq=snap.uidSeq;selectedUnits.clear();targetMode=null;
+   const msg='已回退'+undone+'步手動修正';
+   log('【手動糾正】'+msg+'（剩 '+corrUndoStack.length+' 步可回退）。');
+   render();emit();
+   return {ok:true,msg,undoDepth:corrUndoStack.length};
+  }
+  const corrSnap={g:structuredClone(G),uidSeq};
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const locName=loc=>loc==='base'?'基地':'戰場'+(loc+1)+'（'+BFS[G.bfs[loc].id].zh+'）';
   const fixControl=()=>{G.bfs.forEach((bf,i)=>{const a=bfUnits(i,0).length,b=bfUnits(i,1).length;
@@ -264,10 +277,11 @@ window.royalEngine={
     msg=whoOf(p)+'將「'+CARDS[op.cardId].zh+'」由棄牌區手動攞返手牌';break}
    default:return no('未知修正操作');
   }
+  corrUndoStack.push(corrSnap);if(corrUndoStack.length>50)corrUndoStack.shift();
   log('【手動糾正】'+msg+'。');
   if(op.kind==='score')checkWin();
   render();emit();
-  return {ok:true,msg};
+  return {ok:true,msg,undoDepth:corrUndoStack.length};
  },
  startTutorial(idx,opts={}){if(started)return;started=true;formatEnv=opts.env||formatEnv;difficulty='easy';uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name||social.nickname;animSpeed='normal';if(opts.bypass&&idx>0&&!tutProgress.done.includes(idx-1))tutProgress.done.push(idx-1),tutSaveProgress();Promise.resolve(window.startTutorial(idx)).catch(e=>{console.error(e);host()?.error(window,e.message)})},
  action(name,arg){if(!active())return;
