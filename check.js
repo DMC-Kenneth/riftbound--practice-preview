@@ -93,3 +93,5 @@ require('./scripts/check-online.cjs')
 require('./scripts/check-lobby.cjs')
 
 require('./scripts/check-hidden.cjs')
+
+require('./scripts/check-reflection-deathknell.cjs')

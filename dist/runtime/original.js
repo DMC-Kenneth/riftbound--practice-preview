@@ -3734,7 +3734,7 @@ async function killUnit(u,cause,opts){opts=opts||{};const p=P(u.owner);const idx
   if(hasFx(x,"snapjaws"))gainXP(owner,1)}
  if(u.cardId==="unl172"){drawCard(p);if(G.phase==="beginning"&&G.turn===owner)drawCard(p);
   log("勒布朗・殘影之殤亡語抽牌。")}
- const fx=u.token?[]:CARDS[u.cardId].fx;
+ const fx=(u.token&&u.token!=="reflection")?[]:CARDS[u.cardId].fx; /* 映像複製體複製埋規則文字，亡語照觸發（808.1）；其他衍生物無卡面 fx */
  const deathFx=async()=>{
   if(fx.includes("deathDraw"))drawCard(p);
   if(fx.includes("deathGold"))addGold(owner,1);
@@ -3745,7 +3745,7 @@ async function killUnit(u,cause,opts){opts=opts||{};const p=P(u.owner);const idx
   if(fx.includes("deathMightyDraw")&&u.wasMighty){drawCard(p);drawCard(p)}
  };
  await deathFx();
- if(!u.token&&p.units.some(x=>x.cardId==="ogn236")&&fx.some(f=>f.startsWith("death"))){log("卡爾瑟斯：亡語額外觸發。");await deathFx()}
+ if((!u.token||u.token==="reflection")&&p.units.some(x=>x.cardId==="ogn236")&&fx.some(f=>f.startsWith("death"))){log("卡爾瑟斯：亡語額外觸發。");await deathFx()}
  if(p.units.some(x=>hasFx(x,"viktorLeader"))&&u.token!=="recruit")spawnToken(owner,"recruit","base");
  await deathTriggers(Object.assign(u,{buffs:wasBuffed?1:0,loc}),Object.assign({},opts,{diedAlone}));
  /* 不死鳳凰：法術擊殺 */
@@ -4781,10 +4781,10 @@ async function deathTriggers(u,opts){opts=opts||{};const pi=u.owner,p=P(pi),loc=
    if(units.length){const id=await chooseCardId(pi,units,"峽谷先鋒亡語：可打出單位到基地（免能量）",true);
     if(id){p.hand.splice(p.hand.indexOf(id),1);
      await playFromZone(pi,id,{freeEnergy:true,fromZone:"hand",loc:"base"})}}}
-  if(!u.token)await execOps(pi,fxOps(CARDS[u.cardId],"death"),u);
+  if(!u.token||u.token==="reflection")await execOps(pi,fxOps(CARDS[u.cardId],"death"),u);
  };
  await run();
- if(!u.token&&p.units.some(x=>x.cardId==="ogn236")&&u.cardId!=="ogn236"){log("卡爾瑟斯：亡語額外觸發一次。");await run()}
+ if((!u.token||u.token==="reflection")&&p.units.some(x=>x.cardId==="ogn236")&&u.cardId!=="ogn236"){log("卡爾瑟斯：亡語額外觸發一次。");await run()}
  /* 其他單位/裝備監看死亡 */
  if(!p.firstFriendlyDeathDone){p.firstFriendlyDeathDone=true;
   if(p.units.some(x=>x.cardId==="ogn118")){drawCard(p);log("迴響怨靈：本回合首名友方單位死亡，抽1。")}}
@@ -6157,7 +6157,7 @@ async function combat(attacker,bf){const defender=opp(attacker);
  if(P(defender).legend.id==="ahri")for(const u of bfUnits(bf,attacker))
   await tempMight(defender,u,-Math.min(1,Math.max(0,might(u)-1)));
  for(const u of bfUnits(bf,attacker)){if(!unitByUid(u.uid)||u.loc!==bf)continue;
-  if(!u.token)await execOps(attacker,fxOps(CARDS[u.cardId],"atk"),u);
+  if(!u.token||u.token==="reflection")await execOps(attacker,fxOps(CARDS[u.cardId],"atk"),u);
   if(hasFx(u,"crackshot")){const t=bfUnits(bf,defender)[0];if(t)await dealDamage(t,1,attacker,true)}
   if(hasFx(u,"yasuoAtk")){const t=bfUnits(bf,defender).sort((a,b)=>might(b)-might(a))[0];if(t)await dealDamage(t,might(u,"atk"),attacker,true)}
   if(hasFx(u,"leona")){const t=bfUnits(bf,defender)[0];if(t)await stunUnit(t,attacker)}}
@@ -6320,7 +6320,7 @@ async function conquerTriggers(pi,bf,realConquer){const p=P(pi);
  if(realConquer&&p.legend.id==="garen"&&bfUnits(bf,pi).length>=4){
   drawCard(p);drawCard(p);log("蓋倫傳奇：以4名或以上單位征服，抽2張。")}
  for(const u of[...bfUnits(bf,pi)]){if(!unitByUid(u.uid)||u.loc!==bf)continue;
-  if(!u.token)await execOps(pi,fxOps(CARDS[u.cardId],"conq"),u);
+  if(!u.token||u.token==="reflection")await execOps(pi,fxOps(CARDS[u.cardId],"conq"),u);
   if(hasFx(u,"conquerGold"))addGold(pi,1);
   if(hasFx(u,"sett"))await buffUnit(u);
   if(hasFx(u,"adaptatron")&&p.gear.length){const g=p.gear[0];if(await killGear(pi,g,"適應機甲"))await buffUnit(u)}}
@@ -6346,7 +6346,7 @@ async function conquerTriggers(pi,bf,realConquer){const p=P(pi);
   else log("超威能死亡火箭：無棄到牌，火箭留喺棄牌區。")}}
 async function holdTriggers(pi,bf){const p=P(pi);
  for(const u of[...bfUnits(bf,pi)]){if(!unitByUid(u.uid)||u.loc!==bf)continue;
-  if(!u.token)await execOps(pi,fxOps(CARDS[u.cardId],"hold"),u);
+  if(!u.token||u.token==="reflection")await execOps(pi,fxOps(CARDS[u.cardId],"hold"),u);
   if(hasFx(u,"rumbleScrap"))spawnToken(pi,"mech","base");
   if(hasFx(u,"ahriHold"))gainPoint(pi,"阿璃據守",bf)}
  await holdUnitTriggers(pi,bf);

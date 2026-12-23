@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "63e178df9cf7022ec42827158c5dbe38ed7cf71f777477be6e780cc1ad4c39f4",
+  "runtime_sha256": "2209d0423aed0702dd1862ad934e359f7aca3ec34728bdd920f8767a3ed353ac",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -12,6 +12,7 @@
     "gold-payment-choice-and-card-sharp-optional-both-players",
     "imperial-decree-turn-long-delayed-damage-trigger-and-combat-cleanup",
     "charm-any-enemy-move-and-cancel-target-refund",
-    "hidden-flip-timing-811"
+    "hidden-flip-timing-811",
+    "reflection-copy-deathknell-808"
   ]
 }
