@@ -15,13 +15,18 @@ function netVersionError(msg){
  const theirs=msg&&msg.ver?String(msg.ver):'舊版（v1.3 或更早）';
  return '版本唔同：你係 '+NET_VER+'，對方係 '+theirs+'。連線對戰要雙方用同一版本（preview 對 preview、正式對正式），請對方更新／開返同一條 link 再入房。'}
 function netCleanName(v,fb){const s=String(v||'').replace(/[<>&"']/g,'').trim().slice(0,16);return s||fb||''}
+const LOBBY_WS='wss://riftbound-lobby.riftbound-hk.workers.dev/lobby';
+function lobbyVerFor(pathname){return NET_VER+(String(pathname||'').includes('--practice-preview')?'-preview':'')}
+function lobbyQueueKey(ver,env){return ver+'|'+env}
+function lobbyWaitText(sec){sec=Math.max(0,Math.floor(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
 function netSerializeMsg(msg){
  const json=JSON.stringify(msg);
  if(json.length>900000)throw Error('message too large');
  return JSON.parse(json)}
 if(typeof module!=='undefined'&&module.exports){
  module.exports={NET_VER,NET_PROTO,netNormalizeCode,netValidCode,netGenCode,
-  netRoomPeerId,netVersionOk,netVersionError,netCleanName,netSerializeMsg};
+  netRoomPeerId,netVersionOk,netVersionError,netCleanName,netSerializeMsg,
+  LOBBY_WS,lobbyVerFor,lobbyQueueKey,lobbyWaitText};
 }
 if(typeof document!=='undefined'){
 
@@ -130,8 +135,9 @@ function netCreateRoom(inviteName){
  if(typeof Peer==='undefined'){notify(tr('連線模組載入唔到，請檢查網絡再試','Online module failed to load'));return}
  if(validateDeck(record(me)).length){notify(tr('請先完成牌組驗證','Complete deck validation first'));return}
  netCleanup(true);
- const code=netGenCode();
- NET=netNewState('host',code);
+ const code=inviteName&&typeof inviteName==='object'&&inviteName.code?inviteName.code:netGenCode();
+ const autoStart=!!(inviteName&&typeof inviteName==='object'&&inviteName.autoStart); if(inviteName&&typeof inviteName==='object')inviteName=inviteName.invite;
+ NET=netNewState('host',code);NET.autoStart=autoStart;if(autoStart)NET.myReady=true;
  const peer=new Peer(netRoomPeerId(code),netPeerOpts());NET.peer=peer;
  peer.on('open',()=>{
   notify(tr('房間開好，房號 ','Room ready: ')+code);
@@ -148,7 +154,7 @@ function netCreateRoom(inviteName){
   NET.error=tr('開房失敗：','Could not create room: ')+(err&&err.type?err.type:tr('網絡錯誤','network error'))+tr('，請再試','');
   notify(NET.error);netRefresh()});
  page='online';render()}
-function netJoinRoom(codeRaw){
+function netJoinRoom(codeRaw,opts){
  if(typeof Peer==='undefined'){notify(tr('連線模組載入唔到，請檢查網絡再試','Online module failed to load'));return}
  const code=netNormalizeCode(codeRaw);
  if(!netValidCode(code)){notify(tr('請輸入房號','Enter a room code'));return}
@@ -156,7 +162,7 @@ function netJoinRoom(codeRaw){
  const keep=NET&&NET.role==='guest'&&NET.code===code&&NET.inMatch?NET:null;
  const chat=keep?keep.chat:[];
  netCleanup(false);
- NET=netNewState('guest',code);NET.chat=chat;NET.inMatch=!!keep;
+ NET=netNewState('guest',code);NET.chat=chat;NET.inMatch=!!keep;NET.autoStart=!!(opts&&opts.autoStart);NET.joinRetries=(opts&&opts.retries)||0;
  const peer=new Peer(netPeerOpts());NET.peer=peer;
  peer.on('open',()=>{
   if(!NET||NET.peer!==peer)return;
@@ -167,6 +173,9 @@ function netJoinRoom(codeRaw){
    NET.connected=true;netSend(netHelloMsg());netRefresh()})});
  peer.on('error',err=>{
   if(!NET||NET.peer!==peer)return;
+  if(NET.autoStart&&err&&err.type==='peer-unavailable'&&NET.joinRetries<6){
+   const r=NET.joinRetries+1;setTimeout(()=>{if(NET&&NET.autoStart&&!NET.connected)netJoinRoom(code,{autoStart:true,retries:r})},1500);
+   NET.error=tr('配對成功，連線緊對手…','Matched, connecting…');netRefresh();return}
   NET.error=err&&err.type==='peer-unavailable'
    ?tr('搵唔到呢個房號：房主可能未開房、房號打錯，或者已經離開','Room not found — check the code, or the host may have left')
    :tr('連線失敗：','Connection failed: ')+(err&&err.type?err.type:tr('網絡錯誤','network error'))+tr('，請再試','');
@@ -311,7 +320,7 @@ function netOnMsg(msg,conn){
     netSystemChat(NET.oppName+tr('加入房間（',' joined (')+deck.name+'）');
     netBroadcastLobby()}
    netRefresh();return}
-  if(msg.t==='ready'){NET.oppReady=!!msg.ready;netBroadcastLobby();return}
+  if(msg.t==='ready'){NET.oppReady=!!msg.ready;netBroadcastLobby();if(NET.autoStart&&NET.myReady&&NET.oppReady&&NET.oppDeck)netStartMatch();return}
   if(msg.t==='guest-ready'){NET.guestReady=true;netMaybeBegin();return}
   if(msg.t==='answer'||msg.t==='intent'){netForwardToEngine(msg);return}
   if(msg.t==='leave'){
@@ -328,6 +337,7 @@ function netOnMsg(msg,conn){
   if(verr){NET.error=verr;notify(verr);netCleanup(false);page='online';render();return}
   const first=!NET.oppName;
   netApplyLobby(msg);NET.connected=true;NET.error='';
+  if(msg.t==='welcome'&&NET.autoStart&&!NET.inMatch){NET.myReady=true;netSend({t:'ready',ready:true})}
   if(msg.t==='welcome'&&first&&!NET.inMatch)
    netSystemChat(tr('已加入','Joined ')+NET.oppName+tr('嘅房間（',' room (')+netEnvName()+')');
   netRefresh();return}
@@ -469,4 +479,115 @@ Object.assign(window,{onlinePage,netSetMode,netCreateRoom,netJoinRoom,
  netInviteFriend,netSaveOpponent,netDeckChanged,netEnvChanged,
  netEngineReady,netBattleLeft,netAfterMatchToLobby,
  netState:()=>NET,netFriendsList:()=>netFriends});
+
+/* --- 在線人數 + 隨機配對（Cloudflare lobby） --- */
+let LOBBY={ws:null,online:null,queues:{},waiting:false,waitSince:0,
+ reconnectMs:1000,pingTimer:null,waitTimer:null,requeue:false};
+const lobbyVer=()=>lobbyVerFor(location.pathname);
+function lobbySend(o){if(LOBBY.ws&&LOBBY.ws.readyState===1){LOBBY.ws.send(JSON.stringify(o));return true}return false}
+function lobbyPaint(){
+ document.querySelectorAll('[data-online-count]').forEach(el=>{
+  el.textContent=LOBBY.online==null?'—':String(LOBBY.online)});
+ document.querySelectorAll('[data-lobby-dot]').forEach(el=>{
+  el.className='lobbydot'+(LOBBY.online==null?'':' on')});
+ const q=LOBBY.queues[lobbyQueueKey(lobbyVer(),formatEnv)]||0;
+ document.querySelectorAll('[data-queue-count]').forEach(el=>{el.textContent=String(q)});
+}
+function lobbyConnect(){
+ if(LOBBY.ws&&(LOBBY.ws.readyState===0||LOBBY.ws.readyState===1))return;
+ let ws;try{ws=new WebSocket(LOBBY_WS)}catch(e){lobbyScheduleReconnect();return}
+ LOBBY.ws=ws;
+ ws.onopen=()=>{
+  LOBBY.reconnectMs=1000;
+  lobbySend({t:'hello',name:username,ver:lobbyVer(),env:formatEnv});
+  clearInterval(LOBBY.pingTimer);
+  LOBBY.pingTimer=setInterval(()=>{if(ws.readyState===1)ws.send('ping')},25000);
+  if(LOBBY.requeue){LOBBY.requeue=false;lobbyQueue(true)}
+ };
+ ws.onmessage=ev=>{
+  if(ev.data==='pong')return;
+  let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
+  if(msg.t==='welcome'||msg.t==='presence'||msg.t==='queued'){
+   if(typeof msg.online==='number')LOBBY.online=msg.online;
+   if(msg.queues)LOBBY.queues=msg.queues;
+   lobbyPaint();
+   if((page==='play'||page==='online')&&lobby.hidden===false&&!LOBBY.waiting&&msg.t!=='presence')render();
+  }else if(msg.t==='matched'){
+   LOBBY.waiting=false;clearInterval(LOBBY.waitTimer);
+   notify('🎉 '+tr('配對成功！對手係 ','Matched! Opponent: ')+(msg.oppName||''));
+   if(validateDeck(record(me)).length){notify(tr('牌組唔合法，配對取消','Deck illegal, match cancelled'));return}
+   if(msg.role==='host')netCreateRoom({code:msg.code,autoStart:true});
+   else setTimeout(()=>netJoinRoom(msg.code,{autoStart:true}),700);
+  }else if(msg.t==='cancelled'){
+   LOBBY.waiting=false;clearInterval(LOBBY.waitTimer);
+   if(page==='play')render();
+  }else if(msg.t==='error'){
+   if(LOBBY.waiting){LOBBY.waiting=false;clearInterval(LOBBY.waitTimer);if(page==='play')render()}
+  }
+ };
+ ws.onclose=()=>{
+  clearInterval(LOBBY.pingTimer);
+  if(LOBBY.ws===ws)LOBBY.ws=null;
+  LOBBY.online=null;lobbyPaint();
+  if(LOBBY.waiting){LOBBY.requeue=true}
+  lobbyScheduleReconnect();
+ };
+ ws.onerror=()=>{try{ws.close()}catch(e){}};
+}
+function lobbyScheduleReconnect(){
+ setTimeout(lobbyConnect,LOBBY.reconnectMs);
+ LOBBY.reconnectMs=Math.min(30000,LOBBY.reconnectMs*2);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&(!LOBBY.ws||LOBBY.ws.readyState>1))lobbyConnect();
+});
+function lobbyQueue(isRequeue){
+ if(NET&&(NET.inMatch||NET.connected)){notify(tr('你已經喺房間入面，先離開房間','Leave the current room first'));return}
+ if(validateDeck(record(me)).length){notify(tr('請先完成牌組驗證','Complete deck validation first'));return}
+ if(!lobbySend({t:'queue',name:username,env:formatEnv})){
+  notify(tr('配對服務暫時連唔到，稍後再試','Matchmaking unavailable, try later'));return}
+ if(!isRequeue||!LOBBY.waitSince)LOBBY.waitSince=Date.now();
+ LOBBY.waiting=true;
+ clearInterval(LOBBY.waitTimer);
+ LOBBY.waitTimer=setInterval(()=>{
+  const el=document.querySelector('#lobbywaittime');
+  if(el)el.textContent=lobbyWaitText((Date.now()-LOBBY.waitSince)/1000);
+ },1000);
+ if(page==='play')render();
+}
+function lobbyCancel(){
+ LOBBY.requeue=false;
+ lobbySend({t:'cancel'});
+ LOBBY.waiting=false;clearInterval(LOBBY.waitTimer);
+ if(page==='play')render();
+}
+function lobbyEnvChanged(){
+ lobbySend({t:'env',env:formatEnv});
+ if(LOBBY.waiting){lobbyCancel();notify(tr('轉咗環境，配對已取消','Format changed, queue cancelled'))}
+ lobbyPaint();
+}
+function lobbyNameChanged(){lobbySend({t:'hello',name:username,ver:lobbyVer(),env:formatEnv})}
+function lobbyPillHtml(){
+ return '<span class="lobbypill" aria-label="'+tr('在線玩家','Players online')+'">'+
+  '<span data-lobby-dot class="lobbydot'+(LOBBY.online==null?'':' on')+'"></span>'+
+  ico('online')+'<b data-online-count>'+(LOBBY.online==null?'—':LOBBY.online)+'</b></span>';
+}
+function lobbyPlayHtml(){
+ const q=LOBBY.queues[lobbyQueueKey(lobbyVer(),formatEnv)]||0;
+ const head='<div class="netcard lobbycard"><h3>'+tr('隨機對戰','Random match')+'</h3>'+
+  '<p><span data-lobby-dot class="lobbydot'+(LOBBY.online==null?'':' on')+'"></span> '+
+  tr('在線玩家','Players online')+' <b data-online-count>'+(LOBBY.online==null?'—':LOBBY.online)+'</b>'+
+  '・'+netEnvName()+tr('等候中',' queue')+' <b data-queue-count>'+q+'</b></p>';
+ if(LOBBY.waiting)
+  return head+'<p class="lobbywaiting">⏳ '+tr('等候配對中','Searching')+
+   ' <b id="lobbywaittime">'+lobbyWaitText((Date.now()-LOBBY.waitSince)/1000)+'</b></p>'+
+   btn(tr('取消配對','Cancel'),"lobbyCancel()",'secondary')+'</div>';
+ if(LOBBY.online==null)
+  return head+'<button class="secondary" disabled>'+tr('配對服務暫時不可用','Matchmaking unavailable')+'</button></div>';
+ return head+btn(ico('online')+tr('隨機配對','Find match'),"lobbyQueue()",'gold')+
+  '<p><small>'+tr('同環境、同版本玩家隨機配對，配到即入房開打。','Matched with a random player in the same format and version.')+'</small></p></div>';
+}
+Object.assign(window,{lobbyQueue,lobbyCancel,lobbyEnvChanged,lobbyNameChanged,
+ lobbyPillHtml,lobbyPlayHtml,lobbyState:()=>LOBBY});
+render();lobbyConnect();
 }

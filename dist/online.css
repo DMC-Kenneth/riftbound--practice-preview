@@ -26,3 +26,14 @@
 .netfriend b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .netfriend .netmini{width:auto;flex:none;padding:0 14px;min-height:42px;font-size:15px}
 .online .item .avatar{flex:none}
+/* 在線人數 + 隨機配對 */
+header{position:relative}
+.lobbypill{position:absolute;left:50%;top:calc(var(--s) + 16px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;background:#0b1629cc;border:1px solid #c5ad7247;color:#f5dfb4;font-size:14px;z-index:3;pointer-events:none}
+.lobbypill svg{width:16px;height:16px;color:var(--t)}
+.lobbypill b{font-variant-numeric:tabular-nums;min-width:1ch;text-align:center}
+.lobbydot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5c6b78;flex:none}
+.lobbydot.on{background:#4ade80;box-shadow:0 0 7px #4ade80aa}
+.lobbycard{margin:0 0 16px}
+.lobbycard p{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lobbywaiting{color:var(--t);font-size:16px}
+.lobbywaiting b{font-variant-numeric:tabular-nums}
