@@ -5,12 +5,12 @@ const net = require('../dist/online.js');
 /* 後端 URL 一處 config，wss */
 assert.equal(net.LOBBY_WS, 'wss://riftbound-lobby.riftbound-hk.workers.dev/lobby');
 /* preview 同正式隊列分開 */
-assert.equal(net.lobbyVerFor('/riftbound-practice/'), 'v1.9b');
-assert.equal(net.lobbyVerFor('/riftbound--practice-preview/'), 'v1.9b-preview');
-assert.notEqual(net.lobbyQueueKey('v1.9b', 'set3'),
-  net.lobbyQueueKey('v1.9b-preview', 'set3'));
-assert.notEqual(net.lobbyQueueKey('v1.9b', 'set2'),
-  net.lobbyQueueKey('v1.9b', 'set3'));
+assert.equal(net.lobbyVerFor('/riftbound-practice/'), 'v1.9e');
+assert.equal(net.lobbyVerFor('/riftbound--practice-preview/'), 'v1.9e-preview');
+assert.notEqual(net.lobbyQueueKey('v1.9e', 'set3'),
+  net.lobbyQueueKey('v1.9e-preview', 'set3'));
+assert.notEqual(net.lobbyQueueKey('v1.9e', 'set2'),
+  net.lobbyQueueKey('v1.9e', 'set3'));
 assert.equal(net.lobbyWaitText(0), '0:00');
 assert.equal(net.lobbyWaitText(65), '1:05');
 assert.equal(net.lobbyWaitText(600), '10:00');
@@ -40,8 +40,9 @@ if (fs.existsSync(workerPath)) {
   assert(w.includes('setWebSocketAutoResponse'));
   assert(w.includes('dmc-kenneth.github.io'));
   assert(w.includes('MAX_MSG'));
-  assert(w.includes('[a-z]?'), 'cleanVer must accept letter suffix like v1.9b');
+  assert(w.includes('[a-z]?'), 'cleanVer must accept letter suffix like v1.9e');
   assert(w.includes('/poll') && w.includes('/diag'));
+  /* presence/matchmaking 不儲存；只有玩家主動提交嘅糾正報告入 SQLite */
   assert(w.includes("CREATE TABLE IF NOT EXISTS reports"), 'reports table');
   assert(w.includes('REPORT_ADMIN_TOKEN') && w.includes('adminOk'), 'admin token guard');
   assert(w.includes('MAX_REPORT_BYTES') && w.includes('REPORT_RATE_LIMIT'), 'report caps');

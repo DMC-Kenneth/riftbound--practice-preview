@@ -100,11 +100,11 @@
  .grid-small .buildcard-name{bottom:34px;left:5px;right:5px;font-size:10px}
  .grid-small .buildcard>small{display:none}
  .grid-small .buildcard>small.ban{display:block;left:auto;right:4px;bottom:auto;top:4px;font-size:9px;padding:2px 4px}
- .grid-small .quantity{left:3px;right:3px;bottom:3px}
- .grid-small .quantity button{min-width:24px;min-height:28px;font-size:16px}
- .grid-small .quantity b{font-size:12px}
+ .grid-small .buildcard .quantity{left:3px;right:3px;bottom:3px}
+ .grid-small .buildcard .quantity button{min-width:24px;min-height:28px;font-size:16px}
+ .grid-small .buildcard .quantity b{font-size:12px}
  .grid-large .buildcard:after{height:44px}
- .grid-large .quantity button{min-width:34px;min-height:36px;font-size:19px;background:#142640d9}
+ .grid-large .buildcard .quantity button{min-width:34px;min-height:36px;font-size:19px;background:#142640d9}
  .grid-large .buildcard-name,.grid-large .buildcard>small{display:none}
  .grid-large .buildcard>small.ban{display:block;left:auto;right:6px;bottom:auto;top:6px;background:#3a0d0de6;border:1px solid #ff9d94;border-radius:5px;padding:3px 7px;font-size:12px}
  .grid-large .buildart b{bottom:46px}
@@ -115,9 +115,13 @@
  .buildcard-name{display:block;position:absolute;z-index:2;left:9px;right:9px;bottom:52px;font-size:13px;font-weight:600;line-height:1.25;min-height:0;text-shadow:0 1px 3px #000}
  .buildcard>small{position:absolute;z-index:2;left:9px;bottom:40px;font-size:12px;color:#f0dca8;text-shadow:0 1px 3px #000}
  .buildcard>small.ban{left:auto;right:9px;bottom:auto;top:8px;background:#3a0d0de6;border:1px solid #ff9d94;border-radius:5px;padding:3px 7px;font-size:12px}
- .quantity{position:absolute;z-index:2;left:7px;right:7px;bottom:6px;margin:0}
- .quantity button{min-width:38px;min-height:40px;font-size:21px;background:#142640e8}
- .quantity b{font-size:16px;text-shadow:0 1px 3px #000}
+ .buildcard .quantity{position:absolute;z-index:2;left:7px;right:7px;bottom:6px;margin:0}
+ .buildcard .quantity button{min-width:38px;min-height:40px;font-size:21px;background:#142640e8}
+ .buildcard .quantity b{font-size:16px;text-shadow:0 1px 3px #000}
+ .config-row{min-height:64px;padding:10px 12px}
+ .config-row .quantity{position:static;flex:none;gap:12px;margin:0}
+ .config-row .quantity button{min-width:44px;min-height:44px;font-size:22px}
+ .config-row .quantity b{min-width:28px;text-align:center;font-size:18px}
  .builder-footer{gap:4px;padding:4px 0 0}
  .valid-status{padding:2px;font-size:12.5px;min-height:26px}
  .builder-save button{min-height:48px;font-size:13.5px}

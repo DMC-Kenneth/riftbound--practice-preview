@@ -3,7 +3,7 @@
    戰場 iframe 入面嘅原版引擎負責規則：房主權威同步、客人遮蔽快照、
    決策彈窗轉發（見 dist/runtime/original.js 連線段 + bridge.js 接駁）。
    雙方要用同一版本：握手帶 ver/proto，唔同就提示並拒絕。 */
-const NET_VER='v1.8',NET_PROTO=2;
+const NET_VER='v1.9e',NET_PROTO=2;
 const NET_CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function netNormalizeCode(raw){return String(raw||'').trim().toUpperCase().replace(/[\s-]/g,'')}
 function netValidCode(code){return /^[A-Z0-9]{4,12}$/.test(netNormalizeCode(code))}
@@ -482,32 +482,24 @@ Object.assign(window,{onlinePage,netSetMode,netCreateRoom,netJoinRoom,
 
 /* --- 在線人數 + 隨機配對（Cloudflare lobby） --- */
 let LOBBY={ws:null,online:null,queues:{},waiting:false,waitSince:0,
- reconnectMs:1000,pingTimer:null,waitTimer:null,requeue:false};
+ reconnectMs:1000,pingTimer:null,waitTimer:null,requeue:false,
+ mode:'ws',welcomed:false,pollTimer:null,
+ sid:'s'+Math.random().toString(36).slice(2,10)+Date.now().toString(36)};
+const LOBBY_HTTP=LOBBY_WS.replace('wss://','https://').replace(/\/lobby$/,'');
 const lobbyVer=()=>lobbyVerFor(location.pathname);
-function lobbySend(o){if(LOBBY.ws&&LOBBY.ws.readyState===1){LOBBY.ws.send(JSON.stringify(o));return true}return false}
-function lobbyPaint(){
- document.querySelectorAll('[data-online-count]').forEach(el=>{
-  el.textContent=LOBBY.online==null?'—':String(LOBBY.online)});
- document.querySelectorAll('[data-lobby-dot]').forEach(el=>{
-  el.className='lobbydot'+(LOBBY.online==null?'':' on')});
- const q=LOBBY.queues[lobbyQueueKey(lobbyVer(),formatEnv)]||0;
- document.querySelectorAll('[data-queue-count]').forEach(el=>{el.textContent=String(q)});
-}
-function lobbyConnect(){
- if(LOBBY.ws&&(LOBBY.ws.readyState===0||LOBBY.ws.readyState===1))return;
- let ws;try{ws=new WebSocket(LOBBY_WS)}catch(e){lobbyScheduleReconnect();return}
- LOBBY.ws=ws;
- ws.onopen=()=>{
-  LOBBY.reconnectMs=1000;
-  lobbySend({t:'hello',name:username,ver:lobbyVer(),env:formatEnv});
-  clearInterval(LOBBY.pingTimer);
-  LOBBY.pingTimer=setInterval(()=>{if(ws.readyState===1)ws.send('ping')},25000);
-  if(LOBBY.requeue){LOBBY.requeue=false;lobbyQueue(true)}
- };
- ws.onmessage=ev=>{
-  if(ev.data==='pong')return;
-  let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
+function lobbySend(o){
+ if(LOBBY.mode==='poll'){
+  const action=o.t==='queue'?'queue':o.t==='cancel'?'cancel':'hello';
+  lobbyPoll(action);return true}
+ if(LOBBY.ws&&LOBBY.ws.readyState===1){LOBBY.ws.send(JSON.stringify(o));return true}return false}
+function lobbyDiag(code){
+ try{fetch(LOBBY_HTTP+'/diag',{method:'POST',keepalive:true,
+  headers:{'Content-Type':'text/plain'},
+  body:JSON.stringify({code,opened:LOBBY.welcomed,ver:lobbyVer(),
+   ua:navigator.userAgent})}).catch(()=>{})}catch(e){}}
+function lobbyHandleMsg(msg){
   if(msg.t==='welcome'||msg.t==='presence'||msg.t==='queued'){
+   LOBBY.welcomed=true;
    if(typeof msg.online==='number')LOBBY.online=msg.online;
    if(msg.queues)LOBBY.queues=msg.queues;
    lobbyPaint();
@@ -519,15 +511,61 @@ function lobbyConnect(){
    if(msg.role==='host')netCreateRoom({code:msg.code,autoStart:true});
    else setTimeout(()=>netJoinRoom(msg.code,{autoStart:true}),700);
   }else if(msg.t==='cancelled'){
-   LOBBY.waiting=false;clearInterval(LOBBY.waitTimer);
+   if(typeof msg.online==='number'){LOBBY.online=msg.online;LOBBY.queues=msg.queues||{}}
+   LOBBY.waiting=false;clearInterval(LOBBY.waitTimer);lobbyPaint();
    if(page==='play')render();
   }else if(msg.t==='error'){
    if(LOBBY.waiting){LOBBY.waiting=false;clearInterval(LOBBY.waitTimer);if(page==='play')render()}
   }
+}
+function lobbyPoll(action){
+ const act=action||(LOBBY.waiting?'queue':'hello');
+ fetch(LOBBY_HTTP+'/poll',{method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({sid:LOBBY.sid,name:username,ver:lobbyVer(),
+   env:formatEnv,action:act})})
+  .then(r=>r.json()).then(msg=>lobbyHandleMsg(msg))
+  .catch(()=>{LOBBY.online=null;lobbyPaint()});
+}
+function lobbyStartPoll(){
+ if(LOBBY.mode==='poll')return;
+ LOBBY.mode='poll';
+ if(LOBBY.ws){try{LOBBY.ws.close()}catch(e){}LOBBY.ws=null}
+ lobbyPoll(LOBBY.waiting?'queue':'hello');
+ clearInterval(LOBBY.pollTimer);
+ LOBBY.pollTimer=setInterval(()=>{if(!document.hidden)lobbyPoll()},3000);
+}
+function lobbyPaint(){
+ document.querySelectorAll('[data-online-count]').forEach(el=>{
+  el.textContent=LOBBY.online==null?'—':String(LOBBY.online)});
+ document.querySelectorAll('[data-lobby-dot]').forEach(el=>{
+  el.className='lobbydot'+(LOBBY.online==null?'':' on')});
+ const q=LOBBY.queues[lobbyQueueKey(lobbyVer(),formatEnv)]||0;
+ document.querySelectorAll('[data-queue-count]').forEach(el=>{el.textContent=String(q)});
+}
+function lobbyConnect(){
+ if(LOBBY.mode==='poll'){lobbyPoll();return}
+ if(LOBBY.ws&&(LOBBY.ws.readyState===0||LOBBY.ws.readyState===1))return;
+ let ws;try{ws=new WebSocket(LOBBY_WS)}catch(e){lobbyStartPoll();return}
+ LOBBY.ws=ws;LOBBY.welcomed=false;
+ setTimeout(()=>{if(LOBBY.ws===ws&&!LOBBY.welcomed){lobbyDiag('timeout');lobbyStartPoll()}},4000);
+ ws.onopen=()=>{
+  LOBBY.reconnectMs=1000;
+  lobbySend({t:'hello',name:username,ver:lobbyVer(),env:formatEnv});
+  clearInterval(LOBBY.pingTimer);
+  LOBBY.pingTimer=setInterval(()=>{if(ws.readyState===1)ws.send('ping')},25000);
+  if(LOBBY.requeue){LOBBY.requeue=false;lobbyQueue(true)}
  };
- ws.onclose=()=>{
+ ws.onmessage=ev=>{
+  if(ev.data==='pong')return;
+  let msg;try{msg=JSON.parse(ev.data)}catch(e){return}
+  lobbyHandleMsg(msg);
+ };
+ ws.onclose=ev=>{
   clearInterval(LOBBY.pingTimer);
   if(LOBBY.ws===ws)LOBBY.ws=null;
+  if(LOBBY.mode==='poll')return;
+  if(!LOBBY.welcomed){lobbyDiag(ev.code);lobbyStartPoll();return}
   LOBBY.online=null;lobbyPaint();
   if(LOBBY.waiting){LOBBY.requeue=true}
   lobbyScheduleReconnect();

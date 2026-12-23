@@ -39,7 +39,7 @@ for(const sel of [])
 // 功能：capture 局面＋報告文字＋儲存（stub host 全域）
 const storage=new Map();
 const ctx={
- console,document:{title:'符文戰場 · Arcane Royal v1.9d',querySelector:()=>null},
+ console,document:{title:'符文戰場 · Arcane Royal v1.9e',querySelector:()=>null},
  localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
  tr:(a,b)=>a,escapeText:x=>String(x),notify:()=>{},sheet:()=>{},closeSheet:()=>{},btn:(t,f,c)=>'<button>'+t+'</button>',
  formatEnv:'set3',battleOpts:null,frame:null,
@@ -62,7 +62,7 @@ const ctx={
 };
 vm.runInNewContext(correct+`(async()=>{
 const scene=corrScene();
-assert.equal(scene.ver,'v1.9d');assert.equal(scene.env,'set3');assert.equal(scene.mode,'ai');
+assert.equal(scene.ver,'v1.9e');assert.equal(scene.env,'set3');assert.equal(scene.mode,'ai');
 assert.equal(scene.turnNo,5);assert.equal(scene.players[0].score,3);
 assert(scene.players[0].units[0].includes('堅毅普羅')&&scene.players[0].units[0].includes('戰力3'));
 assert(scene.players[0].units[0].includes('裝備:遊走鞋'),'scene lists equipment');
@@ -87,7 +87,7 @@ globalThis.fetch=async()=>({ok:true,json:async()=>({ok:true,id:'R-TEST456'})});
 await corrRetryPending();
 assert.equal(corrLoad()[1].status,'submitted');assert.equal(corrLoad()[1].serverId,'R-TEST456');
 const text=corrText(saved[0]);
-assert(text.includes('【符文戰場糾正報告】v1.9d · 第三彈'));
+assert(text.includes('【符文戰場糾正報告】v1.9e · 第三彈'));
 assert(text.includes('玩家認為正確：暗藏咗一回合應該俾翻'));
 assert(text.includes('玩家手動修正：分數改為 4'));
 assert(text.includes('JSON碼：CORR1.'));
