@@ -10,11 +10,24 @@ function showOpeningHand(w,data){
  return new Promise(resolve=>{
   const el=document.createElement('section');el.className='opening-hand';el.setAttribute('aria-label',tr('起手換牌','Opening hand'));
   const o={w,el,resolve,picked:new Set(),ids:[...data.hand],confirmed:false};openingHand=o;
-  el.innerHTML=`<div class="opening-head"><div class="opening-heading"><h2>${tr('起手換牌','Opening hand')}</h2><b class="opening-count">0 / 2</b></div><p>${tr('選擇最多 2 張不要的手牌；抽取相同數量，再將換走的牌放到主牌堆底。','Choose up to 2 cards to replace. Draw the same number, then put the replaced cards on the bottom.')}</p><span class="opening-order">${data.first?tr('◆ 先手 · 你先攻','◆ First · You go first'):tr('◆ 後手 · AI 先攻','◆ Second · AI goes first')}</span></div><div class="opening-fan" role="group" aria-label="${tr('選取要換走的手牌','Select cards to replace')}"></div><div class="opening-footer"><small>${tr('點選要換走嘅牌，再點一次取消','Tap a card to replace it; tap again to undo')}</small><button class="gold opening-confirm">${tr('保留手牌','Keep hand')}</button></div>`;
+  el.innerHTML=`<div class="opening-head"><div class="opening-heading"><h2>${tr('起手換牌','Opening hand')}</h2><b class="opening-count">0 / 2</b></div><p>${tr('選擇最多 2 張不要的手牌；抽取相同數量，再將換走的牌放到主牌堆底。','Choose up to 2 cards to replace. Draw the same number, then put the replaced cards on the bottom.')}</p><span class="opening-order">${data.first?tr('◆ 先手 · 你先攻','◆ First · You go first'):tr('◆ 後手 · AI 先攻','◆ Second · AI goes first')}</span></div><div class="opening-fan" role="group" aria-label="${tr('選取要換走的手牌','Select cards to replace')}"></div><div class="opening-footer"><small>${tr('點選要換走嘅牌，再點一次取消・長按放大睇技能','Tap to replace, tap again to undo · Hold to enlarge')}</small><button class="gold opening-confirm">${tr('保留手牌','Keep hand')}</button></div>`;
   const fan=el.querySelector('.opening-fan'),confirm=el.querySelector('.opening-confirm');
   const cards=(ids)=>{fan.innerHTML=ids.map((id,i)=>`<button type="button" class="opening-card" style="--tilt:${(i-(ids.length-1)/2)*3.8}deg;--offset:${Math.abs(i-(ids.length-1)/2)*7}px" data-open-i="${i}" aria-pressed="false" aria-label="${escapeText(title(id))}">${img(id)}<span>${tr('換走','Replace')}</span></button>`).join('')};o.cards=cards;
   cards(o.ids);battle.append(el);battle.classList.add('mulligan-active');
+  /* 長按放大睇技能，放開回復；短撳照舊揀/取消 */
+  let holdTimer=null,holdZoom=null,holdFired=false;
+  const clearHold=()=>{clearTimeout(holdTimer);holdTimer=null;holdZoom?.remove();holdZoom=null};
+  fan.addEventListener('pointerdown',ev=>{
+   const n=ev.target.closest('[data-open-i]');if(!n||o.confirmed)return;
+   holdFired=false;const id=o.ids[Number(n.dataset.openI)];
+   holdTimer=setTimeout(()=>{holdFired=true;
+    holdZoom=document.createElement('div');holdZoom.className='hold-zoom';
+    holdZoom.innerHTML=img(id)+'<span>'+escapeText(title(id))+'</span>';
+    battle.append(holdZoom)},380)});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>fan.addEventListener(t,clearHold));
+  fan.addEventListener('contextmenu',ev=>ev.preventDefault());
   fan.addEventListener('click',ev=>{
+   if(holdFired){holdFired=false;ev.preventDefault();ev.stopPropagation();return}
    const n=ev.target.closest('[data-open-i]');if(!n||o.confirmed||openingHand!==o)return;
    const i=Number(n.dataset.openI);if(o.picked.has(i))o.picked.delete(i);else if(o.picked.size<2)o.picked.add(i);else{notify(tr('最多換走 2 張','Replace up to 2 cards'));return}
    n.classList.toggle('replace',o.picked.has(i));n.setAttribute('aria-pressed',String(o.picked.has(i)));

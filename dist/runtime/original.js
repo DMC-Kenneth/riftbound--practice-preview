@@ -1410,6 +1410,9 @@ function handleIntent(msg){if(!online||online.role!=="host")return;
  switch(msg.act){
   case "playHand":playHand(Number(msg.idx),1,
    typeof msg.choice==="string"?msg.choice.slice(0,12):undefined);break;
+  case "flipHidden":{const bf=Number(msg.bf),id=String(msg.id||"");
+   if(G.turn===1&&G.phase==="main"&&!busy&&flippableHidden(1).some(h=>h.bf===bf&&h.id===id)){
+    busy=true;Promise.resolve(playHidden(1,bf,id)).catch(()=>{}).finally(()=>{busy=false;render()})}break}
   case "playChampion":playChampion(1);break;
   case "playUndying":playUndying(1);break;
   case "endTurn":endTurn(1);break;
@@ -3769,7 +3772,7 @@ function cleanupBattlefieldControl(i){
  }
  for(const pi of [0,1])if(bf.controller!==pi){
   const p=P(pi),ids=hiddenIds(p,i);
-  if(ids.length){p.trash.push(...ids);delete p.hidden[i];
+  if(ids.length){p.trash.push(...ids);delete p.hidden[i];if(p.hiddenSince)delete p.hiddenSince[i];
    log(`${whoOf(p)}喺${BFS[bf.id].zh}嘅${ids.length}張暗藏牌因失去控制權進入棄牌區。`)}
  }
 }
@@ -4199,7 +4202,20 @@ async function moveUnitTo(pi,u,dest,opts){opts=opts||{};if(!u||!unitByUid(u.uid)
 async function recallUnit(u,exhausted){u.loc="base";if(exhausted)u.ready=false;u.damage=0;
  log(`「${unitName(u)}」被召回基地${exhausted?"（休眠）":""}。`);updateControl();await flushPendingConquers()}
 function hiddenIds(p,bf){const h=p.hidden[bf];return h?(Array.isArray(h)?h:[h]):[]}
-function allHidden(p){return[0,1,2].filter(bf=>G.bfs[bf]).flatMap(bf=>hiddenIds(p,bf).map(id=>({bf,id})))}
+function allHidden(p){return[0,1,2].filter(bf=>G.bfs[bf]).flatMap(bf=>hiddenIds(p,bf).map((id,idx)=>({bf,id,idx})))}
+/* 暗藏時機（Core Rules 811.1.b/811.6）：暗藏嗰個回合未有【反應】，
+   由下一個回合開始先可以免費翻開。hiddenSince 同 hidden 平行記錄
+   暗藏時嘅回合印記；無印記（教學預置）當已就緒。 */
+function turnStamp(){return G.turnNo*2+G.turn}
+function hiddenReady(p,bf,idx){const st=p.hiddenSince&&p.hiddenSince[bf]&&p.hiddenSince[bf][idx];
+ return st===undefined||st===null||turnStamp()>st}
+function flippableHidden(pi){const p=P(pi);return allHidden(p).filter(h=>
+ hiddenReady(p,h.bf,h.idx)&&scopedHiddenOk(pi,h.id,h.bf)&&
+ !bfUnits(h.bf,opp(pi)).some(u=>u.cardId==="ogn018"))}
+function removeHidden(p,bf,id){const ids=hiddenIds(p,bf),i=ids.indexOf(id);if(i<0)return false;
+ ids.splice(i,1);if(ids.length)p.hidden[bf]=ids;else delete p.hidden[bf];
+ if(p.hiddenSince&&Array.isArray(p.hiddenSince[bf])){p.hiddenSince[bf].splice(i,1);
+  if(!p.hiddenSince[bf].length)delete p.hiddenSince[bf]}return true}
 const FULL_PLAY={
  ogn026:async pi=>{P(opp(pi)).cantPlay=true;log("布琳希爾・雷歌：對手本回合不能打牌。")},
  ogn031:async pi=>{P(pi).nextSpellDiscount=5;log("怒焰龍怪：下一張法術費用-5能量。")},
@@ -5030,8 +5046,7 @@ const FULL_ACT={
   run:async(pi,g)=>{const mode=P(pi).isAI?"unit":await askP(pi,`<h3>奇蹟包裹</h3><div class="acts"><button onclick="answer('unit')">單位回手</button><button onclick="answer('gear')">裝備回手</button><button onclick="answer('hidden')">暗藏回手</button></div>`);
    if(mode==="gear"){const x=await chooseGear(pi,(gg,q)=>q===pi&&gg!==g,"奇蹟包裹：揀裝備");if(x)await bounceGear(pi,x.g)}
    else if(mode==="hidden"){const hs=allHidden(P(pi));
-    if(hs.length){const h=hs[0];const arr=hiddenIds(P(pi),h.bf).filter(id=>id!==h.id);
-     if(arr.length)P(pi).hidden[h.bf]=arr;else delete P(pi).hidden[h.bf];
+    if(hs.length){const h=hs[0];removeHidden(P(pi),h.bf,h.id);
      P(pi).hand.push(h.id);log("暗藏牌返回手牌。")}}
    else{const t=await chooseUnit(pi,u=>u.owner===pi,"奇蹟包裹：揀單位");if(t)await bounceUnit(t)}}},
  ogn184:{label:"1能量+休眠：戰場單位回基地",can:(pi,g)=>g.ready&&canPay(P(pi),1,0,"any"),
@@ -5732,12 +5747,14 @@ function playableReactionSpells(pi,card,exclude){const p=P(pi);
    return false;
   if(!canAffordCard(p,c))return false;
   return reactionTargetOk(pi,id)})}
-function hiddenReactionSpells(pi){return allHidden(P(pi)).filter(h=>{
+function hiddenReactionSpells(pi){return flippableHidden(pi).filter(h=>{
  const c=CARDS[h.id];
- return c.type==="spell"&&(c.timing.includes("reaction")||["ogn256","sfd043"].includes(h.id))&&scopedHiddenOk(pi,h.id,h.bf)&&
-  !(c.fx.includes("counterAny")||c.fx.includes("counterSmall")||
+ /* 暗藏牌下回合起獲得【反應】（811.6）：單位/裝備/行動法術一樣
+    可以喺反應窗口翻開，唔限本身有反應時機嘅法術。
+    純反制牌喺反制嗰欄出現，唔重複列。 */
+ return !(c.fx.includes("counterAny")||c.fx.includes("counterSmall")||
    c.fx.includes("riposte")||["ogn080","sfd045","sfd136","unl106","unl131","unl190"].includes(h.id))&&
-  reactionTargetOk(pi,h.id)})}
+  (c.type!=="spell"||reactionTargetOk(pi,h.id))})}
 async function reactionWindow(pi,card){
 const prevFocus=G.focus;
 G.focus={kind:"reaction",bf:G.combat?G.combat.bf:null,holder:opp(pi),passes:0,passedBy:null,stack:card.zh};
@@ -5749,7 +5766,7 @@ async function reactionWindowInner(pi,card){const oi=opp(pi),o=P(oi);
  const afford=id=>canPay(o,cardCost(o,CARDS[id]),cardPowerCost(o,CARDS[id]),powerDomain(CARDS[id]));
  if(o.isAI){
   const counters=o.hand.filter(id=>isCounterSpell(id,card,oi));
-  const hiddenCounters=allHidden(o).filter(h=>isCounterSpell(h.id,card,oi));
+  const hiddenCounters=flippableHidden(oi).filter(h=>isCounterSpell(h.id,card,oi));
   let choice=null,fromHidden=null;
   if(difficulty!=="easy"&&card.energy>=2){
    choice=counters.find(afford);
@@ -5762,7 +5779,7 @@ return await resolveCounter(pi,card,choice,fromHidden)}
  const tried=new Set();
  while(true){
   const counters=o.hand.filter(id=>isCounterSpell(id,card,oi)&&afford(id));
-  const hiddenCounters=allHidden(o).filter(h=>isCounterSpell(h.id,card,oi));
+  const hiddenCounters=flippableHidden(oi).filter(h=>isCounterSpell(h.id,card,oi));
   const reactions=inTutorial?[]:playableReactionSpells(oi,card,tried);
   const hiddenReactions=inTutorial?[]:hiddenReactionSpells(oi)
    .filter(h=>!isCounterSpell(h.id,card,oi));
@@ -5806,8 +5823,7 @@ async function resolveCounter(pi,card,choice,fromHidden){const oi=opp(pi),o=P(oi
  if(choice==="unl106"){
   unl106Target=await chooseUnit(oi,x=>x.owner===oi&&typeof x.loc==="number","擊退：選擇戰場上一名友方單位");
   if(!unl106Target){log("擊退：無選擇友方單位，唔反制，法術照常結算。未收任何費用。");return false}}
- if(fromHidden){const arr=hiddenIds(o,fromHidden.bf).filter(x=>x!==choice);
-  if(arr.length)o.hidden[fromHidden.bf]=arr;else delete o.hidden[fromHidden.bf];
+ if(fromHidden){removeHidden(o,fromHidden.bf,choice);
   log(`${whoOf(o)}翻開暗藏「${cc.zh}」反制（免費）。`)}
  else{o.hand.splice(o.hand.indexOf(choice),1);await pay(o,cardCost(o,cc),cardPowerCost(o,cc),powerDomain(cc));
   log(`${whoOf(o)}以「${cc.zh}」反制。`)}
@@ -6093,7 +6109,7 @@ if(c.fx.some(f=>f.startsWith("counter"))||c.fx.includes("riposte"))return false;
 return canAffordCard(p,c)})}
 async function showdownAction(pi,bf,passes){const p=P(pi);
 if(p.isAI)return aiShowdown(pi,bf);
-const cards=playableInShowdown(pi);const hidden=allHidden(p).filter(h=>scopedHiddenOk(pi,h.id,h.bf)&&!bfUnits(h.bf,opp(pi)).some(u=>u.cardId==="ogn018"));
+const cards=playableInShowdown(pi);const hidden=flippableHidden(pi);
 const myT=bfMight(bf,pi),foeT=bfMight(bf,opp(pi));
 const endLabel=bfUnits(bf,0).length&&bfUnits(bf,1).length?"結算戰鬥":"結算戰場";
 const choice=await askP(pi,`<div class="focusprompt">
@@ -6101,7 +6117,7 @@ const choice=await askP(pi,`<div class="focusprompt">
 <div class="sdtotals"><span class="sdchip me${myT>foeT?" win":""}">你總戰力<b>${myT}</b></span><span class="sdvs">VS</span><span class="sdchip foe${foeT>myT?" win":""}">${whoOf(P(opp(pi)))}總戰力<b>${foeT}</b></span></div>
 <p class="mut" style="line-height:1.65">輪到你持有焦點：${cards.length||hidden.length?"撳一張牌打出（行動／反應／暗藏），打完焦點會傳俾對方；":"你而家無可打嘅行動／反應牌。"}或者撳「傳遞焦點」唔打。${passes?"對方啱啱傳遞咗焦點——你再傳遞，法術對決就結束並"+endLabel+"。":"雙方連續傳遞先會結束對決、"+endLabel+"。"}反應牌唔會自動打出。</p>
 ${cards.length||hidden.length?`<div class="pickgrid">${cards.map(id=>`<button class="pickcard targetcard" onclick="answer('${id}')"><img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}"><span class="plabel">${esc(CARDS[id].zh)}・${cardCost(p,CARDS[id])}費</span></button>`).join("")}
-${hidden.map(h=>`<button class="pickcard targetcard" onclick="answer('hidden:${h.bf}:${h.id}')"><img src="${cardImg(CARDS[h.id])}" alt="暗藏牌"><span class="plabel">翻開暗藏<br>${BFS[G.bfs[h.bf].id].zh}</span></button>`).join("")}</div>`:""}
+${hidden.map(h=>`<button class="pickcard targetcard" onclick="answer('hidden:${h.bf}:${h.id}')"><img src="${cardImg(CARDS[h.id])}" alt="暗藏牌"><span class="plabel">翻開暗藏「${esc(CARDS[h.id].zh)}」<br>${BFS[G.bfs[h.bf].id].zh}・免費</span></button>`).join("")}</div>`:""}
 <div class="acts"><button class="gold passfocus" onclick="answer('pass')">傳遞焦點${passes?"（結束對決・"+endLabel+"）":"俾"+whoOf(P(opp(pi)))}</button></div></div>`);
 if(!choice||choice==="pass")return false;
 if(String(choice).startsWith("hidden:")){const[,b,id]=String(choice).split(":");await playHidden(pi,Number(b),id);return true}
@@ -6115,10 +6131,9 @@ async function playHidden(pi,bf,cardId){
   return runCancelable(pi,card0.zh,()=>playHiddenInner(pi,bf,cardId));
  return playHiddenInner(pi,bf,cardId)}
 async function playHiddenInner(pi,bf,cardId){const p=P(pi);
- const ids=hiddenIds(p,bf);const id=cardId||ids[0];if(!id||!ids.includes(id)||!scopedHiddenOk(pi,id,bf))return;
+ const ids=hiddenIds(p,bf);const id=cardId||ids[0];if(!id||!ids.includes(id)||!hiddenReady(p,bf,ids.indexOf(id))||!scopedHiddenOk(pi,id,bf))return;
  if(bfUnits(bf,opp(pi)).some(u=>u.cardId==="ogn018")){log("諾克薩斯破壞者：對手暗藏牌不能在此翻開。");return}
- const rest=ids.filter(x=>x!==id);
- if(rest.length)p.hidden[bf]=rest;else delete p.hidden[bf];
+ removeHidden(p,bf,id);
  const card=CARDS[id];
  log(`${whoOf(p)}翻開暗藏牌「${card.zh}」（免費）。`);p.playedThisTurn++;
  broadcastPlayFx(pi,card,card.type,card.type==="unit"?bf:null);
@@ -6634,6 +6649,7 @@ async function hideCard(pi,cardId,opts){opts=opts||{};const p=P(pi);if(G.over||!
  broadcastPlayFx(pi,CARDS[cardId],"hide",bf);
  await fxPlayFlight(pi,CARDS[cardId],{kind:"hide",loc:bf,back:true,fromRect:hideFromRect});
  const arr=hiddenIds(p,bf);arr.push(cardId);p.hidden[bf]=arr;
+ p.hiddenSince=p.hiddenSince||{};(p.hiddenSince[bf]=p.hiddenSince[bf]||[]).push(turnStamp());
  /* 暗藏唔係打出卡牌，唔計入 playedThisTurn（唔觸發軍團/第二張牌等效果）；翻開嗰陣先計 */
  log(`${whoOf(p)}喺${BFS[G.bfs[bf].id].zh}暗藏一張牌（暗藏唔計打出）。`);
  for(const kat of p.units.filter(u=>u.cardId==="unl023"&&!u.ready)){
@@ -7401,7 +7417,7 @@ async function aiShowdown(pi,bf){const p=P(pi);
  const removal=cards.find(id=>(FULL_SPELL[id]&&!["ogs011","ogs020","ogs015"].includes(id))||["dmgBF3","dmgBF4draw","killBFdraw2","bounceBF","bounceSmall","debuff4","debuff2","stupefy"].some(f=>CARDS[id].fx.includes(f)));
  if(removal&&theirs.length){const t=theirs.sort((a,b)=>might(b)-might(a))[0];
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,removal,{target:t,bf}))||p.playedThisTurn>before}
- const hidden=allHidden(p).filter(h=>scopedHiddenOk(pi,h.id,h.bf)&&!bfUnits(h.bf,opp(pi)).some(u=>u.cardId==="ogn018"));
+ const hidden=flippableHidden(pi);
  if(hidden.length&&theirs.length){await playHidden(pi,hidden[0].bf,hidden[0].id);return true}
  const ambush=cards.find(id=>CARDS[id].fx.includes("ambush"));
  if(ambush&&theirs.length&&myTotal<=theirTotal){

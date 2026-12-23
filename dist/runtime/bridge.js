@@ -27,7 +27,7 @@ function handOptions(id,idx){const p=P(0),c=CARDS[id],cost=cardCost(p,c),power=c
 // IDs are presentation-only; the rules engine keeps the original rune objects.
 const runeIds=new WeakMap();let runeIdSeq=0;
 const runeId=r=>{if(!runeIds.has(r))runeIds.set(r,++runeIdSeq);return runeIds.get(r)};
-function viewPlayer(p,pi){return {legend:p.legend.id,legendReady:p.legendReady,legendAbility:LEGEND_ACTIVE.includes(p.legend.id)||G.bfs.some(b=>b.id==='sfdbf208'&&b.controller===pi),champion:p.championZone,champReady:!!(p.championZone&&canAffordCard(p,CARDS[p.championZone])),score:p.score,deck:p.mainDeck.length,runeDeck:p.runeDeck.length,handCount:p.hand.length,hand:pi===0?p.hand.map(handOptions):[],runes:p.runes.map(r=>({id:runeId(r),domain:r.domain,ready:r.ready})),energy:p.energyPool||0,spellEnergy:p.energyPoolSpell||0,power:copy(p.powerPool||{}),xp:p.xp||0,gold:p.gold||0,goldExh:p.goldExh||0,trash:[...p.trash],hidden:G.bfs.map((_,i)=>pi===0?[...hiddenIds(p,i)]:hiddenIds(p,i).map(()=>null)),units:p.units.map(u=>({uid:u.uid,cardId:u.cardId,token:u.token||null,name:unitName(u),loc:u.loc,ready:u.ready,might:might(u,G.combat&&G.combat.bf===u.loc?(G.combat.attacker===pi?'atk':'def'):null),damage:u.damage||0,stunned:!!u.stunned,buffs:u.buffs||0,equip:u.equip||0,ability:ability(u)})),gear:p.gear.map((g,i)=>({cardId:g.cardId,idx:i,ready:g.ready,attached:g.attached||null,equip:isEquipment(CARDS[g.cardId]),ability:!!(fxOps(CARDS[g.cardId],'gear').length||(FULL_ACT[g.cardId]&&!FULL_ACT[g.cardId].unit)||['ogn040','ogn081','ogn120','ogn163','ogn204','ogn245'].includes(g.cardId))}))}}
+function viewPlayer(p,pi){return {legend:p.legend.id,legendReady:p.legendReady,legendAbility:LEGEND_ACTIVE.includes(p.legend.id)||G.bfs.some(b=>b.id==='sfdbf208'&&b.controller===pi),champion:p.championZone,champReady:!!(p.championZone&&canAffordCard(p,CARDS[p.championZone])),score:p.score,deck:p.mainDeck.length,runeDeck:p.runeDeck.length,handCount:p.hand.length,hand:pi===0?p.hand.map(handOptions):[],runes:p.runes.map(r=>({id:runeId(r),domain:r.domain,ready:r.ready})),energy:p.energyPool||0,spellEnergy:p.energyPoolSpell||0,power:copy(p.powerPool||{}),xp:p.xp||0,gold:p.gold||0,goldExh:p.goldExh||0,trash:[...p.trash],hidden:G.bfs.map((_,i)=>pi===0?[...hiddenIds(p,i)]:hiddenIds(p,i).map(()=>null)),hiddenFlip:pi===0?flippableHidden(0).map(h=>({bf:h.bf,id:h.id})):[],units:p.units.map(u=>({uid:u.uid,cardId:u.cardId,token:u.token||null,name:unitName(u),loc:u.loc,ready:u.ready,might:might(u,G.combat&&G.combat.bf===u.loc?(G.combat.attacker===pi?'atk':'def'):null),damage:u.damage||0,stunned:!!u.stunned,buffs:u.buffs||0,equip:u.equip||0,ability:ability(u)})),gear:p.gear.map((g,i)=>({cardId:g.cardId,idx:i,ready:g.ready,attached:g.attached||null,equip:isEquipment(CARDS[g.cardId]),ability:!!(fxOps(CARDS[g.cardId],'gear').length||(FULL_ACT[g.cardId]&&!FULL_ACT[g.cardId].unit)||['ogn040','ogn081','ogn120','ogn163','ogn204','ogn245'].includes(g.cardId))}))}}
 function snapshot(){if(!G||view!=='game')return null;return {players:[viewPlayer(P(0),0),viewPlayer(P(1),1)],turn:G.turn,turnNo:G.turnNo,phase:G.phase,over:G.over,winner:G.winner,victory:G.victory,canAct:active(),busy,focus:G.focus?{holder:G.focus.holder,kind:G.focus.kind,passes:G.focus.passes}:null,combat:G.combat?{bf:G.combat.bf,attacker:G.combat.attacker}:null,fields:G.bfs.map(b=>({id:b.id,controller:b.controller})),selection:[...selectedUnits],move:moveDests(),logs:G.log.slice(0,160).map(text),tutorial:(typeof tutorial!=='undefined'&&tutorial)?(()=>{const lv=TUT_LEVELS[tutorial.idx],ch=TUT_CHAPTERS[lv.chapter],step=lv.steps[Math.min(tutorial.step,lv.steps.length-1)];return{idx:tutorial.idx,chapterIdx:lv.chapter,step:tutorial.step,steps:lv.steps.length,chapter:ch.title,lesson:lv.title,objective:lv.objective,text:step?step.text:'',hl:step?step.hl||'':'',done:tutDoneCount(),total:TUT_LEVELS.length,rank:tutRank()}})():null}}
 let queued=false,started=false;function emit(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;
  /* bridge 覆蓋咗 render，原版 render 入面嘅 scheduleSnapshot 唔會行：
@@ -195,10 +195,32 @@ window.royalEngine={
    case 'equip':result=window.equip(arg);break;
    case 'gear':result=window.gearAbility(arg);break;
    case 'undying':result=window.playUndying();break;
+   case 'flipHidden':{const bf=Number(arg&&arg.bf),id=String(arg&&arg.id||'');
+    if(!flippableHidden(0).some(h=>h.bf===bf&&h.id===id))return;
+    if(onlineGuest()){onlineSend({t:'intent',act:'flipHidden',bf,id});break}
+    busy=true;result=Promise.resolve(playHidden(0,bf,id)).finally(()=>{busy=false;render()});break}
   }
   Promise.resolve(result).catch(e=>{console.error(e);host()?.error(window,e.message)});emit();
  }
 };
 let lastTutStep=-1;setInterval(()=>{const st=(typeof tutorial!=='undefined'&&tutorial)?tutorial.idx*100+tutorial.step:-1;if(st!==lastTutStep){lastTutStep=st;emit()}},300);
+/* 揀牌畫面長按放大（副牌換牌/目標選擇/法術對決/反應窗口）：
+   長按 380ms 放大成張卡睇技能，放開回復；短撳照舊選擇。 */
+(()=>{let timer=null,zoomEl=null,fired=false;
+ const clear=()=>{clearTimeout(timer);timer=null;zoomEl?.remove();zoomEl=null};
+ document.addEventListener('pointerdown',ev=>{
+  const n=ev.target.closest&&ev.target.closest('#modal .pickcard,#modal .prep-card,#modal .prep-hand-card,#modal .prep-champ-options button');
+  if(!n)return;const im=n.querySelector('img');if(!im||!im.getAttribute('src'))return;
+  fired=false;
+  timer=setTimeout(()=>{fired=true;zoomEl=document.createElement('div');
+   zoomEl.className='hold-zoom';
+   zoomEl.innerHTML='<img src="'+im.getAttribute('src')+'" alt=""><span>'+(im.alt||'')+'</span>';
+   document.body.append(zoomEl)},380)});
+ ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,clear));
+ document.addEventListener('contextmenu',ev=>{
+  if(ev.target.closest&&ev.target.closest('#modal .pickcard,#modal .prep-card,#modal .prep-hand-card'))ev.preventDefault()});
+ document.addEventListener('click',ev=>{
+  if(fired){fired=false;ev.preventDefault();ev.stopPropagation()}},true);
+})();
 host()?.ready(window);
 })();
