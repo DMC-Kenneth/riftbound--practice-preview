@@ -51,8 +51,7 @@ function learnPage(){
  `<div class="tut-hero"><img src="art/l-masteryi.webp" alt=""><div><b>${tr('易大師收徒','Master Yi\'s course')}</b><span>${tr('7 章 21 課，由淺入深；陪練蓋倫。稱號：','7 chapters, 21 lessons. Rank: ')}${tutRankNew(done)}</span>
  <div class="tut-prog"><i style="width:${Math.round(done.length/TUT_FLAT.length*100)}%"></i></div></div></div>
  <div class="stack">
- ${btn(tr('引導教學（出牌→移動→征服）','Guided lesson (play → move → conquer)'),`startGuided(${GUIDE_IDX},true)`,'gold')}
- ${next>=0?btn(tr('繼續：','Continue: ')+TUT_FLAT[next].title,`startGuided(${next})`):''}
+ ${next>=0?btn((done.length?tr('繼續：','Continue: '):tr('開始教學：','Start: '))+TUT_FLAT[next].title,`startGuided(${next})`,'gold'):''}
  ${done.length?btn(tr('重置教學進度','Reset tutorial progress'),'resetTutorialProgress()'):''}
  </div>`+
  TUT_CATALOG.map((ch,ci)=>{
