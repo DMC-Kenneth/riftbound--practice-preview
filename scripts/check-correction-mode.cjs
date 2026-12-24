@@ -7,7 +7,7 @@ const index=read('index.html'),duel=read('dist/duel.js'),app=read('dist/app.js')
  correct=read('dist/correct.js'),css=read('dist/correct.css');
 
 // 接線：index 載入 correct.js/css，HUD ⚑ 掣＋對戰選單＋設定匯出入口
-assert(index.includes('correct.js?rev=reply1')&&index.includes('correct.css?rev=reply1'),'index loads correction mode');
+assert(index.includes('correct.js?rev=appeal1')&&index.includes('correct.css?rev=appeal1'),'index loads correction mode');
 assert(duel.includes("btn('⚑','correctOpen()'"),'HUD flag button opens correction mode');
 assert(duel.includes('半自動糾正（標記判錯/改局面）'),'duel menu entry');
 assert(app.includes('corrReportsSheet()')&&app.includes('我提交過嘅報告'),'settings reports entry');

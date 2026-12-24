@@ -277,7 +277,9 @@ async function corrFetchStatus(){
   for(const st of data.reports){const r=all.find(x=>x.serverId===st.id);if(!r)continue;
    if(st.reply&&st.reply!==r.reply){r.reply=st.reply;r.replyAt=st.replyAt;changed=true;
     if(!r.replySeen)newReply=true}
-   if(st.status&&st.status!==r.serverStatus){r.serverStatus=st.status;changed=true}}
+   if(st.status&&st.status!==r.serverStatus){r.serverStatus=st.status;changed=true}
+   if(!!st.appealed!==!!r.appealed){r.appealed=!!st.appealed;changed=true}
+   if(!!st.closed!==!!r.closed){r.closed=!!st.closed;changed=true}}
   if(changed)corrStore(all);
   return newReply}catch(e){return false}}
 function corrReportsSheet(){
@@ -290,10 +292,22 @@ function corrReportsSheetRender(){
  sheet(tr('我提交過嘅報告','My submitted reports'),
   all.length?all.map((r,i)=>'<div class="corr-report"><b>'+escapeText(r.cat)+'</b><small>'+new Date(r.id).toLocaleString()+' · '+escapeText(r.scene.ver)+' · '
    +(r.status==='submitted'?tr('已提交 ','Submitted ')+escapeText(r.serverId||'')
-     +(r.serverStatus==='resolved'?tr(' · 已處理',' · Resolved'):r.serverStatus==='pending'?tr(' · 處理中',' · In review'):'')
+     +(r.closed||r.serverStatus==='closed'?tr(' · 已結案',' · Closed')
+       :r.appealed&&r.serverStatus==='pending'?tr(' · 上訴處理中',' · Appeal in review')
+       :r.serverStatus==='resolved'?tr(' · 已處理',' · Resolved')
+       :r.serverStatus==='pending'?tr(' · 處理中',' · In review'):'')
      :tr('待提交（會自動再試）','Pending (auto-retry)'))
    +' · '+escapeText(r.note||r.logPick||'')+'</small>'
-   +(r.reply?'<div class="corr-reply">💬 '+escapeText(r.reply)+'</div>':'')+'<span>'
+   +(r.reply?'<div class="corr-reply">💬 '+escapeText(r.reply)+'</div>':'')
+   +(r.reply&&!r.closed&&r.serverStatus==='resolved'
+     ?'<div class="corr-verdict"><small>'+tr('唔同意呢個判決？可以上訴講明理由，我哋會重新核實；同意嘅話可以結案。','Disagree with this verdict? Appeal with your reasons and we will re-check; or accept and close the file.')+'</small><span>'
+      +btn(tr('🙋 我要上訴','🙋 Appeal'),`corrAppealSheet(${i})`,'corr-chip')
+      +btn(tr('✅ 接受判決，結案','✅ Accept & close'),`corrCloseFile(${i})`,'corr-chip')
+      +'</span></div>'
+     :r.appealed&&r.serverStatus==='pending'
+       ?'<div class="corr-verdict"><small>'+tr('🙋 上訴已提交，重新核實中，有結果會喺度回覆你。','🙋 Appeal received — re-checking now, the result will appear here.')+'</small></div>'
+       :r.closed?'<div class="corr-verdict"><small>'+tr('✅ 已結案，多謝你回報。','✅ File closed. Thanks for reporting.')+'</small></div>':'')
+   +'<span>'
    +(r.status==='pending'?btn(tr('即刻再試','Retry'),`corrRetrySheet()`,'corr-chip'):'')
    +btn(tr('複製報告（後備）','Copy (backup)'),`corrCopy(${i})`,'corr-chip')
    +btn(tr('刪除紀錄','Delete record'),`corrDelete(${i})`,'corr-chip')+'</span></div>').join('')
@@ -312,6 +326,30 @@ async function corrCopyText(text){
   return ok;
  }
 }
+function corrAppealSheet(i){const all=corrLoad(),r=all[i];if(!r)return;
+ sheet(tr('🙋 上訴','🙋 Appeal'),
+  '<p>'+tr('講明你唔同意邊度、你認為正確應該點（有規則依據更好），我哋會重新核實再回覆你。','Tell us what you disagree with and what you think is correct — rule references help. We will re-check and reply here.')+'</p>'
+  +'<textarea id="corr-appeal-text" rows="4" maxlength="1000" placeholder="'+tr('上訴理由…','Your reasons…')+'"></textarea>'
+  +btn(tr('提交上訴','Submit appeal'),`corrAppealSubmit(${i})`,'gold')
+  +btn(tr('取消','Cancel'),'corrReportsSheet()'))}
+async function corrAppealSubmit(i){const all=corrLoad(),r=all[i];if(!r||!r.serverId)return;
+ const text=(document.getElementById('corr-appeal-text')?.value||'').trim();
+ if(!text){notify(tr('請寫低上訴理由','Please write your reasons'));return}
+ try{const res=await fetch(CORR_API+'/appeal',{method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({id:r.serverId,action:'appeal',text})});
+  const data=await res.json();if(!data.ok)throw new Error(data.msg||'failed');
+  r.appealed=true;r.serverStatus='pending';r.replySeen=true;corrStore(all);
+  notify(tr('🙋 上訴已提交','🙋 Appeal submitted'));corrReportsSheet()}
+ catch(e){notify(tr('提交唔到，請稍後再試','Could not submit, try again later'))}}
+async function corrCloseFile(i){const all=corrLoad(),r=all[i];if(!r||!r.serverId)return;
+ try{const res=await fetch(CORR_API+'/appeal',{method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({id:r.serverId,action:'close'})});
+  const data=await res.json();if(!data.ok)throw new Error(data.msg||'failed');
+  r.closed=true;r.serverStatus='closed';corrStore(all);
+  notify(tr('✅ 已結案，多謝回報','✅ Closed. Thanks for reporting'));corrReportsSheet()}
+ catch(e){notify(tr('結案唔到，請稍後再試','Could not close, try again later'))}}
 function corrCopy(i){const all=corrLoad();if(all[i])corrCopyText(corrText(all[i]))}
 function corrCopyAll(){corrCopyText(corrLoad().map(corrText).join('\n\n---\n\n'))}
 function corrDelete(i){const all=corrLoad();all.splice(i,1);corrStore(all);corrReportsSheet()}
