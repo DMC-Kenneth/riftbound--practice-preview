@@ -34,7 +34,7 @@ const runeIds=new WeakMap();let runeIdSeq=0;
 const runeId=r=>{if(!runeIds.has(r))runeIds.set(r,++runeIdSeq);return runeIds.get(r)};
 function viewPlayer(p,pi){return {legend:p.legend.id,legendReady:p.legendReady,legendAbility:LEGEND_ACTIVE.includes(p.legend.id)||G.bfs.some(b=>b.id==='sfdbf208'&&b.controller===pi),champion:p.championZone,champReady:!!(p.championZone&&canAffordCard(p,CARDS[p.championZone])),score:p.score,deck:p.mainDeck.length,runeDeck:p.runeDeck.length,handCount:p.hand.length,hand:pi===0?p.hand.map(handOptions):[],runes:p.runes.map(r=>({id:runeId(r),domain:r.domain,ready:r.ready})),energy:p.energyPool||0,spellEnergy:p.energyPoolSpell||0,power:copy(p.powerPool||{}),xp:p.xp||0,gold:p.gold||0,goldExh:p.goldExh||0,trash:[...p.trash],hidden:G.bfs.map((_,i)=>pi===0?[...hiddenIds(p,i)]:hiddenIds(p,i).map(()=>null)),hiddenFlip:pi===0?flippableHidden(0).map(h=>({bf:h.bf,id:h.id})):[],units:p.units.map(u=>({uid:u.uid,cardId:u.cardId,token:u.token||null,name:unitName(u),loc:u.loc,ready:u.ready,might:currentMight(u),atkBonus:typeof u.loc==='number'?Math.max(0,might(u,'atk')-might(u)):0,defBonus:typeof u.loc==='number'?Math.max(0,might(u,'def')-might(u)):0,damage:u.damage||0,stunned:!!u.stunned,buffs:u.buffs||0,equip:u.equip||0,ability:ability(u)})),gear:p.gear.map((g,i)=>({cardId:g.cardId,idx:i,ready:g.ready,attached:g.attached||null,equip:isEquipment(CARDS[g.cardId]),reaction:!!SEAL_DOMAINS[g.cardId],ability:!!(fxOps(CARDS[g.cardId],'gear').length||(FULL_ACT[g.cardId]&&!FULL_ACT[g.cardId].unit)||['ogn040','ogn081','ogn120','ogn163','ogn204','ogn245'].includes(g.cardId))}))}}
 let corrUndoStack=[];
-function snapshot(){if(!G||view!=='game')return null;return {players:[viewPlayer(P(0),0),viewPlayer(P(1),1)],turn:G.turn,turnNo:G.turnNo,phase:G.phase,over:G.over,winner:G.winner,victory:G.victory,canAct:active(),busy,focus:G.focus?{holder:G.focus.holder,kind:G.focus.kind,passes:G.focus.passes}:null,combat:G.combat?{bf:G.combat.bf,attacker:G.combat.attacker}:null,fields:G.bfs.map(b=>({id:b.id,controller:b.controller})),selection:[...selectedUnits],move:moveDests(),logs:G.log.slice(0,160).map(text),tutorial:(typeof tutorial!=='undefined'&&tutorial)?(()=>{const lv=TUT_LEVELS[tutorial.idx],ch=TUT_CHAPTERS[lv.chapter],step=lv.steps[Math.min(tutorial.step,lv.steps.length-1)];return{idx:tutorial.idx,chapterIdx:lv.chapter,step:tutorial.step,steps:lv.steps.length,chapter:ch.title,lesson:lv.title,objective:lv.objective,text:step?step.text:'',hl:step?step.hl||'':'',done:tutDoneCount(),total:TUT_LEVELS.length,rank:tutRank()}})():null}}
+function snapshot(){if(!G||view!=='game')return null;return {players:[viewPlayer(P(0),0),viewPlayer(P(1),1)],turn:G.turn,turnNo:G.turnNo,phase:G.phase,over:G.over,winner:G.winner,victory:G.victory,canAct:active(),busy,focus:G.focus?{holder:G.focus.holder,kind:G.focus.kind,passes:G.focus.passes}:null,combat:G.combat?{bf:G.combat.bf,attacker:G.combat.attacker}:null,fields:G.bfs.map(b=>({id:b.id,controller:b.controller})),selection:[...selectedUnits],move:moveDests(),logs:G.log.slice(0,160).map(text),undoDepth:corrUndoStack.length,undoSteps:corrUndoStack.map(x=>({label:x.label||'',kind:x.kind||'manual'})),tutorial:(typeof tutorial!=='undefined'&&tutorial)?(()=>{const lv=TUT_LEVELS[tutorial.idx],ch=TUT_CHAPTERS[lv.chapter],step=lv.steps[Math.min(tutorial.step,lv.steps.length-1)];return{idx:tutorial.idx,chapterIdx:lv.chapter,step:tutorial.step,steps:lv.steps.length,chapter:ch.title,lesson:lv.title,objective:lv.objective,text:step?step.text:'',hl:step?step.hl||'':'',done:tutDoneCount(),total:TUT_LEVELS.length,rank:tutRank()}})():null}}
 let queued=false,started=false;function emit(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;
  /* bridge 覆蓋咗 render，原版 render 入面嘅 scheduleSnapshot 唔會行：
     房主每次狀態變化都要排快照俾客人，唔係客人會停喺 setup。 */
@@ -199,16 +199,18 @@ window.royalEngine={
   if(G.over)return no('對局已結束');
   if(busy||modalResolve||G.focus||G.combat)return no('結算/對決進行中，等窗口完結先改（標記記錄隨時得）');
   if(!(G.turn===0&&G.phase==='main'&&endTurnResolve))return no('要等你主階段先可以手動修正（標記記錄隨時得）');
-  if(op.kind==='undo'||op.kind==='undoAll'){
+  if(op.kind==='undo'||op.kind==='undoAll'||op.kind==='undoTo'){
+   if(op.kind==='undoTo'&&!(Number.isInteger(op.index)&&op.index>=0&&op.index<corrUndoStack.length))return no('揀唔到嗰一步');
    if(!corrUndoStack.length)return no('冇步數可以回退');
-   const snap=op.kind==='undoAll'?corrUndoStack[0]:corrUndoStack[corrUndoStack.length-1];
-   const undone=op.kind==='undoAll'?corrUndoStack.length:1;
-   corrUndoStack=op.kind==='undoAll'?[]:corrUndoStack.slice(0,-1);
+   const snap=op.kind==='undoAll'?corrUndoStack[0]:op.kind==='undoTo'?corrUndoStack[op.index]:corrUndoStack[corrUndoStack.length-1];
+   const undone=op.kind==='undoAll'?corrUndoStack.length:op.kind==='undoTo'?corrUndoStack.length-op.index:1;
+   const manualUndone=corrUndoStack.slice(corrUndoStack.length-undone).filter(x=>x.kind==='manual').length;
+   corrUndoStack=corrUndoStack.slice(0,corrUndoStack.length-undone);
    G=snap.g;uidSeq=snap.uidSeq;selectedUnits.clear();targetMode=null;
    const msg='已回退'+undone+'步'+(snap.label?'（'+snap.label+'）':'');
    log('【手動糾正】'+msg+'（剩 '+corrUndoStack.length+' 步可回退）。');
    render();emit();
-   return {ok:true,msg,undoDepth:corrUndoStack.length,undoneKind:op.kind==='undoAll'?'all':(snap.kind||'manual')};
+   return {ok:true,msg,undoDepth:corrUndoStack.length,manualUndone,undoneKind:op.kind==='undoAll'?'all':(snap.kind||'manual')};
   }
   const corrSnap={g:structuredClone(G),uidSeq,kind:'manual',label:''};
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -310,7 +312,7 @@ window.royalEngine={
     busy=true;result=Promise.resolve(playHidden(0,bf,id)).finally(()=>{busy=false;render()});break}
   }
   Promise.resolve(result).then(()=>{
-   if(undoSnap&&G&&G.log.length!==undoSnap.logLen){corrUndoStack.push(undoSnap);if(corrUndoStack.length>50)corrUndoStack.shift();emit()}
+   if(undoSnap&&G&&G.log.length!==undoSnap.logLen){const lines=G.log.slice(undoSnap.logLen).map(text).filter(Boolean);if(lines.length)undoSnap.label=lines.join('；');corrUndoStack.push(undoSnap);if(corrUndoStack.length>50)corrUndoStack.shift();emit()}
   }).catch(e=>{console.error(e);host()?.error(window,e.message)});emit();
  }
 };

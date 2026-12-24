@@ -65,6 +65,8 @@ function correctOpen(){
    +'<div class="corr-row corr-undo-row'+((game.undoDepth||0)?'':' corr-undo-off')+'">'
    +btn('↩️ '+tr('回退一步','Undo step')+' ('+(game.undoDepth||0)+')','corrUndo(false)','corr-half corr-undo')
    +btn('⏮️ '+tr('回退全部','Undo all'),'corrUndo(true)','corr-half corr-undo')+'</div>'
+   +((game.undoSteps&&game.undoSteps.length)?'<div class="corr-sub">🕐 '+tr('睇紀錄揀回到邊一步（撳嗰步＝退到嗰步之前，之後嘅步一併取消）','Pick a step from the log to rewind to (that step and later ones are undone)')+'</div><div class="corr-logs corr-undo-steps">'
+     +game.undoSteps.map((x,i)=>btn((i+1)+'. '+escapeText(x.label||tr('一步','Step')),`corrUndoTo(${i})`,'corr-log')).join('')+'</div>':'')
    +'<div class="corr-sub">⚔️ '+tr('改單位：傷害／增益／移動／消滅','Units: damage / buff / move / kill')+'</div>'
    +'<div class="corr-tiles">'+[0,1].flatMap(pi=>game.players[pi].units.map(u=>corrTile(pi?'🔴':'🔵',escapeText(u.name)+' · ⚔️'+u.might,`corrUnitSheet(${pi},${u.uid})`))).join('')+'</div>'
    +'<div class="corr-sub">👥 '+tr('改玩家：分數／抽棄牌／費用／復活','Players: score / draw / costs / revive')+'</div>'
@@ -90,6 +92,14 @@ function corrDo(op){
  if(!r){notify(tr('引擎未就緒','Engine not ready'));return false}
  if(!r.ok){notify(r.msg);return false}
  corr.edits.push(r.msg);notify('⚑ '+r.msg);return true;
+}
+function corrUndoTo(i){
+ corrSyncNote();
+ const r=frame?.contentWindow?.royalEngine?.correct?.({kind:'undoTo',index:i});
+ if(!r){notify(tr('引擎未就緒','Engine not ready'));return}
+ if(!r.ok){notify(r.msg);return}
+ if(r.manualUndone)corr.edits=corr.edits.slice(0,Math.max(0,corr.edits.length-r.manualUndone));
+ notify('↩️ '+r.msg);correctOpen();
 }
 function corrUndo(all){
  corrSyncNote();
