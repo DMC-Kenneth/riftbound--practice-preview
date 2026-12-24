@@ -3,27 +3,34 @@
    史詩管弦電子風：弦樂墊＋鋼琴琶音＋低鼓，D 小調進行；音效全合成。
    用戶第一次撳掣先啟動（跟手機 autoplay 規則），頂欄／主頁可調音量或靜音。 */
 let auCtx=null,auMaster=null,auMusic=null,auSfx=null,auVerb=null,auNoiseBuf=null;
-let auVol=1; try {const saved=localStorage.getItem("arcane-royal:audio:v1");if(["0","1","2"].includes(saved))auVol=Number(saved)}catch(e){}
-let auStep=0,auNextT=0,auTimer=null,auIntensity=0.45;
-const AU_VOL=[0,0.42,0.80];
+let auMusicVol=0.35,auSfxVol=0.55;
+try{const saved=JSON.parse(localStorage.getItem("arcane-royal:audio:v2")||"null");
+ if(saved&&isFinite(saved.music)&&isFinite(saved.sfx)){auMusicVol=Math.min(1,Math.max(0,saved.music));auSfxVol=Math.min(1,Math.max(0,saved.sfx))}
+ else{const old=localStorage.getItem("arcane-royal:audio:v1");if(old==="0"){auMusicVol=0;auSfxVol=0}else if(old==="2"){auMusicVol=0.7;auSfxVol=0.9}}}catch(e){}
+let auStep=0,auNextT=0,auTimer=null,auIntensity=0.45,auVerbGain=null;
+function auApply(){if(!auCtx)return;const t=auCtx.currentTime;
+ if(auMusic)auMusic.gain.setTargetAtTime(auMusicVol,t,.03);
+ if(auSfx)auSfx.gain.setTargetAtTime(auSfxVol*0.9,t,.03);
+ if(auVerbGain)auVerbGain.gain.setTargetAtTime(0.5*Math.max(auMusicVol,auSfxVol),t,.03)}
+function auSave(){try{localStorage.setItem("arcane-royal:audio:v2",JSON.stringify({music:auMusicVol,sfx:auSfxVol}))}catch(e){}}
 function auInit(){
  if(auCtx){if(auCtx.state!=="running"&&!document.hidden)auCtx.resume().catch(()=>{});return true}
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   auCtx=new AC();
-  auMaster=auCtx.createGain();auMaster.gain.value=AU_VOL[auVol];
+  auMaster=auCtx.createGain();auMaster.gain.value=0.85;
   const comp=auCtx.createDynamicsCompressor();
   auMaster.connect(comp);comp.connect(auCtx.destination);
-  auMusic=auCtx.createGain();auMusic.gain.value=0.5;auMusic.connect(auMaster);
-  auSfx=auCtx.createGain();auSfx.gain.value=0.9;auSfx.connect(auMaster);
+  auMusic=auCtx.createGain();auMusic.gain.value=auMusicVol;auMusic.connect(auMaster);
+  auSfx=auCtx.createGain();auSfx.gain.value=auSfxVol*0.9;auSfx.connect(auMaster);
   /* 生成式混響 */
   auVerb=auCtx.createConvolver();
   const len=Math.floor(auCtx.sampleRate*2.2),imp=auCtx.createBuffer(2,len,auCtx.sampleRate);
   for(let ch=0;ch<2;ch++){const d=imp.getChannelData(ch);
    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
   auVerb.buffer=imp;
-  const verbGain=auCtx.createGain();verbGain.gain.value=0.5;
-  auVerb.connect(verbGain);verbGain.connect(auMaster);
+  auVerbGain=auCtx.createGain();auVerbGain.gain.value=0.5*Math.max(auMusicVol,auSfxVol);
+  auVerb.connect(auVerbGain);auVerbGain.connect(auMaster);
   auNoiseBuf=auCtx.createBuffer(1,auCtx.sampleRate,auCtx.sampleRate);
   const nd=auNoiseBuf.getChannelData(0);
   for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -59,7 +66,7 @@ const AU_CHORDS=[
  {root:87.31,pad:[174.61,220,261.63,349.23],arp:[349.23,440,523.25,698.46,523.25,440]},
  {root:65.41,pad:[130.81,164.81,196,261.63],arp:[261.63,329.63,392,523.25,392,329.63]}];
 function auSchedule(){
- if(!auCtx||auVol===0||auCtx.state!=="running"||document.hidden){if(auCtx)auNextT=Math.max(auNextT,auCtx.currentTime+0.05);return}
+ if(!auCtx||auMusicVol===0||auCtx.state!=="running"||document.hidden){if(auCtx)auNextT=Math.max(auNextT,auCtx.currentTime+0.05);return}
  if(auNextT<auCtx.currentTime-0.3)auNextT=auCtx.currentTime+0.04;
  const spb=60/92/2; /* 八分音符 */
  while(auNextT<auCtx.currentTime+0.28){
@@ -99,7 +106,7 @@ function auSchedule(){
 }
 /* 音效 */
 function sfx(name){
- if(auVol===0||!auCtx||auCtx.state!=="running")return;
+ if(auSfxVol===0||!auCtx||auCtx.state!=="running")return;
  const t=auCtx.currentTime+0.01;
  try{
   if(name==="click"){auTone(1250,t,0.07,"triangle",0.06,900,null,0.15);
@@ -152,17 +159,20 @@ function sfx(name){
    auTone(73.42,t+0.9,1.6,"sine",0.16,55,null,0.6)}
  }catch(e){}}
 
-function changeVolume(n){
- auVol=n;try{localStorage.setItem("arcane-royal:audio:v1",String(n))}catch(e){}
- if(n)auInit();if(auCtx&&auMaster)auMaster.gain.setTargetAtTime(AU_VOL[n],auCtx.currentTime,.035);
-}
-window.royalAudio={unlock:auInit,play:sfx,battle(on){auInit();auIntensity=on?.8:.35},level:()=>auVol,set:changeVolume};
+function setChannelVol(kind,v){v=Math.min(1,Math.max(0,Number(v)||0));
+ if(kind==="music")auMusicVol=v;else auSfxVol=v;auSave();if(v)auInit();auApply()}
+window.royalAudio={unlock:auInit,play:sfx,battle(on){auInit();auIntensity=on?.8:.35},
+ music:()=>auMusicVol,sfxVol:()=>auSfxVol,setMusic:v=>setChannelVol("music",v),setSfx:v=>setChannelVol("sfx",v)};
 document.addEventListener("pointerdown",e=>{auInit();if(e.target.closest?.("button"))sfx("click")},{capture:true,passive:true});
 document.addEventListener("keydown",()=>auInit(),{capture:true});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)auCtx?.suspend().catch(()=>{});else if(auVol)auInit()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)auCtx?.suspend().catch(()=>{});else if(auMusicVol||auSfxVol)auInit()});
+window.auVolInput=function(kind,el){const v=Number(el.value)/100;setChannelVol(kind,v);
+ el.style.setProperty("--fill",el.value+"%");const out=el.closest(".vol-row")?.querySelector(".vol-pct");if(out)out.textContent=el.value+"%"};
 window.audioSettings=function(inBattle=false){
- const current=auVol;
- sheet(tr("音樂及音效","Music & sound"),'<div class="audio-choices">'+[0,1,2].map(n=>btn(([tr("靜音","Mute"),tr("低音量","Low"),tr("高音量","High")][n])+(n===current?' ✓':''),`royalAudio.set(${n});royalAudio.play('click');audioSettings(${inBattle})`,n===current?'gold':'')).join('')+'</div>'+btn(tr("返回","Back"),inBattle?'menu()':'settings()'));
+ const row=(kind,label,icon,val)=>'<div class="vol-row"><div class="vol-head"><span>'+icon+' '+label+'</span><b class="vol-pct">'+Math.round(val*100)+'%</b></div>'
+  +'<input class="vol-bar" type="range" min="0" max="100" step="1" value="'+Math.round(val*100)+'" style="--fill:'+Math.round(val*100)+'%" aria-label="'+label+'" oninput="auVolInput(\''+kind+'\',this)" onchange="royalAudio.play(\'click\')"></div>';
+ sheet(tr("音樂及音效","Music & sound"),
+  row("music",tr("音樂","Music"),"🎵",auMusicVol)+row("sfx",tr("音效","Sound effects"),"🔊",auSfxVol)
+  +btn(tr("返回","Back"),inBattle?'menu()':'settings()'));
 };
-
 })();

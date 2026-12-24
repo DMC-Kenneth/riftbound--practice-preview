@@ -172,8 +172,15 @@ body.match.portrait-match #hud .feed span{
 #hud .portrait-rack .gold-rack{max-width:52px}
 #hud .portrait-rack:has(.gold-rack) .rune-info small{display:none}
 
-.audio-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 18px}
-.audio-choices button{min-width:0;padding:8px 4px}
+.vol-row{margin:6px 2px 20px}
+.vol-head{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font-weight:700}
+.vol-pct{color:var(--g,#f0d79a);font-variant-numeric:tabular-nums}
+.vol-bar{-webkit-appearance:none;appearance:none;width:100%;height:44px;border-radius:22px;outline:none;cursor:pointer;touch-action:none;
+ background:linear-gradient(90deg,#e8c877 var(--fill,50%),rgba(255,255,255,.16) var(--fill,50%));
+ box-shadow:inset 0 0 0 1px rgba(240,215,154,.35),0 4px 14px rgba(0,0,0,.35)}
+.vol-bar::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:38px;height:38px;border-radius:50%;background:#fff8ea;border:none;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.vol-bar::-moz-range-thumb{width:38px;height:38px;border-radius:50%;background:#fff8ea;border:none;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.vol-bar::-moz-range-track{height:44px;border-radius:22px;background:transparent}
 .piece.hidden-flip{outline:2px solid #f0d79a;outline-offset:2px;box-shadow:0 0 18px rgba(240,215,154,.85);animation:hiddenFlipPulse 1.2s ease-in-out infinite}@keyframes hiddenFlipPulse{50%{box-shadow:0 0 28px rgba(240,215,154,1)}}
 .hold-zoom{position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(3,10,18,.82);pointer-events:none}.hold-zoom img{width:min(82vw,340px);max-height:76dvh;object-fit:contain;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 0 2px rgba(240,215,154,.8)}.hold-zoom span{color:#f3e9d4;font-weight:800;font-size:15px}
 /* 裝備顯示：單位底部裝備縮圖列（逐件，連戰力加成），唔遮戰力徽章 */
