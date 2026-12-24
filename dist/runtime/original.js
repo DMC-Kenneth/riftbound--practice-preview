@@ -3472,10 +3472,26 @@ function drawCard(p,silent){
  if(p.drawnThisTurn===2&&p.gear.some(g=>g.cardId==="unl074")&&!p.jewelDone){p.jewelDone=true;
   G.pendingTriggers=G.pendingTriggers||[];G.pendingTriggers.push({type:"jewel",pi:G.players.indexOf(p)})}
  return id}
+async function weaponmasterPrompt(pi,u){const p=P(pi);
+ const gs=p.gear.filter(g=>isEquipment(CARDS[g.cardId]));
+ if(!gs.length)return;
+ if(p.isAI){ /* AI：有未裝備嘅裝備先裝，唔搶已裝喺其他單位嘅 */
+  const g=gs.find(g=>!g.attached);if(!g)return;
+  const cost=EQUIP_COST[g.cardId]||[0,"any"];
+  if(canPay(p,cost[0],0,cost[1])){await pay(p,cost[0],0,cost[1]);await attachGear(pi,g,u,true)}
+  return}
+ if(!await askYes(pi,"武器大師",`將一件裝備以少1符能裝備到「${unitName(u)}」？（可以唔用，之後自行付符能裝備）`))return;
+ const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"武器大師：揀裝備");
+ if(!x)return;
+ const cost=EQUIP_COST[x.g.cardId]||[0,"any"];
+ if(canPay(p,cost[0],0,cost[1])){await pay(p,cost[0],0,cost[1]);await attachGear(pi,x.g,u,true)}
+ else log("武器大師：能量唔夠，冇裝備。")}
 async function flushPendingTriggers(){if(!G||!G.pendingTriggers)return;
  while(G.pendingTriggers.length){const t=G.pendingTriggers.shift();
   if(t.type==="jewel"){const u=await chooseUnit(t.pi,x=>x.owner===t.pi,"冰封寶石：本回合抽第二張牌，令友方單位本回合戰力+2");
    if(u)await tempMight(t.pi,u,2)}
+  if(t.type==="weaponmaster"){const u=unitByUid(t.uid);
+   if(u&&u.owner===t.pi)await weaponmasterPrompt(t.pi,u)}
   if(t.type==="zilean"&&await askYes(t.pi,"極靈・時間魔法師","額外打出該衍生物單位的一名複製體？（每回合一次）",true)){
    const conf={recruit:{n:"侍從",m:1},sprite:{n:"精靈",m:3},mech:{n:"機甲",m:3},sand:{n:"沙兵",m:2},bird:{n:"戰鷹",m:1}}[t.kind];
    P(t.pi).units.push({uid:uidSeq++,cardId:"token",token:t.kind,tokenName:conf.n,tokenMight:conf.m,owner:t.pi,loc:t.loc,ready:t.ready,damage:0,buffs:0,temp:0,equip:0,stunned:false,temporary:t.temporary,zileanCopy:true});
@@ -3662,9 +3678,10 @@ function spawnToken(pi,kind,loc,ready){const conf={recruit:{n:"侍從",m:1},spri
  if(zil&&kind!=="reflection"&&!u.zileanCopy){zil.zileanUsed=true;
   G.pendingTriggers=G.pendingTriggers||[];
   G.pendingTriggers.push({type:"zilean",pi,kind,loc,ready:u.ready,temporary:u.temporary})}
- if(kind==="sand"&&P(pi).legend.id==="azir"){const g=P(pi).gear.find(g=>isEquipment(CARDS[g.cardId]));
-  if(g){const cost=EQUIP_COST[g.cardId]||[0,"any"];
-   if(canPay(P(pi),cost[0],0,cost[1])){payNow(P(pi),cost[0],0,cost[1]);attachGear(pi,g,u,true)}}}
+ if(kind==="sand"&&P(pi).legend.id==="azir"&&P(pi).gear.some(g=>isEquipment(CARDS[g.cardId]))){
+  /* 沙兵有武器大師：係「可以」裝備，俾玩家揀用唔用，唔自動裝 */
+  G.pendingTriggers=G.pendingTriggers||[];
+  G.pendingTriggers.push({type:"weaponmaster",pi,uid:u.uid})}
  return u}
 /* ===== 潛能怒放：經驗 / 等級 / 預知 / 動物標籤 ===== */
 function gainXP(pi,n){const p=P(pi);p.xp=(p.xp||0)+n;p.xpGainedThisTurn=true;
@@ -4010,13 +4027,7 @@ async function onPlayUnit(pi,u,opts){opts=opts||{};const p=P(pi),card=CARDS[u.ca
  if(legionTriggered(p))await execOps(pi,fxOps(card,"playL"),u);
  if(isLegionCard(card)&&!legionTriggered(p))log(`「${card.zh}」軍團未觸發：本回合未打過其他卡牌（先打另一張牌再打佢先有軍團效果，暗藏唔計）。`);
  if(FULL_PLAY[card.id])await FULL_PLAY[card.id](pi,u,opts);
- if(fx.includes("weaponmaster")||(u.token==="sand"&&p.legend.id==="azir")){
-  const gs=p.gear.filter(g=>isEquipment(CARDS[g.cardId]));
-  if(gs.length&&await askYes(pi,"武器大師","將一件裝備以少1符能裝備到此單位？")){
-   const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"武器大師：揀裝備");
-   if(x){const cost=EQUIP_COST[x.g.cardId]||[0,card.domains[0]];
-    const pw=Math.max(0,1-1);
-    if(canPay(p,cost[0],pw,cost[1])){await pay(p,cost[0],pw,cost[1]);await attachGear(pi,x.g,u,true)}}}}
+ if(fx.includes("weaponmaster"))await weaponmasterPrompt(pi,u);
  if(p.legend.id==="volibear"&&p.legendReady&&isMighty(u)){p.legendReady=false;channel(p,1,true);log("弗力貝爾傳奇：打出威猛單位，休眠導引1張符文。")}}
 /* ===== 通用效果（全卡池） ===== */
 function fxOps(card,prefix){return card.fx.filter(f=>f.startsWith(prefix+":")).map(f=>f.slice(prefix.length+1))}
@@ -6774,7 +6785,7 @@ async function hideCard(pi,cardId,opts){opts=opts||{};const p=P(pi);if(G.over||!
 const LEGEND_ACTIVE=["viktor","lee","yasuo","missfortune","kaisa","ornn","jax","azir","teemo","darius","ezreal","pyke","lillia","diana","khazix","poppy"];
 async function legendAbility(pi){const p=P(pi),lid=p.legend.id;
  if(!p.legendReady)return false;
- const done=async()=>{render();await playCutscene({kind:"legend",kindLabel:"傳奇異能",title:p.legend.zh,
+ const done=async()=>{await flushPendingTriggers();render();await playCutscene({kind:"legend",kindLabel:"傳奇異能",title:p.legend.zh,
   subtitle:(whoOf(p))+"發動傳奇異能",left:[csLegendFig(pi)],right:[],duration:1800,result:p.legend.style});return true};
  if(lid==="viktor"&&canPay(p,1,0,"any")){await pay(p,1,0,"any");p.legendReady=false;spawnToken(pi,"recruit","base");return done()}
  if(lid==="lee"&&canPay(p,1,0,"any")&&p.units.length){
