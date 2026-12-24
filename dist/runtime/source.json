@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "912051a9e7e90498d64e959cf3173ad3d21c786a9acc51f74c3affbe56d982d8",
+  "runtime_sha256": "452dd4f018d789245f1e6985bfccc675f77e8736c3c66756333eaf4f6fd0928e",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -19,6 +19,7 @@
     "falling-star-icathian-rain-multi-hit-same-target",
     "anson-no-legal-target-spell-gate",
     "kaisa-ornn-legend-power-payment-prompt",
-    "combat-simultaneous-death-cleanup-467-468"
+    "combat-simultaneous-death-cleanup-467-468",
+    "ai-main-buff-spell-and-charm-targeting-scuttle-reveal-popup"
   ]
 }
