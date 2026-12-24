@@ -312,7 +312,7 @@ window.royalEngine={
     busy=true;result=Promise.resolve(playHidden(0,bf,id)).finally(()=>{busy=false;render()});break}
   }
   Promise.resolve(result).then(()=>{
-   if(undoSnap&&G&&G.log.length!==undoSnap.logLen){const lines=G.log.slice(undoSnap.logLen).map(text).filter(Boolean);if(lines.length)undoSnap.label=lines.join('；');corrUndoStack.push(undoSnap);if(corrUndoStack.length>50)corrUndoStack.shift();emit()}
+   if(undoSnap&&G&&G.log.length!==undoSnap.logLen){const lines=G.log.slice(0,G.log.length-undoSnap.logLen).slice().reverse().map(x=>String(x).replace(/<[^>]*>/g,''));if(lines.length)undoSnap.label=lines.join('；');corrUndoStack.push(undoSnap);if(corrUndoStack.length>50)corrUndoStack.shift();emit()}
   }).catch(e=>{console.error(e);host()?.error(window,e.message)});emit();
  }
 };
