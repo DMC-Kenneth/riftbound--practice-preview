@@ -3565,7 +3565,7 @@ function payNow(p,energy,power,domain,goldCount=0){
  while(pw>0&&goldCount>0&&p.gold>0){spendGold(p);pw--;goldCount--}
  const cand=p.runes.filter(r=>domain==="any"||r.domain===domain).sort((a,b)=>(a.ready?1:0)-(b.ready?1:0));
  let recycled=0;
- for(const r of cand){if(pw<=0)break;p.runes.splice(p.runes.indexOf(r),1);p.runeDeck.unshift(r.domain);pw--;recycled++;p.spentPowerThisTurn++}
+ for(const r of cand){if(pw<=0)break;if(r.ready){p.energyPool=(p.energyPool||0)+1;log(`回收活躍符文，先產生1能量（能量池 ${p.energyPool}）。`)}p.runes.splice(p.runes.indexOf(r),1);p.runeDeck.unshift(r.domain);pw--;recycled++;p.spentPowerThisTurn++}
  while(pw>0&&p.gold>0){spendGold(p);pw--}
  if(recycled&&p.legend.id==="sivir"&&p.legendReady){p.legendReady=false;addGold(G.players.indexOf(p),1);log("希維爾傳奇：回收符文，休眠打出金幣。")}}
 function cardCost(p,card,opts){opts=opts||{};let e=card.energy;const fx=card.fx;const pi=G?G.players.indexOf(p):0;
@@ -3611,11 +3611,13 @@ function krakenBuffsAvailable(p){return p.units.reduce((s,u)=>s+(u.buffs||0),0)}
 function minPowerCost(p,card,opts){let pw=cardPowerCost(p,card,opts);
  if(card.fx.includes("krakenBuffPowerCost"))pw=Math.max(0,pw-Math.min(pw,krakenBuffsAvailable(p)));
  return pw}
+const SEAL_DOMAINS={ogn040:"Fury",ogn081:"Calm",ogn120:"Mind",ogn163:"Body",ogn204:"Chaos",ogn245:"Order"};
+function sealFor(p,domain){return p.gear.find(g=>g.ready&&SEAL_DOMAINS[g.cardId]&&(domain==="any"||SEAL_DOMAINS[g.cardId]===domain))}
 function legendPowerFor(p,card){return p.legendReady&&((card.type==="spell"&&p.legend.id==="kaisa")||(card.type==="gear"&&p.legend.id==="ornn"))?1:0}
 function canAffordCard(p,card,opts){const prev=p._payPurpose;p._payPurpose=card.type;
  const poolKey=card.type==="spell"?"powerPoolSpell":card.type==="gear"?"powerPoolGear":null;
  if(poolKey&&legendPowerFor(p,card))p[poolKey]=(p[poolKey]||0)+1;
- let ok=canPay(p,cardCost(p,card,opts),minPowerCost(p,card,opts),powerDomain(card));
+ let ok=canPay(p,cardCost(p,card,opts),Math.max(0,minPowerCost(p,card,opts)-(sealFor(p,powerDomain(card))?1:0)),powerDomain(card));
  if(poolKey&&legendPowerFor(p,card))p[poolKey]--;
  if(!ok&&card.id==="unl089"&&p.spentSpell4ThisTurn)ok=canPay(p,card.energy,card.power,"Mind");
  p._payPurpose=prev;return ok}
@@ -4402,7 +4404,7 @@ async function teemoStrategist(pi,u){if(typeof u.loc!=="number")return;const p=P
  recycleToBottom(pi,ids);await onRecycle(pi,ids.length);
  for(let i=0;i<n;i++){const t=await chooseUnit(pi,x=>x.owner!==pi&&sameLocation(x,u),"提摩：對此處敵方單位造成1傷");
   if(t)await dealDamage(t,1,pi,true);else break}}
-async function ornnLook(pi){const p=P(pi);const ids=await lookTop(pi,4);
+async function ornnLook(pi){const p=P(pi);const ids=await lookTop(pi,4);log(`鄂爾・鐵匠：睇牌堆頂${ids.length}張（${ids.map(id=>CARDS[id].zh).join("、")}）。`);
  const gears=ids.filter(id=>CARDS[id].type==="gear");
  let pick=null;
  if(gears.length)pick=await chooseCardId(pi,gears,"鄂爾：可展示並抽取其中一件裝備",true);
@@ -5547,7 +5549,7 @@ Object.assign(FULL_ACT,{
  unl030:{label:"2能量+狂怒符能：本回合戰力翻倍",unit:true,can:(pi,u)=>canPay(P(pi),2,1,"Fury"),
   run:async(pi,u)=>{await pay(P(pi),2,1,"Fury");u.temp=(u.temp||0)+might(u);
    log(`菲艾・火爆鐵拳戰力翻倍（現 ${might(u)}）。`)}},
- unl045:{label:"休眠友方單位+此裝備：移動另一單位",can:(pi,g)=>g.ready&&P(pi).units.length>=2,
+ unl045:{label:"休眠友方單位+此裝備：移動另一單位",gearNoExhaust:true,can:(pi,g)=>g.ready&&P(pi).units.some(x=>x.ready)&&P(pi).units.length>=2,
   run:async(pi,g)=>{const a=await chooseUnit(pi,x=>x.owner===pi&&x.ready,"路標：休眠友方單位");
    if(!a)return;a.ready=false;g.ready=false;
    const b=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==a.uid,"被遺忘的路標：將另一名單位移動到休眠單位所在位置");
@@ -6627,6 +6629,9 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
  if(power>poolPower(p,domain)&&legendPowerFor(p,card)){
   const use=p.isAI?true:await askYes(pi,p.legend.zh,`休眠傳奇產生任意符能，支付「${card.zh}」其中1符能，唔使回收符文？`,true);
   if(use)await legendAbility(pi)}
+ if(power>poolPower(p,domain)){const seal=sealFor(p,domain);
+  if(seal){const use=p.isAI?true:await askYes(pi,CARDS[seal.cardId].zh,`休眠「${CARDS[seal.cardId].zh}」以【反應】產生${DOM[SEAL_DOMAINS[seal.cardId]]}符能，支付「${card.zh}」其中1符能，唔使回收符文？`,true);
+   if(use)await useGearAbility(pi,seal)}}
  if(!canPay(p,energy,power,domain)){
   /* 海怪獵人打唔出：退還已消耗增益（連妖精龍金幣一併還原），唔可以白白蝕增益 */
   if(krakenSpent.length){krakenSpent.forEach(u=>{if(unitByUid(u.uid))u.buffs++});
@@ -7374,7 +7379,9 @@ window.useLegend=async function(pi){if(onlineGuest()){onlineSend({t:"intent",act
 window.equip=async function(gi,pi){if(onlineGuest()){onlineSend({t:"intent",act:"equip",gi});return}
  pi=pi||0;if(busy||G.turn!==pi||G.phase!=="main")return;busy=true;try{await equipGear(pi,P(pi).gear[gi],false)}finally{busy=false;render()}};
 window.gearAbility=async function(gi,pi){if(onlineGuest()){onlineSend({t:"intent",act:"gearAbility",gi});return}
- pi=pi||0;if(busy||G.turn!==pi||G.phase!=="main")return;const p=P(pi),g=p.gear[gi];
+ pi=pi||0;const p=P(pi),g=p.gear[gi];
+ const reactionSeal=g&&SEAL_DOMAINS[g.cardId];
+ if(busy||(!reactionSeal&&(G.turn!==pi||G.phase!=="main")))return;
  if(!g)return;busy=true;try{await runCancelable(pi,CARDS[g.cardId].zh+"異能",()=>useGearAbility(pi,g))}finally{busy=false;render()}};
 async function useGearAbility(pi,g){const p=P(pi),card=CARDS[g.cardId];
  const seals={ogn040:"Fury",ogn081:"Calm",ogn120:"Mind",ogn163:"Body",ogn204:"Chaos",ogn245:"Order"};
