@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "465b8a1ca1a7d5398c540991556ba171ad2cf9625f5054b95f5cf1bdd2a504c9",
+  "runtime_sha256": "8564409d7a9b6ccfbaa623203f02cfa4b209a88e18f4c195816564dcfff7ccf8",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -25,6 +25,7 @@
     "signpost-seal-reaction-ornn-ready-rune-energy",
     "tutorial-progress-reset-v3",
     "battlefield-hold-logs",
-    "riposte-target-choice"
+    "riposte-target-choice",
+    "ai-combat-damage-assignment-lethal-first"
   ]
 }
