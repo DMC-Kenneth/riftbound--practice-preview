@@ -1,7 +1,6 @@
 /* GitHub Pages release integration. The original v1.3 loader and its storage
    are preserved verbatim in legacy.html; import copies, never modify old keys. */
 const CLASSIC_KEYS=['fu-wen-zhan-chang-lian-xi:my-decks:v1','riftbound-practice:user-decks','riftbound:userDecks','fu-wen-zhan-chang-lian-xi:userDecks'];
-function openClassic(){location.assign(new URL('../legacy.html',document.baseURI).href)}
 function classicPayload(raw){
  try{const r=typeof raw==='string'?JSON.parse(raw):raw;
   return Array.isArray(r)?{decks:r,savedAt:0}:Array.isArray(r?.decks)?r:null;
