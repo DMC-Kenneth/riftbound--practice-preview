@@ -206,7 +206,18 @@ window.royalEngine={
    const undone=op.kind==='undoAll'?corrUndoStack.length:op.kind==='undoTo'?corrUndoStack.length-op.index:1;
    const manualUndone=corrUndoStack.slice(corrUndoStack.length-undone).filter(x=>x.kind==='manual').length;
    corrUndoStack=corrUndoStack.slice(0,corrUndoStack.length-undone);
-   G=snap.g;uidSeq=snap.uidSeq;selectedUnits.clear();targetMode=null;
+   /* 原地還原，唔可以換 G 物件：回合迴圈用 G!==game 判斷對局係咪已被取代，
+      換咗物件會令迴圈以為開咗新局而停，遊戲就凍結。遞迴合併保留物件身份，
+      takeTurn 拎住嘅 player 引用都唔會變舊。 */
+   const restore=(t,src)=>{
+    if(src instanceof Set){t.clear();src.forEach(v=>t.add(v));return t}
+    if(Array.isArray(src)){t.length=src.length;
+     src.forEach((v,i)=>{t[i]=(v&&typeof v==='object'&&t[i]&&typeof t[i]==='object'&&Array.isArray(v)===Array.isArray(t[i])&&!(v instanceof Set))?restore(t[i],v):structuredClone(v)});return t}
+    for(const k of Object.keys(t))if(!(k in src))delete t[k];
+    for(const k of Object.keys(src)){const v=src[k];
+     t[k]=(v&&typeof v==='object'&&t[k]&&typeof t[k]==='object'&&Array.isArray(v)===Array.isArray(t[k]))?restore(t[k],v):structuredClone(v)}
+    return t};
+   restore(G,snap.g);uidSeq=snap.uidSeq;selectedUnits.clear();targetMode=null;
    const msg='已回退'+undone+'步'+(snap.label?'（'+snap.label+'）':'');
    log('【手動糾正】'+msg+'（剩 '+corrUndoStack.length+' 步可回退）。');
    render();emit();

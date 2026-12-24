@@ -69,7 +69,7 @@ for(const s of ['startOnlineHost','startOnlineGuest','beginOnlineMatch',
  'onlineMsg','onOnlineMsg','onlineGuest()','concedeOnline'])
  assert(bridge.includes(s),'bridge.js has '+s);
 assert(fs.readFileSync('dist/runtime/index.html','utf8')
- .includes('bridge.js?rev=undostep2'));
+ .includes('bridge.js?rev=undofix1'));
 /* 規則引擎本體冇改（hash 由 check.js 主體驗證），連線沿用舊狀態機 */
 const runtime=fs.readFileSync('dist/runtime/original.js','utf8');
 for(const s of ['function buildSnapshot','function applySnapshot',
