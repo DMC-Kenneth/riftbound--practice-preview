@@ -112,3 +112,4 @@ require('./scripts/check-correction-mode.cjs')
 
 require('./scripts/check-ai-spell-reports.cjs')
 require('./scripts/check-player-reports-2.cjs')
+require('./scripts/check-riposte.cjs')

@@ -65,12 +65,15 @@ function startBattle(opts=null){
  if(opts&&opts.tutorial!=null){const yi=DECKS.findIndex(d=>d.id==='masteryi'),ga=DECKS.findIndex(d=>d.id==='garen');if(yi>=0)me=yi;if(ga>=0)foe=ga}
  const a=record(me),b=record(foe);
  if(!opts?.tutorial&&opts?.tutorial!==0&&!opts?.online&&[a,b].some(d=>!d||validateDeck(d).length||!deckInEnv(d,formatEnv))){notify(tr('請先完成牌組驗證','Complete deck validation first'));return}
+ {const prev=window.__statGame;if(prev&&prev.started&&!prev.finished&&!prev.abandoned)window.royalStats?.('game_abandon',prev.mode);
+  window.__statGame={mode:opts?.online?'online':(opts&&opts.tutorial!=null?'tutorial':'ai'),started:false,finished:false,abandoned:false}}
  window.royalAudio?.battle(true);cancelOpeningHand();resetRuneBurns();++seq;frame?.remove();frame=null;game=previous=null;selected=-1;starting=true;closeSheet();lobby.hidden=true;document.body.classList.add('match');battle.hidden=false;lastSize='';resize();init3D();
  pieces.innerHTML='';hud.innerHTML='<div class="engine-loading"><b>'+tr('準備戰場','Preparing arena')+'</b><small>'+(opts?.online?tr('連線對戰載入中','Loading online duel'):tr('載入原版規則及 AI','Loading original rules and AI'))+'</small></div><div class="loading-exit">'+btn(tr('返回','Back'),'leave()')+'</div>';
  let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='runtime/index.html?rev=correct1';battle.append(f);
  const token=seq;setTimeout(()=>{if(seq===token&&starting)notify(tr('載入需時，請稍候或返回重試','Loading is taking longer; wait or retry'))},12000);
 }
 function leave(){
+ {const g=window.__statGame;if(g&&g.started&&!g.finished&&!g.abandoned){g.abandoned=true;window.royalStats?.('game_abandon',g.mode)}window.__statGame=null}
  if(battleOpts?.online&&typeof netBattleLeft==='function')netBattleLeft();
  guideIdx=null;battle.querySelector('.guide-coach')?.remove();
  window.royalAudio?.battle(false);cancelOpeningHand();resetRuneBurns();++seq;starting=false;frame?.remove();frame=null;cancelDrag();closeSheet();game=previous=null;selected=-1;battle.hidden=true;window.royalInput?.('hide');document.body.classList.remove('match','portrait-match');lastSize='';lobby.hidden=false;
@@ -80,8 +83,8 @@ window.royalRuntime={
  sound(w,name){if(validFrame(w))window.royalAudio?.play(name)},
  mulligan(w,data){return showOpeningHand(w,data)},
  finishMulligan(w,ids){return finishOpeningHand(w,ids)},
- ready(w){if(!validFrame(w))return;starting=false;if(battleOpts&&battleOpts.online&&typeof netEngineReady==='function')netEngineReady(w);else if(battleOpts&&battleOpts.tutorial!=null)w.royalEngine.startTutorial(battleOpts.tutorial,{env:formatEnv,name:username,en,bypass:!!battleOpts.bypass});else w.royalEngine.start({me:record(me),foe:record(foe),env:formatEnv,difficulty:['easy','normal','hard'][diff],name:username,en})},
- state(w,g){if(!validFrame(w))return;const old=game,rects=new Map([...pieces.querySelectorAll('[data-uid]')].map(n=>[n.dataset.uid,n.getBoundingClientRect()]));collectRuneBurns(old,g);if(g.over&&!old?.over)window.royalAudio?.play(g.winner===0?"victory":"defeat");game=g;if(selected>=g.players[0].hand.length||old&&old.players[0].hand[selected]?.id!==g.players[0].hand[selected]?.id||!g.canAct)selected=-1;paint();sync3DState();animateUnits(old,g,rects);previous=old},
+ ready(w){if(!validFrame(w))return;starting=false;{const g=window.__statGame;if(g&&!g.started){g.started=true;window.royalStats?.('game_start',g.mode)}}if(battleOpts&&battleOpts.online&&typeof netEngineReady==='function')netEngineReady(w);else if(battleOpts&&battleOpts.tutorial!=null)w.royalEngine.startTutorial(battleOpts.tutorial,{env:formatEnv,name:username,en,bypass:!!battleOpts.bypass});else w.royalEngine.start({me:record(me),foe:record(foe),env:formatEnv,difficulty:['easy','normal','hard'][diff],name:username,en})},
+ state(w,g){if(!validFrame(w))return;const old=game,rects=new Map([...pieces.querySelectorAll('[data-uid]')].map(n=>[n.dataset.uid,n.getBoundingClientRect()]));collectRuneBurns(old,g);if(g.over&&!old?.over){window.royalAudio?.play(g.winner===0?"victory":"defeat");const sg=window.__statGame;if(sg&&sg.started&&!sg.finished){sg.finished=true;window.royalStats?.('game_finish',sg.mode)}}game=g;if(selected>=g.players[0].hand.length||old&&old.players[0].hand[selected]?.id!==g.players[0].hand[selected]?.id||!g.canAct)selected=-1;paint();sync3DState();animateUnits(old,g,rects);previous=old},
  prompt(w,on,kind){if(!validFrame(w))return;frame.classList.toggle('prompting',on);frame.dataset.promptKind=on?(kind||''):'';frame.setAttribute('aria-hidden',String(!on));if(on){cancelDrag();closeSheet()}if(window.guidePaint)guidePaint()},
  toast(w,msg){if(validFrame(w))notify(msg)},
  exit(w){if(!validFrame(w))return;const wasTut=battleOpts&&battleOpts.tutorial!=null,wasOnline=battleOpts&&battleOpts.online;if(wasOnline&&typeof netAfterMatchToLobby==='function')netAfterMatchToLobby();leave();if(wasTut)go('learn');else if(wasOnline)go('online')},

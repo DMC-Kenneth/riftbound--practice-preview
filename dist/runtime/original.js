@@ -5780,7 +5780,8 @@ async function castSpell(pi,cardId,opts){opts=opts||{};const p=P(pi),card=CARDS[
 function isCounterSpell(id,card,oi){const c=CARDS[id],o=P(oi);
  if(id==="unl106")return o.units.some(u=>typeof u.loc==="number")&&
   (spellNeedsTarget(card)||!!FULL_SPELL[card.id]);
- return c.fx.includes("counterAny")||c.fx.includes("riposte")||id==="ogn080"||id==="sfd045"||id==="sfd136"||
+ if(c.fx.includes("riposte"))return o.units.length>0;
+ return c.fx.includes("counterAny")||id==="ogn080"||id==="sfd045"||id==="sfd136"||
   (c.fx.includes("counterSmall")&&card.energy<=4&&card.power<=1)}
 function reactionTargetOk(pi,id){const c=CARDS[id],fx=c.fx;
  const units=allUnits(),mine=units.filter(u=>u.owner===pi),
@@ -5883,7 +5884,11 @@ async function resolveCounter(pi,card,choice,fromHidden){const oi=opp(pi),o=P(oi
  const cc=CARDS[choice];
  const counterFromRect=playFromRect(oi,choice,
   fromHidden?{fromHidden:true,bf:fromHidden.bf}:{});
- let unl106Target=null;
+ let unl106Target=null,riposteTarget=null;
+ if(cc.fx.includes("riposte")){
+  riposteTarget=await chooseUnit(oi,x=>x.owner===oi,
+   `反擊：選擇友方單位，本回合戰力+${card.energy}（被反制法術嘅能量費用）`,{spell:true});
+  if(!riposteTarget){log("反擊：無選擇友方單位，唔反制，法術照常結算。未收任何費用。");return false}}
  if(choice==="unl106"){
   unl106Target=await chooseUnit(oi,x=>x.owner===oi&&typeof x.loc==="number","擊退：選擇戰場上一名友方單位");
   if(!unl106Target){log("擊退：無選擇友方單位，唔反制，法術照常結算。未收任何費用。");return false}}
@@ -5895,7 +5900,7 @@ async function resolveCounter(pi,card,choice,fromHidden){const oi=opp(pi),o=P(oi
  broadcastPlayFx(oi,cc,"spell",null);
  await fxPlayFlight(oi,cc,{kind:"spell",label:"反制",fromRect:counterFromRect});
  o.playedThisTurn++;o.trash.push(choice);
- if(cc.fx.includes("riposte")){const t=bestFriendly(oi);if(t)await tempMight(oi,t,card.energy)}
+ if(cc.fx.includes("riposte")&&riposteTarget)await tempMight(oi,riposteTarget,card.energy)
  if(choice==="sfd136"){
   if(canPay(P(pi),2,0,"any")&&await askYes(pi,"強硬交易","付2能量令法術唔被反制？")){
    await pay(P(pi),2,0,"any");await afterPlayCard(oi,cc);
