@@ -5639,7 +5639,7 @@ async function battlefieldConquer(pi,bf){const p=P(pi),id=G.bfs[bf].id;
 }
 async function battlefieldHold(pi,bf){const p=P(pi),id=G.bfs[bf].id;
  switch(id){
-  case "ognbf275":spawnToken(pi,"recruit","base");break;
+  case "ognbf275":spawnToken(pi,"recruit","base");log("團結祭壇據守：在基地打出1戰力新兵。");break;
   case "ognbf281":if(!p.championZone){const champ=p.def.champion;
     if(p.trash.includes(champ)){p.trash.splice(p.trash.indexOf(champ),1);p.championZone=champ;
      log("聖塚：指定英雄返回英雄區。")}}break;
@@ -5650,7 +5650,7 @@ async function battlefieldHold(pi,bf){const p=P(pi),id=G.bfs[bf].id;
   case "unlbf207":{const t=await chooseUnit(pi,u=>u.loc===bf,"業餘排練廳：可將戰場上一名單位移動到其基地（取消唔用）");
     if(t)await moveUnitTo(pi,t,"base",{noShowdown:true});break}
   case "unlbf216":p.tempRepeatNext=true;
-    log("回音大廳：你下一個法術獲得重複（等同其費用）。");break;
+    log("皮城學院據守：你本回合下一個法術獲得重複（等同其基礎費用）。");break;
   case "unlbf219":p.vaultsTax=(p.vaultsTax||0)+1;
     log("海力亞秘庫：你本回合非衍生物單位打出費用增加1能量。");break;
  }
@@ -6425,8 +6425,8 @@ async function holdTriggers(pi,bf){const p=P(pi);
  await holdUnitTriggers(pi,bf);
  const bfId=G.bfs[bf].id;
  await execOps(pi,BFS[bfId].hold||[],null);
- if(bfId==="grove")drawCard(p);
- if(bfId==="startipped")channel(p,1,true);
+ if(bfId==="grove"){drawCard(p);log("神聖柳林據守：抽1張牌。")}
+ if(bfId==="startipped"&&await askYes(pi,"星芒峰","據守：休眠導引1符文？",true)){channel(p,1,true);log("星芒峰據守：休眠導引1符文。")}
  if(bfId==="plaza"&&bfUnits(bf,pi).length>=7){p.score=G.victory;log("大廣場：7名單位據守，直接獲勝！");checkWin()}
  await battlefieldHold(pi,bf);
  await brushSwapBack(pi,bf);

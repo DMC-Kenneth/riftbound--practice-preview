@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "b08d7832c6a50a90020e1cd51067ff24d731ce3c5cd8590556400ed8e6b17266",
+  "runtime_sha256": "c189436b408a3f2121b6706d88b1eb5b7847eca9ebe10f10b598d95966094037",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -23,6 +23,7 @@
     "ai-main-buff-spell-and-charm-targeting-scuttle-reveal-popup",
     "ai-charm-offensive-pull",
     "signpost-seal-reaction-ornn-ready-rune-energy",
-    "tutorial-progress-reset-v3"
+    "tutorial-progress-reset-v3",
+    "battlefield-hold-logs"
   ]
 }
