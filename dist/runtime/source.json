@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "91f8fda028bcf3f6764456a62e99ef852173ac2eee7b13961dc822f443c908a8",
+  "runtime_sha256": "de4d47e20e84c788e3fc4e13827b991e8c559df70d8296b3b3ab46b30531a8d0",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -27,6 +27,7 @@
     "battlefield-hold-logs",
     "riposte-target-choice",
     "ai-combat-damage-assignment-lethal-first",
-    "azir-sand-weaponmaster-optional"
+    "azir-sand-weaponmaster-optional",
+    "optional-effects-player-choice-audit"
   ]
 }

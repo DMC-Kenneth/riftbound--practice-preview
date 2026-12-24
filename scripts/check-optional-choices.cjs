@@ -1,0 +1,26 @@
+if(!process.env.OPT_CHILD){require('node:child_process').execFileSync(process.execPath,[__filename],{env:{...process.env,OPT_CHILD:'1'},stdio:'inherit'});module.exports={};return;}
+const assert=require('node:assert');const {run,context}=require('./runtime-fixture.cjs');context.assert=assert;context.process=process;
+run(`(async()=>{
+ const mk=(cardId,loc,owner,temp=0)=>{const u={uid:uidSeq++,cardId,owner,loc,ready:true,damage:0,buffs:0,temp,equip:0,stunned:false};P(owner).units.push(u);return u};
+ const reset=()=>{auditReset(true);G.players.forEach(p=>{p.units=[];p.gear=[];p.hand=[];p.trash=[];p.hidden={};p.isAI=false;p.championZone=null;p.score=0;p.energyPool=0;p.powerPool={};p.gold=0;p.goldExh=0;p.legendReady=true});
+  G.turn=0;G.phase='main';G.combat=null;G.log=[];G.pendingTriggers=[];busy=false};
+ // Karma: player chooses buff target (not auto strongest)
+ reset();mk('karma','base',0);const weak=mk('watchful','base',0),strong=mk('fioraWorthy','base',0);
+ let oldAsk=askP;let answers=[weak.uid];askP=async()=>answers.shift();
+ await onRecycle(0,1);askP=oldAsk;
+ assert.equal(weak.buffs,1,'karma buffs chosen unit');assert.equal(strong.buffs,0,'not auto strongest');
+ // Fiora Worthy: decline paying Order
+ reset();mk('fioraWorthy','base',0);const mighty=mk('watchful','base',0,4);mighty.ready=false;
+ P(0).runes=[{domain:'Order',ready:true}];
+ answers=[false];askP=async()=>answers.shift();
+ await mightyCheck(mighty,false);askP=oldAsk;
+ assert.equal(mighty.ready,false,'declined: unit stays exhausted');
+ assert.equal(P(0).runes[0].ready,true,'declined: rune not spent');
+ // Adaptatron conquer: decline destroying gear
+ reset();const ad=mk('adaptatron',0,0);const g={uid:uidSeq++,cardId:'longSword',attached:null,might:2};P(0).gear.push(g);
+ G.bfs[0].controller=0;
+ answers=[false];askP=async()=>answers.shift();
+ await conquerTriggers(0,0,true);askP=oldAsk;
+ assert.equal(P(0).gear.length,1,'declined: gear kept');assert.equal(ad.buffs,0,'no buff');
+ console.log('optional choice checks passed');
+})()`);
