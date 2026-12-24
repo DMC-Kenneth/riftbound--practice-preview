@@ -1,7 +1,7 @@
 {
  "commit": "755e071",
  "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
- "runtime_sha256": "b52cdcb7145dc946a3c935bb19911d7fa2d9dcf6412416d5e8d3373045d42b46",
+ "runtime_sha256": "b684a85b67f19f6404c1ac3b978f34b3717757f7b5adbe2f0acfbf5652f5848b",
  "patches": [
   "uncontested-showdown-focus-344.2",
   "unoccupied-battlefield-control-187.4.c-323.6",
@@ -29,6 +29,7 @@
   "ai-combat-damage-assignment-lethal-first",
   "azir-sand-weaponmaster-optional",
   "optional-effects-player-choice-audit",
-  "salvage-any-gear"
+  "salvage-any-gear",
+  "ai-spell-preferred-target"
  ]
 }

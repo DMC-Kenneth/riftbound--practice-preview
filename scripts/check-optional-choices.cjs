@@ -29,5 +29,10 @@ run(`(async()=>{
  await resolveSpell(0,CARDS.salvage,{});askP=oldAsk;
  assert.equal(P(1).gear.length,0,'salvage kills enemy gear');
  assert.ok(P(1).trash.includes('longSword'),'enemy gear to owner trash');
+ // AI Incinerate: hits intended enemy at contested bf, not own unit elsewhere (reports R-DU36XHQY/R-C8JS9SXM)
+ reset();P(1).isAI=true;const ownStrong=mk('watchful',0,1,3);const foeWeak=mk('watchful',1,0);
+ await resolveSpell(1,CARDS.ogs003,{target:foeWeak});
+ assert.equal(foeWeak.damage,2,'AI hits preferred enemy');
+ assert.equal(ownStrong.damage,0,'AI does not hit own unit');
  console.log('optional choice checks passed');
 })()`);

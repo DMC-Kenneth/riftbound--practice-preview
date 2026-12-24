@@ -3903,7 +3903,7 @@ async function chooseUnit(pi,filter,title,opts){opts=opts||{};
  if(opts.spell||opts.ability!==false)list=list.filter(u=>u.owner===pi||canPay(P(pi),0,deflectAmt(u)+(u.tempDeflect||0),"any"));
  if(!list.length)return null;
  let chosen=null;
- if(P(pi).isAI)chosen=list.find(u=>u.uid===opts.preferred)||[...list].sort((a,b)=>might(b)-might(a))[0];
+ if(P(pi).isAI)chosen=list.find(u=>u.uid===(opts.preferred??spellPreferredUid))||[...list].sort((a,b)=>might(b)-might(a))[0];
   else{targetMode=new Set(list.map(u=>u.uid));render();
 const optionalPick=!!opts.optional||!!opts.finishLabel||/取消唔/.test(title);
   const canCancel=!optionalPick&&!!cancelableCtx(pi);
@@ -6023,8 +6023,10 @@ async function resolveSpell(pi,card,opts){
  G._hiddenSpellScope=opts.fromHidden&&scoped.includes(card.id)&&typeof opts.bf==="number"?{pi,bf:opts.bf}:null;
  try{return await resolveSpellCore(pi,card,opts)}finally{G._hiddenSpellScope=previous}
 }
+let spellPreferredUid=null;
 async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=card.fx;
- if(FULL_SPELL[card.id]&&!opts.noFull){await FULL_SPELL[card.id](pi,opts);return}
+ if(FULL_SPELL[card.id]&&!opts.noFull){const prevPref=spellPreferredUid;spellPreferredUid=opts.target?.uid??null;
+  try{await FULL_SPELL[card.id](pi,opts)}finally{spellPreferredUid=prevPref}return}
  const genOps=fxOps(card,"sp");
  if(genOps.length){await execOps(pi,genOps,null,{spell:true});
   const repFx=fx.find(f=>f.startsWith("repeat:"));
