@@ -4044,10 +4044,11 @@ async function execOp(pi,op,self,opts){const p=P(pi);const[kind,a,b]=op.split(":
      唔係淨係戰場召回基地。moveAnyBase 同理（任何單位）。 */
   /* AI 只會用傾城將戰場敵方單位拉返基地；唔會將基地敵方單位送入
      戰場俾對方征服／據守得分（玩家自己揀目標同目的地不受影響）。 */
-  const t=await pick(u=>kind==="moveEnemyBase"?(u.owner!==pi&&(!p.isAI||typeof u.loc==="number")):true,
+  const charmPlan=p.isAI&&kind==="moveEnemyBase"&&typeof aiCharmPlan==="function"?aiCharmPlan(pi):null;
+  const t=await pick(u=>kind==="moveEnemyBase"?(u.owner!==pi&&(!p.isAI||typeof u.loc==="number"||(charmPlan&&u===charmPlan.target))):true,
    kind==="moveEnemyBase"?"傾城：移動一名敵方單位":"移動一名單位",{spell:true});
   if(t){const dests=["base",...bfIdxs()].filter(d=>d!==t.loc);
-   let dest=P(pi).isAI?(t.loc==="base"?dests.find(d=>typeof d==="number"):"base")
+   let dest=P(pi).isAI?(t.loc==="base"?(charmPlan&&t===charmPlan.target?charmPlan.dest:dests.find(d=>typeof d==="number")):"base")
     :await askP(pi,`<h3>${kind==="moveEnemyBase"?"傾城":"移動單位"}</h3><p>將「${unitName(t)}」移動到邊？</p><div class="acts">${dests.map(d=>`<button onclick="answer('${d}')">${d==="base"?(t.owner===pi?"基地":"其基地"):BFS[G.bfs[d].id].zh}</button>`).join("")}${cancelableCtx(pi)?'<button onclick="answer(null)">取消（退還卡牌同費用）</button>':""}</div>`);
    if(dest===null||dest===undefined)throwCancelCast(pi);
    else await moveUnitTo(pi,t,dest==="base"?"base":Number(dest))}}
@@ -7393,6 +7394,20 @@ async function useGearAbility(pi,g){const p=P(pi),card=CARDS[g.cardId];
   return true}
  return false}
 /* ===== AI ===== */
+function aiCharmPlan(pi){
+ /* AI 傾城進攻用法：將敵方基地單位拉入自己有單位駐守、且總戰力
+    高過佢嘅戰場，開法術對決打贏佢（順便征服／守住戰場）。
+    冇必勝把握就唔拉，唔好送對方入場得分。 */
+ for(const bf of bfIdxs()){
+  const mine=bfUnits(bf,pi),foes=bfUnits(bf,opp(pi));
+  if(!mine.length||foes.length)continue;
+  const total=mine.reduce((x,u)=>x+might(u,"def"),0);
+  const cand=P(opp(pi)).units.filter(u=>u.loc==="base"&&might(u,"atk")<total)
+   .sort((a,b)=>might(b,"atk")-might(a,"atk"))[0];
+  if(cand)return{target:cand,dest:bf};
+ }
+ return null;
+}
 async function aiTurn(pi){if(typeof tutorial!=="undefined"&&tutorial&&tutorial.aiMode!=="full")
   return tutAiTurn(pi);
  const p=P(pi);await animSleep(260);
@@ -7444,7 +7459,7 @@ async function aiTurn(pi){if(typeof tutorial!=="undefined"&&tutorial&&tutorial.a
    !CARDS[id].fx.some(f=>["buff5","buff2draw","enGarde","giveAssault2","giveAssault3","block","dangerZone","siphon"].includes(f))&&
    !fxOps(CARDS[id],"sp").some(o=>/^(tempAny|tempFriendly|buffFriendly|giveAssault|giveGanking|giveShieldTank)/.test(o))&&
    !(fxOps(CARDS[id],"sp").includes("moveEnemyBase")&&
-     !allUnits().some(u=>u.owner!==pi&&typeof u.loc==="number")));
+     !allUnits().some(u=>u.owner!==pi&&typeof u.loc==="number")&&!aiCharmPlan(pi)));
   if(!spells.length)break;
   const enemies=allUnits().filter(u=>u.owner!==pi&&typeof u.loc==="number");
   const removal=spells.find(id=>(FULL_SPELL[id]&&!["ogs011","ogs020","ogs015","ogs024"].includes(id))||CARDS[id].fx.some(f=>
@@ -7453,7 +7468,8 @@ async function aiTurn(pi){if(typeof tutorial!=="undefined"&&tutorial&&tutorial.a
   const pick=removal&&(enemies.length||difficulty==="hard")?removal:
    spells.find(id=>!CARDS[id].timing.includes("reaction"));
   if(!pick)break;
-  const target=enemies.sort((a,b)=>might(b)-might(a))[0];
+  const charmPlan=fxOps(CARDS[pick],"sp").includes("moveEnemyBase")?aiCharmPlan(pi):null;
+  const target=charmPlan?charmPlan.target:enemies.sort((a,b)=>might(b)-might(a))[0];
   const before=p.hand.length;
   await playCardFromHand(pi,pick,{target});
   if(p.hand.length>=before&&p.hand.includes(pick))break;

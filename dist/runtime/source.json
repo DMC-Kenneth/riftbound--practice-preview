@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "452dd4f018d789245f1e6985bfccc675f77e8736c3c66756333eaf4f6fd0928e",
+  "runtime_sha256": "9314d5b0dca3b467da3a7a5f9902f7060c16ba64422b95d037d07d36348cd97f",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -20,6 +20,7 @@
     "anson-no-legal-target-spell-gate",
     "kaisa-ornn-legend-power-payment-prompt",
     "combat-simultaneous-death-cleanup-467-468",
-    "ai-main-buff-spell-and-charm-targeting-scuttle-reveal-popup"
+    "ai-main-buff-spell-and-charm-targeting-scuttle-reveal-popup",
+    "ai-charm-offensive-pull"
   ]
 }

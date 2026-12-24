@@ -31,6 +31,20 @@ run(`
  await aiTurn(1);
  assert(!P(1).hand.includes('ogn043'),'AI casts Charm on battlefield enemy');
  assert.equal(ebf.loc,'base','enemy battlefield unit moved to its base');
+ // Charm offensive: AI pulls a weaker enemy base unit into its defended
+ // battlefield, wins the showdown and scores.
+ reset();P(1).hand=['ogn043'];mk('watchful',0,1);mk('watchful',0,1);
+ const prey=mk('watchful','base',0);
+ await aiTurn(1);
+ assert(!P(1).hand.includes('ogn043'),'AI casts Charm offensively when it can win');
+ assert(!P(0).units.includes(prey),'pulled enemy unit dies in showdown');
+ assert(P(1).score>=1,'AI scores after winning pulled showdown');
+ // No win, no pull: stronger enemy base unit stays put.
+ reset();P(1).hand=['ogn043'];mk('watchful',0,1);
+ const strong=mk('watchful','base',0);strong.buffs=5;
+ await aiTurn(1);
+ assert(P(1).hand.includes('ogn043'),'AI keeps Charm when pull would lose');
+ assert.equal(strong.loc,'base','stronger enemy base unit not pulled');
  // Scuttle Crab deathknell: opponent hand is shown in a popup (not log-only),
  // hidden cards included, and XP is gained.
  reset();P(0).isAI=false;P(1).hand=['watchful','punchFirst'];P(1).hidden={0:['ogn043']};
