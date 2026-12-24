@@ -6106,8 +6106,8 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
   const a=await chooseUnit(pi,x=>x.owner===pi&&typeof x.loc==="number"&&bfUnits(x.loc,opp(pi)).length,"碎顱猛擊：暈眩同一戰場一名友方單位",{spell:true});
   if(a){const b=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===a.loc,"碎顱猛擊：暈眩同一戰場一名敵方單位",{spell:true});
    if(b){await stunUnit(a,pi);await stunUnit(b,pi)}}}
- else if(fx.includes("salvage")){const x=await chooseGear(pi,(g,q)=>q===pi,"打撈：消滅友方裝備（取消唔消）");
-  if(x)await killGear(pi,x.g,"打撈");drawCard(p)}
+ else if(fx.includes("salvage")){const x=await chooseGear(pi,()=>true,"打撈：可消滅一件裝備（取消唔消）");
+  if(x)await killGear(x.q,x.g,"打撈");drawCard(p)}
  else if(fx.includes("eachKillGear")){for(const q of[0,1]){const x=await chooseGear(q,(g,qq)=>qq===q,"每位玩家消滅一件裝備");
    if(x)await killGear(q,x.g,"卡牌效果")}}
  else if(fx.includes("killAllGear")){for(const q of[0,1])for(const g of[...P(q).gear])await killGear(q,g,"卡牌效果")}

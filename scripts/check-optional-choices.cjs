@@ -22,5 +22,12 @@ run(`(async()=>{
  answers=[false];askP=async()=>answers.shift();
  await conquerTriggers(0,0,true);askP=oldAsk;
  assert.equal(P(0).gear.length,1,'declined: gear kept');assert.equal(ad.buffs,0,'no buff');
+ // Salvage: may kill ANY gear, including opponent's (report R-NAKWSJ65)
+ reset();const eg={uid:uidSeq++,cardId:'longSword',attached:null,might:2};P(1).gear.push(eg);
+ P(0).mainDeck=['watchful','watchful','watchful'];
+ answers=[0];askP=async()=>answers.shift();
+ await resolveSpell(0,CARDS.salvage,{});askP=oldAsk;
+ assert.equal(P(1).gear.length,0,'salvage kills enemy gear');
+ assert.ok(P(1).trash.includes('longSword'),'enemy gear to owner trash');
  console.log('optional choice checks passed');
 })()`);
