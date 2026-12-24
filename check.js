@@ -76,7 +76,7 @@ vm.runInNewContext(s+'\n'+catalog+'\n'+builder+'\n'+extract('const options=','co
 let level=3,me=0,foe=1;const render=()=>{};
 assert.deepEqual(JSON.parse(JSON.stringify(DECKS.slice(0,presetCount).map(d=>d.level))),[1,1,1,2,2,1,1,1,1,3,3])
 for(let i=0;i<3;i++){
- setLevel(i);const ids=options();assert.equal(ids.length,[7,9,11][i]);
+ setLevel(i);const ids=options();assert.equal(ids.length,[7,9,11][i]);assert.equal(DECKS[me].id,['jinx','fiora','vex'][i],'cover legend per set');
  assert(ids.includes(me)&&ids.includes(foe)&&me!==foe)
  for(const j of ids){
   let d=record(j);assert(deckInEnv(d,ENV_ORDER[i]));assert.equal(validateDeck(d).length,0)
