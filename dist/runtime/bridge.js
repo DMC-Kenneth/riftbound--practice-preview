@@ -4,7 +4,7 @@
 /* original.js disables lsGet/lsSet (host owns deck persistence), which also
    silently killed tutorial progress saving: completion never persisted, so
    unlock/continue fell back to lesson 1. Restore storage for tutorial keys only. */
-const TUT_STORE_KEYS=new Set([TUT_KEY,TUT_KEY_V1]);
+const TUT_STORE_KEYS=new Set([TUT_KEY]);
 lsGet=k=>{if(!TUT_STORE_KEYS.has(k))return null;try{return localStorage.getItem(k)}catch(e){return null}};
 lsSet=(k,v)=>{if(!TUT_STORE_KEYS.has(k))return false;try{localStorage.setItem(k,v);return true}catch(e){return false}};
 tutLoadProgress();
