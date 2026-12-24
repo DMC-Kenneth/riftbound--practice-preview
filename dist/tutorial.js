@@ -7,11 +7,8 @@ const TUT_FLAT=[];TUT_CATALOG.forEach((ch,ci)=>ch.lessons.forEach((lv,li)=>TUT_F
    engine writes v2 on completion). */
 function tutProgressNew(){
  try{
-  const raw=localStorage.getItem("fu-wen-zhan-chang-lian-xi:tutorial:v2");
+  const raw=localStorage.getItem("fu-wen-zhan-chang-lian-xi:tutorial:v3");
   if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.done))return[...new Set(d.done.filter(n=>Number.isInteger(n)&&n>=0&&n<TUT_FLAT.length))]}
-  const raw1=localStorage.getItem("fu-wen-zhan-chang-lian-xi:tutorial:v1");
-  if(raw1){const d=JSON.parse(raw1);if(d&&Array.isArray(d.done)){const map=["setup","runes","playunit","conquer","hold","combat","showdown","counter","equip","finalpoint"];
-   return[...new Set(d.done.map(n=>{const lv=TUT_FLAT.find(l=>l.id===map[n]);return lv?lv.flatIdx:-1}).filter(n=>n>=0))].sort((a,b)=>a-b)}}
  }catch(e){}
  return[]
 }
@@ -46,6 +43,7 @@ const GUIDE_TARGETS={
  "burn:0":{cards:["meditation"]}
 };
 let guideIdx=null,guideMini=false;
+function resetTutorialProgress(){try{localStorage.removeItem("fu-wen-zhan-chang-lian-xi:tutorial:v3")}catch(e){}render()}
 function guideToggleMini(){guideMini=!guideMini;guidePaint()}
 function learnPage(){
  const done=tutProgressNew(),next=TUT_FLAT.findIndex((lv,i)=>!done.includes(i)&&tutUnlockedNew(i,done));
@@ -55,6 +53,7 @@ function learnPage(){
  <div class="stack">
  ${btn(tr('引導教學（出牌→移動→征服）','Guided lesson (play → move → conquer)'),`startGuided(${GUIDE_IDX},true)`,'gold')}
  ${next>=0?btn(tr('繼續：','Continue: ')+TUT_FLAT[next].title,`startGuided(${next})`):''}
+ ${done.length?btn(tr('重置教學進度','Reset tutorial progress'),'resetTutorialProgress()'):''}
  </div>`+
  TUT_CATALOG.map((ch,ci)=>{
   const chDone=ch.lessons.filter(lv=>done.includes(TUT_FLAT.find(f=>f.id===lv.id).flatIdx)).length;

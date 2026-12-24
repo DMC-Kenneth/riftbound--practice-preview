@@ -7581,19 +7581,13 @@ function parseDeckCode(s){try{return JSON.parse(decodeURIComponent(escape(atob(s
 教練 overlay 只係提示目標同下一步，唔改戰鬥畫面版面。
 進度存本機（同牌組儲存分開嘅 key），順序解鎖、完成咗可以重玩；
 教學唔影響正常模式嘅環境、牌組庫同連線。 */
-const TUT_KEY="fu-wen-zhan-chang-lian-xi:tutorial:v2";
-const TUT_KEY_V1="fu-wen-zhan-chang-lian-xi:tutorial:v1";
+const TUT_KEY="fu-wen-zhan-chang-lian-xi:tutorial:v3"; /* v3: 教學進度重置，舊 v1/v2 進度唔再讀 */
 let tutorial=null,tutTimer=null,tutCoachMin=false;
 let tutProgress={done:[]};
 function tutLoadProgress(){try{const raw=lsGet(TUT_KEY);
 if(raw){const d=JSON.parse(raw);
 if(d&&Array.isArray(d.done)){tutProgress.done=[...new Set(d.done.filter(n=>Number.isInteger(n)&&n>=0&&n<TUT_LEVELS.length))];return}}
-/* 舊十關進度遷移：對應課堂直接俾完成 */
-const raw1=lsGet(TUT_KEY_V1);
-if(raw1){const d=JSON.parse(raw1);
-if(d&&Array.isArray(d.done)){const map=["setup","runes","playunit","conquer","hold","combat","showdown","counter","equip","finalpoint"];
-tutProgress.done=[...new Set(d.done.map(n=>{const lv=TUT_LEVELS.find(l=>l.id===map[n]);return lv?lv.flatIdx:-1}).filter(n=>n>=0))].sort((a,b)=>a-b);
-if(tutProgress.done.length)tutSaveProgress()}}}catch(e){}}
+}catch(e){}}
 function tutSaveProgress(){lsSet(TUT_KEY,JSON.stringify({done:tutProgress.done,savedAt:Date.now()}))}
 tutLoadProgress();
 function tutUnlocked(i){return i===0||tutProgress.done.includes(i-1)||tutProgress.done.includes(i)}
