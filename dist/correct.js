@@ -267,12 +267,33 @@ function corrText(r){
  ].filter(Boolean);
  return lines.join('\n');
 }
+async function corrFetchStatus(){
+ const all=corrLoad(),ids=all.filter(r=>r.serverId).map(r=>r.serverId);
+ if(!ids.length)return false;
+ try{const res=await fetch(CORR_API+'/status',{method:'POST',
+   headers:{'Content-Type':'application/json'},body:JSON.stringify({ids})});
+  const data=await res.json();if(!data.ok)return false;
+  let changed=false,newReply=false;
+  for(const st of data.reports){const r=all.find(x=>x.serverId===st.id);if(!r)continue;
+   if(st.reply&&st.reply!==r.reply){r.reply=st.reply;r.replyAt=st.replyAt;changed=true;
+    if(!r.replySeen)newReply=true}
+   if(st.status&&st.status!==r.serverStatus){r.serverStatus=st.status;changed=true}}
+  if(changed)corrStore(all);
+  return newReply}catch(e){return false}}
 function corrReportsSheet(){
+ corrFetchStatus().then(()=>{const all=corrLoad();
+  if(all.some(r=>r.reply&&!r.replySeen)){all.forEach(r=>{if(r.reply)r.replySeen=true});corrStore(all)}
+  if(document.querySelector('.corr-report'))corrReportsSheetRender()}).catch(()=>{});
+ corrReportsSheetRender()}
+function corrReportsSheetRender(){
  const all=corrLoad();
  sheet(tr('我提交過嘅報告','My submitted reports'),
   all.length?all.map((r,i)=>'<div class="corr-report"><b>'+escapeText(r.cat)+'</b><small>'+new Date(r.id).toLocaleString()+' · '+escapeText(r.scene.ver)+' · '
-   +(r.status==='submitted'?tr('已提交 ','Submitted ')+escapeText(r.serverId||''):tr('待提交（會自動再試）','Pending (auto-retry)'))
-   +' · '+escapeText(r.note||r.logPick||'')+'</small><span>'
+   +(r.status==='submitted'?tr('已提交 ','Submitted ')+escapeText(r.serverId||'')
+     +(r.serverStatus==='resolved'?tr(' · 已處理',' · Resolved'):r.serverStatus==='pending'?tr(' · 處理中',' · In review'):'')
+     :tr('待提交（會自動再試）','Pending (auto-retry)'))
+   +' · '+escapeText(r.note||r.logPick||'')+'</small>'
+   +(r.reply?'<div class="corr-reply">💬 '+escapeText(r.reply)+'</div>':'')+'<span>'
    +(r.status==='pending'?btn(tr('即刻再試','Retry'),`corrRetrySheet()`,'corr-chip'):'')
    +btn(tr('複製報告（後備）','Copy (backup)'),`corrCopy(${i})`,'corr-chip')
    +btn(tr('刪除紀錄','Delete record'),`corrDelete(${i})`,'corr-chip')+'</span></div>').join('')
@@ -301,4 +322,6 @@ function corrClearAll(){
 }
 
 /* 開 game 時自動重試未提交到嘅報告 */
-if(typeof fetch==='function'&&typeof setTimeout==='function')setTimeout(()=>{corrRetryPending().catch(()=>{})},3000);
+if(typeof fetch==='function'&&typeof setTimeout==='function')setTimeout(async()=>{
+ try{await corrRetryPending()}catch(e){}
+ try{if(await corrFetchStatus())notify(tr('⚑ 你嘅報告有回覆，喺設定「我提交過嘅報告」睇到','⚑ Your report got a reply — see Settings → My reports'))}catch(e){}},3000);
