@@ -1,7 +1,7 @@
 {
  "commit": "755e071",
  "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
- "runtime_sha256": "71dde980702249ba875b125f5ed056eec9013181aeeffcf8f93617f5ed7d2a02",
+ "runtime_sha256": "61ab3c7330b99d55e9c3c102d1307237e7711fb69ffec3fe206d4a259811e2f5",
  "patches": [
   "uncontested-showdown-focus-344.2",
   "unoccupied-battlefield-control-187.4.c-323.6",
@@ -32,6 +32,7 @@
   "salvage-any-gear",
   "ai-spell-preferred-target",
   "reaction-window-unaffordable-counter",
-  "reaction-window-shows-target"
+  "reaction-window-shows-target",
+  "ai-deathgrip-not-removal"
  ]
 }

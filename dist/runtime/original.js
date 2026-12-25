@@ -4632,7 +4632,8 @@ const FULL_SPELL={
   const killed=await killUnit(t,"血錢",{killerPi:pi,bySpell:true});
   if(killed)addGold(pi,enemy?1:2);
   else log(`血錢：「${unitName(t)}」無被消滅（死亡被防止或被替代效果救回），所以唔打出金幣。`)},
- sfd163:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi,"死亡之握：消滅友方單位",{spell:true});
+ sfd163:async pi=>{const weak=P(pi).isAI?[...P(pi).units].sort((x,y)=>might(x)-might(y))[0]:null;
+  const a=await chooseUnit(pi,u=>u.owner===pi,"死亡之握：消滅友方單位",{spell:true,preferred:weak?.uid});
   if(a){const amt=might(a);const killed=await killUnit(a,"死亡之握");
    if(killed){const b=await chooseUnit(pi,u=>u.owner===pi&&u.uid!==a.uid,"死亡之握：另一友方單位戰力+"+amt,{spell:true});
     if(b)await tempMight(pi,b,amt)}
@@ -7592,7 +7593,7 @@ async function aiShowdown(pi,bf){const p=P(pi);
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,buff,{target:mine[0],bf}))||p.playedThisTurn>before}
  if(cards.includes("ogs020")&&mine.length&&myTotal<=theirTotal){
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,"ogs020",{bf}))||p.playedThisTurn>before}
- const removal=cards.find(id=>(FULL_SPELL[id]&&!["ogs011","ogs020","ogs015"].includes(id))||["dmgBF3","dmgBF4draw","killBFdraw2","bounceBF","bounceSmall","debuff4","debuff2","stupefy"].some(f=>CARDS[id].fx.includes(f)));
+ const removal=cards.find(id=>(FULL_SPELL[id]&&!["ogs011","ogs020","ogs015","sfd163"].includes(id))||["dmgBF3","dmgBF4draw","killBFdraw2","bounceBF","bounceSmall","debuff4","debuff2","stupefy"].some(f=>CARDS[id].fx.includes(f)));
  if(removal&&theirs.length){const t=theirs.sort((a,b)=>might(b)-might(a))[0];
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,removal,{target:t,bf}))||p.playedThisTurn>before}
  const hidden=flippableHidden(pi);

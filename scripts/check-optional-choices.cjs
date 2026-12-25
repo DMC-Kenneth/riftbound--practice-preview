@@ -46,5 +46,13 @@ run(`(async()=>{
  seen='';askP=async(pi,html)=>{seen=html;return null};
  await reactionWindow(1,CARDS.smoke,victim);askP=oldAsk;
  assert.ok(seen.includes('目標')&&seen.includes(unitName(victim)),'window names the target unit');
+ // AI must not treat Deathgrip (sacrifice own unit) as removal (R-Y6T98GBY)
+ reset();P(1).isAI=true;P(1).hand=['sfd163'];
+ P(1).runes=[{domain:'Order',ready:true},{domain:'Order',ready:true},{domain:'Order',ready:true}];
+ const sand=mk('watchful',0,1),big=mk('watchful',0,1);big.temp=5;
+ const foeU=mk('watchful',0,0);
+ const acted=await aiShowdown(1,0);
+ assert.equal(acted,false,'AI does not cast Deathgrip as removal');
+ assert.ok(P(1).units.includes(sand),'own unit not sacrificed');
  console.log('optional choice checks passed');
 })()`);
