@@ -3,7 +3,7 @@
    戰場 iframe 入面嘅原版引擎負責規則：房主權威同步、客人遮蔽快照、
    決策彈窗轉發（見 dist/runtime/original.js 連線段 + bridge.js 接駁）。
    雙方要用同一版本：握手帶 ver/proto，唔同就提示並拒絕。 */
-const NET_VER='v1.9m',NET_PROTO=2;
+const NET_VER='v1.9n',NET_PROTO=2;
 const NET_CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function netNormalizeCode(raw){return String(raw||'').trim().toUpperCase().replace(/[\s-]/g,'')}
 function netValidCode(code){return /^[A-Z0-9]{4,12}$/.test(netNormalizeCode(code))}
