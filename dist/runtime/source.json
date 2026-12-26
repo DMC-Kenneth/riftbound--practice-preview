@@ -1,7 +1,7 @@
 {
  "commit": "755e071",
  "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
- "runtime_sha256": "61ab3c7330b99d55e9c3c102d1307237e7711fb69ffec3fe206d4a259811e2f5",
+ "runtime_sha256": "7f37072348a4fb0460caac3dc92699e7f9846f9f7e55b6a6e98b3336c303f588",
  "patches": [
   "uncontested-showdown-focus-344.2",
   "unoccupied-battlefield-control-187.4.c-323.6",
@@ -33,6 +33,7 @@
   "ai-spell-preferred-target",
   "reaction-window-unaffordable-counter",
   "reaction-window-shows-target",
-  "ai-deathgrip-not-removal"
+  "ai-deathgrip-not-removal",
+  "mixed-origin-standard-move-144.3"
  ]
 }

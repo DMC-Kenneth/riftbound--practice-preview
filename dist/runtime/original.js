@@ -4878,9 +4878,10 @@ async function deathTriggers(u,opts){opts=opts||{};const pi=u.owner,p=P(pi),loc=
 }
 async function moveTriggers(pi,units,dest,from){const p=P(pi);
  for(const u of units){if(!unitByUid(u.uid))continue;
+  const uFrom=from instanceof Map?from.get(u.uid):from;
   u.movesThisTurn=(u.movesThisTurn||0)+1;
   if(typeof dest==="number"&&G.bfs[dest].id==="ognbf277"){}
-  if(typeof from==="number"&&G.bfs[from].id==="ognbf277")await tempMight(pi,u,1);
+  if(typeof uFrom==="number"&&G.bfs[uFrom].id==="ognbf277")await tempMight(pi,u,1);
   switch(u.cardId){
    case "ogn162":if(u.movesThisTurn===1){const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid&&!x.ready,"好運姐・船長：可活躍另一休眠單位/裝備（取消唔用）");
      if(t)await readyUnit(pi,t,true);
@@ -4904,12 +4905,12 @@ async function moveTriggers(pi,units,dest,from){const p=P(pi);
      await pay(p,0,1,"Chaos");const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid&&x.loc!==dest,"妖精搬運工：揀單位移動");
      if(t)await moveUnitTo(pi,t,dest)}break;
    case "sfd130":addGold(pi,1);break;
-   case "sfd137":if(typeof from==="number")await tempMight(pi,u,2);break;
+   case "sfd137":if(typeof uFrom==="number")await tempMight(pi,u,2);break;
    case "sfd179":if(typeof dest==="number"){spawnToken(pi,"recruit",dest);spawnToken(pi,"recruit",dest);spawnToken(pi,"recruit",dest)}break;
   }
   await execOps(pi,CARDS[u.cardId]?fxOps(CARDS[u.cardId],"move"):[],u);
   if(u.cardId==="unl127"&&typeof dest==="number")gainXP(pi,2);
-  if(u.cardId==="unl082")spawnToken(pi,"sprite",from,false);
+  if(u.cardId==="unl082")spawnToken(pi,"sprite",uFrom,false);
   if(u.cardId==="unl112"&&typeof dest==="number"){
    const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc!==dest,"誘人仙靈：可將一名敵方單位移動到此戰場（取消唔用）");
    if(t)await moveUnitTo(pi,t,dest,{noShowdown:true})}
@@ -6145,22 +6146,22 @@ async function moveUnits(pi,units,dest){const p=P(pi);
  if(dest==="base"&&allUnits().some(u=>u.cardId==="sfd014")){log("牛頭人清算者：單位不能移動回基地。");return false}
  if(dest==="base"&&units.some(u=>typeof u.loc==="number"&&G.bfs[u.loc].id==="ognbf295")){
   log("威洛魔巢穴：單位不能由此移動回基地。");return false}
-  const from=units.length?units[0].loc:"base";
+  const froms=new Map(units.map(u=>[u.uid,u.loc]));
  const entryStage=stageEntryShowdown(pi,dest);
  try{
 const fromRects=new Map(units.map(u=>[u.uid,fxRect(unitEl(u.uid))]));
 const fromImgs=units.map(u=>u.token&&TOKEN_INFO[u.token]?tokenImg(u.token):cardImg(CARDS[u.cardId]));
 units.forEach(u=>{u.ready=false;u.loc=dest});
-if(typeof from==="number")cleanupBattlefieldControl(from);
+[...new Set(froms.values())].forEach(f=>{if(typeof f==="number")cleanupBattlefieldControl(f)});
 log(`${whoOf(p)}將 ${units.map(u=>"「"+unitName(u)+"」").join("、")} 移動到${dest==="base"?"基地":BFS[G.bfs[dest].id].zh}。`);
 render();
 units.forEach((u,i)=>fxFly(fromImgs[i],fromRects.get(u.uid),fxRect(unitEl(u.uid)),{dur:560}));
 await animSleep(320); /* 等飛行落地先結算移動觸發／開對決，逐個行動睇得明 */
  for(const u of units){if(hasFx(u,"merchant")){await discardCards(pi,1,"旅行商人");drawCard(p)}}
- await moveTriggers(pi,units,dest,from);
+ await moveTriggers(pi,units,dest,froms);
  const pursuers=p.units.filter(u=>hasFx(u,"stealthy")&&!units.includes(u)&&dest!=="base"&&u.ready);
  for(const u of pursuers){if(await askYes(pi,"潛行追擊者",`移動「${unitName(u)}」跟隨到戰場？`,true)){
-  u.ready=false;u.loc=dest;await moveTriggers(pi,[u],dest,from)}}
+  const pFrom=u.loc;u.ready=false;u.loc=dest;await moveTriggers(pi,[u],dest,pFrom)}}
  render();
  await finishEntryShowdown(entryStage);
  render();return true}finally{releaseEntryShowdown(entryStage)}}
@@ -7373,11 +7374,14 @@ window.playChampion=async function(pi){if(onlineGuest()){onlineSend({t:"intent",
   const ok=await playCardFromHand(pi,id,{loc:v==="base"?"base":Number(v),fromZone:"champion"});
   if(!ok){p.hand.splice(p.hand.indexOf(id),1);p.championZone=id}
  }finally{busy=false;render()}};
-function moveDestsFor(units){if(!units.length)return[];const from=units[0].loc;
- if(!units.every(u=>u.loc===from))return[];
- if(from==="base")return bfIdxs();
- const d=["base"];
- bfIdxs().forEach(i=>{if(i!==from&&(units.every(hasGanking)||G.bfs[i].id==="baronpit"))d.push(i)});
+function moveDestsFor(units){if(!units.length)return[];
+ /* Core Rules 144.3：多名單位可同時標準移動，目的地必須相同（144.3.a），
+    起點唔使相同（144.3.b）；基地→戰場 144.4.a、戰場→基地 144.4.b、
+    有【遊走】先可以戰場→戰場 144.4.c/810.1.b。逐名單位判定去唔去到。 */
+ const d=[];
+ if(units.every(u=>typeof u.loc==="number"))d.push("base");
+ bfIdxs().forEach(i=>{
+  if(units.every(u=>u.loc==="base"||(typeof u.loc==="number"&&u.loc!==i&&(hasGanking(u)||G.bfs[i].id==="baronpit"))))d.push(i)});
  return d}
 function moveDests(){return moveDestsFor([...selectedUnits].map(unitByUid).filter(Boolean))}
 window.clearSelection=function(){selectedUnits.clear();render()};
@@ -7392,9 +7396,8 @@ window.moveSelected=async function(dest,pi,uids){
  try{await moveUnits(pi,units,dest)}finally{busy=false;render()}};
 window.bfTap=function(e,i){if(e.target.closest(".ucard,button"))return;
  if(moveDests().includes(i)){moveSelected(i);return}
- if(selectedUnits.size){const u=[...selectedUnits].map(unitByUid).filter(Boolean)[0];
-  if(u&&typeof u.loc==="number"&&u.loc!==i){
-   showToast("無【遊走】唔可以直接戰場去戰場，要先返基地");return}}
+ if(selectedUnits.size){
+  showToast("呢組單位唔可以一齊移動到呢度：戰場單位要有【遊走】先可以直接去另一戰場，全部單位目的地要一樣");return}
  showZoom("bf",G.bfs[i].id)};
 window.baseTap=function(e){if(e.target.closest(".ucard,button"))return;
  if(moveDests().includes("base"))moveSelected("base")};
@@ -7406,9 +7409,10 @@ window.toggleUnit=function(uid){const u=unitByUid(uid);if(!u||u.owner!==0)return
  if(G.turn!==0||G.phase!=="main"){showToast("未到你回合——對手行動緊");return}
  if(selectedUnits.has(uid))selectedUnits.delete(uid);
  else if(!u.ready){showToast(`「${unitName(u)}」休眠中，唔移動得`);return}
- else{const cur=[...selectedUnits].map(unitByUid).filter(Boolean);
-  if(cur.length&&cur[0].loc!==u.loc)selectedUnits.clear();
-  selectedUnits.add(uid)}
+ else{selectedUnits.add(uid);
+  const cur=[...selectedUnits].map(unitByUid).filter(Boolean);
+  if(cur.length>1&&!moveDestsFor(cur).length)
+   showToast("呢組單位無共同合法目的地：戰場單位要有【遊走】，先可以連基地單位一齊去另一戰場")}
  render()};
 window.unitAbility=async function(uid,pi){if(onlineGuest()){onlineSend({t:"intent",act:"unitAbility",uid});return}
  pi=pi||0;if(busy||G.turn!==pi)return;const u=unitByUid(uid),p=P(pi);if(!u||u.owner!==pi)return;
@@ -7565,7 +7569,8 @@ async function aiMove(pi){const p=P(pi);
  for(let bf=0;bf<G.bfs.length;bf++){if(G.over)return;
   const readyBase=p.units.filter(u=>u.ready&&u.loc==="base");
   const gankers=p.units.filter(u=>u.ready&&typeof u.loc==="number"&&u.loc!==bf&&hasGanking(u));
-  const groups=[readyBase,...[...new Set(gankers.map(u=>u.loc))].map(loc=>gankers.filter(u=>u.loc===loc))].filter(a=>a.length);
+  /* 144.3.b 起點唔使相同：基地單位＋有遊走嘅戰場單位可以同一移動一齊進攻 */
+  const groups=[readyBase,...[...new Set(gankers.map(u=>u.loc))].map(loc=>gankers.filter(u=>u.loc===loc)),[...readyBase,...gankers]].filter(a=>a.length);
   if(!groups.length)continue;
   const defenders=bfUnits(bf,opp(pi));const mine=bfUnits(bf,pi);
   if(mine.length&&!defenders.length)continue;
@@ -7574,8 +7579,9 @@ async function aiMove(pi){const p=P(pi);
    const sorted=[...source].sort((a,b)=>might(a,"atk")-might(b,"atk"));
    let group=[],sum=mine.reduce((s,u)=>s+might(u,"atk"),0);
    for(const u of sorted){group.push(u);sum+=might(u,"atk");if(!defenders.length||sum>defTotal)break}
-   return {group,sum}
-  }).sort((a,b)=>(b.sum>defTotal)-(a.sum>defTotal)||a.group.length-b.group.length||b.sum-a.sum);
+   const abandons=group.some(u=>typeof u.loc==="number"&&G.bfs[u.loc].controller===pi&&bfUnits(u.loc,pi).length===1);
+   return {group,sum,abandons}
+  }).sort((a,b)=>(b.sum>defTotal)-(a.sum>defTotal)||a.abandons-b.abandons||a.group.length-b.group.length||b.sum-a.sum);
   const {group,sum}=candidates[0];
   const scoreRace=p.score>=6||P(opp(pi)).score>=6;
   const should=!defenders.length||sum>defTotal||(scoreRace&&sum>=defTotal)||difficulty==="easy"&&Math.random()<0.4;
