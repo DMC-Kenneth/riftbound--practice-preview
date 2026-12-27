@@ -371,7 +371,7 @@ const RAW=[
 ["sfd039", "擁皇派", "Royal Entourage", "Calm", "unit", 3, 1, 4, "", "When you play me, ready or exhaust a legend.", "", "Shurima", "SFD", "普通", "SFD-039", 0, 0],
 ["sfd040", "砰咚！", "Thwonk!", "Calm", "spell", 2, 0, 0, "action", "【行動】 (Play on your turn or in showdowns.) [Repeat] 2能量 (You may pay the additional cost to repeat this spell's effect.) Stun an attacking unit. (It doesn't deal combat damage this turn.)", "repeat:2:0:any", "", "SFD", "普通", "SFD-040", 0, 0],
 ["sfd041", "鐵匠學徒", "Apprentice Smith", "Calm", "unit", 2, 0, 2, "", "When I move, reveal the top card of your Main Deck. If it's a gear, draw it. Otherwise, recycle it.", "", "Freljord", "SFD", "不凡", "SFD-041", 0, 0],
-["sfd042", "兇殘之柄", "Brutalizer", "Calm", "gear", 2, 0, 0, "", "【裝備】 止靜符能 (止靜符能: Attach this to a unit you control.)  If this was attached to me this turn, I have an additional +2 戰力.", "", "Equipment", "SFD", "不凡", "SFD-042", 1, 0],
+["sfd042", "兇殘之柄", "Brutalizer", "Calm", "gear", 2, 0, 0, "", "【裝備】支付 1 點止靜符能，將此裝備附於你控制的單位。若於本回合裝備，該單位額外獲得 2 點戰力。", "", "Equipment", "SFD", "不凡", "SFD-042", 1, 0],
 ["sfd043", "空砂防壁", "Emperor's Divide", "Calm", "spell", 2, 0, 0, "action,hidden", "【暗藏】 (Hide now for 任意符能 to react with later for 0能量.) 【行動】 (Play on your turn or in showdowns.) Move any number of friendly units at a battlefield to their base.", "hidden", "", "SFD", "不凡", "SFD-043", 0, 0],
 ["sfd044", "軍團軍需官", "Legion Quartermaster", "Calm", "unit", 3, 0, 4, "", "As an additional cost to play me, return a friendly gear to its owner's hand.", "", "Trifarian,Noxus", "SFD", "不凡", "SFD-044", 0, 0],
 ["sfd045", "移花接木", "Not So Fast", "Calm", "spell", 2, 1, 0, "reaction", "【反應】 (Play any time, even before spells and abilities resolve.) Counter an enemy spell or ability that chooses a friendly unit or gear.", "", "", "SFD", "不凡", "SFD-045", 0, 0],
@@ -738,10 +738,10 @@ const RAW=[
 ["unl204", "守護者裁決", "Keeper's Verdict", "Body,Order", "spell", 2, 2, 0, "action", "行動（可在你的回合或法術對決中打出。） 選擇戰場上的一名敵方單位。其擁有者將該單位放到其主牌堆的頂部或底部。", "signature,keeperVerdict", "Poppy", "UNL", "史詩", "UNL-204", 0, 0]
 ];
 const CARDS={};RAW.forEach(r=>{CARDS[r[0]]={id:r[0],zh:r[1],en:r[2],domains:r[3].split(","),type:r[4],energy:r[5],power:r[6],might:r[7],timing:r[8],text:r[9],fx:r[10]?r[10].split(","):[],tags:r[11]?r[11].split(","):[] ,set:r[12],rarity:r[13],code:r[14],equip:r[15]||0,approx:!!r[16]}});
-const LEGENDS={"kaisa": {"id": "kaisa", "zh": "凱莎・虛空之女", "en": "Kai'Sa, Daughter of the Void", "champ": "Kai'Sa", "domains": ["Fury", "Mind"], "set": "起源", "style": "法術符能", "approx": 0, "text": "休眠: 【反應】 — 【產生】 任意符能. Use only to play spells. (Abilities that add resources can't be reacted to.)", "code": "OGN-247"}, "volibear": {"id": "volibear", "zh": "弗力貝爾・無情風暴", "en": "Volibear, Relentless Storm", "champ": "Volibear", "domains": ["Fury", "Body"], "set": "起源", "style": "威猛導引", "approx": 0, "text": "When you play a 威猛 unit, you may exhaust me to channel 1 rune exhausted。", "code": "OGN-249"}, "jinx": {"id": "jinx", "zh": "吉茵珂絲・暴走重砲", "en": "Jinx, Loose Cannon", "champ": "Jinx", "domains": ["Fury", "Chaos"], "set": "起源", "style": "棄牌快攻", "approx": 0, "text": "At start of your Beginning Phase, draw 1 if you have one or fewer cards in your hand。", "code": "OGN-251"}, "darius": {"id": "darius", "zh": "達瑞斯・諾克薩斯之力", "en": "Darius, Hand of Noxus", "champ": "Darius", "domains": ["Fury", "Order"], "set": "起源", "style": "軍團能量", "approx": 0, "text": "休眠: 【反應】, 【軍團】 — 【產生】 1能量. (Abilities that add resources can't be reacted to. Get the effect if you've played a card this turn.)", "code": "OGN-253"}, "ahri": {"id": "ahri", "zh": "阿璃・九尾妖狐", "en": "Ahri, Nine-Tailed Fox", "champ": "Ahri", "domains": ["Calm", "Mind"], "set": "起源", "style": "防守削弱", "approx": 0, "text": "When an 敵方單位 attacks a battlefield you control, give it -1 戰力 本回合, to a minimum of 1 戰力。", "code": "OGN-255"}, "lee": {"id": "lee", "zh": "李星・盲眼武僧", "en": "Lee Sin, Blind Monk", "champ": "Lee Sin", "domains": ["Calm", "Body"], "set": "起源", "style": "增益中速", "approx": 0, "text": "1能量, 休眠: 增益一名友方單位。", "code": "OGN-257"}, "yasuo": {"id": "yasuo", "zh": "犽宿・放逐浪人", "en": "Yasuo, Unforgiven", "champ": "Yasuo", "domains": ["Calm", "Chaos"], "set": "起源", "style": "移動單位", "approx": 0, "text": "2能量, 休眠: Move a friendly unit to or from your base.", "code": "OGN-259"}, "leona": {"id": "leona", "zh": "雷歐娜・黎明之光", "en": "Leona, Radiant Dawn", "champ": "Leona", "domains": ["Calm", "Order"], "set": "起源", "style": "暈眩增益", "approx": 0, "text": "When you stun one or more 敵方單位s, buff a 友方單位。", "code": "OGN-261"}, "teemo": {"id": "teemo", "zh": "提摩・迅捷斥候", "en": "Teemo, Swift Scout", "champ": "Teemo", "domains": ["Mind", "Chaos"], "set": "起源", "style": "暗藏回收", "approx": 0, "text": "You may pay 1能量 to hide a card with 【暗藏】 instead of 任意符能. 1能量, 休眠: Put a Teemo unit you own into your hand from your Champion Zone or the board.", "code": "OGN-263"}, "viktor": {"id": "viktor", "zh": "維克特・奧術使徒", "en": "Viktor, Herald of the Arcane", "champ": "Viktor", "domains": ["Mind", "Order"], "set": "起源", "style": "控制／衍生物", "approx": 0, "text": "1能量, 休眠: 打出1戰力Recruit衍生物。", "code": "OGN-265"}, "missfortune": {"id": "missfortune", "zh": "好運姐・賞金獵人", "en": "Miss Fortune, Bounty Hunter", "champ": "Miss Fortune", "domains": ["Body", "Chaos"], "set": "起源", "style": "遊走", "approx": 0, "text": "休眠: Give a unit 遊走。 本回合。", "code": "OGN-267"}, "sett": {"id": "sett", "zh": "賽特・獸血拳皇", "en": "Sett, The Boss", "champ": "Sett", "domains": ["Body", "Order"], "set": "起源", "style": "增益保命", "approx": 0, "text": "When a buffed unit you control would die, you may pay 任意符能 and exhaust me to spend its buff and recall it exhausted instead. (Send it to base. This isn't a move.) When you conquer, ready me.", "code": "OGN-269"}, "rumble": {"id": "rumble", "zh": "藍寶・武裝機兵", "en": "Rumble, Mechanized Menace", "champ": "Rumble", "domains": ["Fury", "Mind"], "set": "鑄魂淬鍊", "style": "機甲", "approx": 0, "text": "Your Mechs have 堅守。", "code": "SFD-181"}, "lucian": {"id": "lucian", "zh": "路西恩・驅魔聖槍", "en": "Lucian, Purifier", "champ": "Lucian", "domains": ["Fury", "Body"], "set": "鑄魂淬鍊", "style": "裝備強攻", "approx": 0, "text": "Your Equipment each give 強攻。", "code": "SFD-183"}, "draven": {"id": "draven", "zh": "達瑞文・處刑娛樂大師", "en": "Draven, Glorious Executioner", "champ": "Draven", "domains": ["Fury", "Chaos"], "set": "鑄魂淬鍊", "style": "戰鬥抽牌", "approx": 0, "text": "When you win a combat, draw 1。", "code": "SFD-185"}, "reksai": {"id": "reksai", "zh": "雷珂煞・虛空穿梭者", "en": "Rek'sai, Void Burrower", "champ": "Rek'Sai", "domains": ["Fury", "Order"], "set": "鑄魂淬鍊", "style": "征服翻牌", "approx": 0, "text": "When you conquer, you may exhaust me to reveal the top 2 cards of your Main Deck. You may play one. Then recycle the rest.", "code": "SFD-187"}, "ornn": {"id": "ornn", "zh": "鄂爾・爐心山神", "en": "Ornn, Fire Below the Mountain", "champ": "Ornn", "domains": ["Calm", "Mind"], "set": "鑄魂淬鍊", "style": "裝備符能", "approx": 0, "text": "休眠: 【反應】 — 【產生】 任意符能. Use only to play gear or use gear abilities. (Abilities that add resources can't be reacted to.)", "code": "SFD-189"}, "jax": {"id": "jax", "zh": "賈克斯・武器達人", "en": "Jax, Grandmaster At Arms", "champ": "Jax", "domains": ["Calm", "Body"], "set": "鑄魂淬鍊", "style": "裝備調度", "approx": 0, "text": "1能量, 休眠: Attach a detached Equipment you control to a unit you control。 休眠: Attach an attached Equipment you control to a unit you control。", "code": "SFD-193"}, "irelia": {"id": "irelia", "zh": "伊瑞莉雅・舞劍靈使", "en": "Irelia, Blade Dancer", "champ": "Irelia", "domains": ["Calm", "Chaos"], "set": "鑄魂淬鍊", "style": "活躍連擊", "approx": 0, "text": "When you choose a friendly unit, you may exhaust me and pay 任意符能 to ready it. When you conquer, you may pay 1能量 to ready me.", "code": "SFD-195"}, "azir": {"id": "azir", "zh": "阿祈爾・蘇瑞瑪砂皇", "en": "Azir, Emperor of the Sands", "champ": "Azir", "domains": ["Calm", "Order"], "set": "鑄魂淬鍊", "style": "沙兵衍生物", "approx": 0, "text": "Your Sand Soldiers have 【武器大師】. 1能量, 休眠: Play a 2 戰力 Sand Soldier unit token to your base. Use only if you've played an Equipment this turn.", "code": "SFD-197"}, "ezreal": {"id": "ezreal", "zh": "伊澤瑞爾・探險家", "en": "Ezreal, Prodigal Explorer", "champ": "Ezreal", "domains": ["Mind", "Chaos"], "set": "鑄魂淬鍊", "style": "指定抽牌", "approx": 0, "text": "休眠: 【反應】 — Draw 1. Use only if you've chosen enemy units and/or gear twice this turn with spells or unit abilities.", "code": "SFD-199"}, "renataglasc": {"id": "renataglasc", "zh": "睿娜妲．格萊斯克・化學女爵", "en": "Renata Glasc, Chem-Baroness", "champ": "Renata Glasc", "domains": ["Mind", "Order"], "set": "鑄魂淬鍊", "style": "據守金幣", "approx": 0, "text": "When you or an ally hold, you may exhaust me to play a Gold gear token exhausted. While your score is within 3 points of the Victory Score, your Gold 【產生】 an additional 1能量.", "code": "SFD-201"}, "sivir": {"id": "sivir", "zh": "希維爾・戰爭女神", "en": "Sivir, Battle Mistress", "champ": "Sivir", "domains": ["Body", "Chaos"], "set": "鑄魂淬鍊", "style": "回收金幣", "approx": 0, "text": "When you recycle a rune, you may exhaust me to play a Gold gear token exhausted. When one or more enemy units die, ready me.", "code": "SFD-203"}, "fiora": {"id": "fiora", "zh": "菲歐拉・孤高劍客", "en": "Fiora, Grand Duelist", "champ": "Fiora", "domains": ["Body", "Order"], "set": "鑄魂淬鍊", "style": "威猛／裝備", "approx": 0, "text": "When one of your units becomes 威猛, you may exhaust me to channel 1 rune exhausted。", "code": "SFD-205"},"annie": {"id": "annie", "zh": "安妮・黑暗之女", "en": "Annie, Dark Child", "champ": "Annie", "domains": ["Fury", "Chaos"], "set": "試煉之地", "style": "法術傷害／回合尾活躍符文", "approx": 0, "text": "在你回合結束時，讓最多兩枚符文變為活躍狀態。", "code": "OGS-017"}, "masteryi": {"id": "masteryi", "zh": "易大師・無極劍聖", "en": "Master Yi, Wuju Bladesman", "champ": "Master Yi", "domains": ["Calm", "Body"], "set": "試煉之地", "style": "單人防守", "approx": 0, "text": "友方單位獨自防守時，該單位戰力+2。", "code": "OGS-019"}, "lux": {"id": "lux", "zh": "拉克絲・光之少女", "en": "Lux, Lady of Luminosity", "champ": "Lux", "domains": ["Mind", "Order"], "set": "試煉之地", "style": "大費法術抽牌", "approx": 0, "text": "每當你打出費用不少於5能量的法術時，抽一張牌。", "code": "OGS-021"}, "garen": {"id": "garen", "zh": "蓋倫・蒂瑪西亞之力", "en": "Garen, Might of Demacia", "champ": "Garen", "domains": ["Body", "Order"], "set": "試煉之地", "style": "人多征服抽牌", "approx": 0, "text": "當你征服一處戰場時，如果你在該戰場擁有不少於四名單位，則抽兩張牌。", "code": "OGS-023"}};
+const LEGENDS={"kaisa": {"id": "kaisa", "zh": "凱莎・虛空之女", "en": "Kai'Sa, Daughter of the Void", "champ": "Kai'Sa", "domains": ["Fury", "Mind"], "set": "起源", "style": "法術符能", "approx": 0, "text": "休眠: 【反應】 — 【產生】 任意符能. Use only to play spells. (Abilities that add resources can't be reacted to.)", "code": "OGN-247"}, "volibear": {"id": "volibear", "zh": "弗力貝爾・無情風暴", "en": "Volibear, Relentless Storm", "champ": "Volibear", "domains": ["Fury", "Body"], "set": "起源", "style": "威猛導引", "approx": 0, "text": "When you play a 威猛 unit, you may exhaust me to channel 1 rune exhausted。", "code": "OGN-249"}, "jinx": {"id": "jinx", "zh": "吉茵珂絲・暴走重砲", "en": "Jinx, Loose Cannon", "champ": "Jinx", "domains": ["Fury", "Chaos"], "set": "起源", "style": "棄牌快攻", "approx": 0, "text": "At start of your Beginning Phase, draw 1 if you have one or fewer cards in your hand。", "code": "OGN-251"}, "darius": {"id": "darius", "zh": "達瑞斯・諾克薩斯之力", "en": "Darius, Hand of Noxus", "champ": "Darius", "domains": ["Fury", "Order"], "set": "起源", "style": "軍團能量", "approx": 0, "text": "休眠: 【反應】, 【軍團】 — 【產生】 1能量. (Abilities that add resources can't be reacted to. Get the effect if you've played a card this turn.)", "code": "OGN-253"}, "ahri": {"id": "ahri", "zh": "阿璃・九尾妖狐", "en": "Ahri, Nine-Tailed Fox", "champ": "Ahri", "domains": ["Calm", "Mind"], "set": "起源", "style": "防守削弱", "approx": 0, "text": "When an 敵方單位 attacks a battlefield you control, give it -1 戰力 本回合, to a minimum of 1 戰力。", "code": "OGN-255"}, "lee": {"id": "lee", "zh": "李星・盲眼武僧", "en": "Lee Sin, Blind Monk", "champ": "Lee Sin", "domains": ["Calm", "Body"], "set": "起源", "style": "增益中速", "approx": 0, "text": "1能量, 休眠: 增益一名友方單位。", "code": "OGN-257"}, "yasuo": {"id": "yasuo", "zh": "犽宿・放逐浪人", "en": "Yasuo, Unforgiven", "champ": "Yasuo", "domains": ["Calm", "Chaos"], "set": "起源", "style": "移動單位", "approx": 0, "text": "2能量, 休眠: Move a friendly unit to or from your base.", "code": "OGN-259"}, "leona": {"id": "leona", "zh": "雷歐娜・黎明之光", "en": "Leona, Radiant Dawn", "champ": "Leona", "domains": ["Calm", "Order"], "set": "起源", "style": "暈眩增益", "approx": 0, "text": "When you stun one or more 敵方單位s, buff a 友方單位。", "code": "OGN-261"}, "teemo": {"id": "teemo", "zh": "提摩・迅捷斥候", "en": "Teemo, Swift Scout", "champ": "Teemo", "domains": ["Mind", "Chaos"], "set": "起源", "style": "暗藏回收", "approx": 0, "text": "You may pay 1能量 to hide a card with 【暗藏】 instead of 任意符能. 1能量, 休眠: Put a Teemo unit you own into your hand from your Champion Zone or the board.", "code": "OGN-263"}, "viktor": {"id": "viktor", "zh": "維克特・奧術使徒", "en": "Viktor, Herald of the Arcane", "champ": "Viktor", "domains": ["Mind", "Order"], "set": "起源", "style": "控制／衍生物", "approx": 0, "text": "1能量, 休眠: 打出1戰力Recruit衍生物。", "code": "OGN-265"}, "missfortune": {"id": "missfortune", "zh": "好運姐・賞金獵人", "en": "Miss Fortune, Bounty Hunter", "champ": "Miss Fortune", "domains": ["Body", "Chaos"], "set": "起源", "style": "遊走", "approx": 0, "text": "休眠: Give a unit 遊走。 本回合。", "code": "OGN-267"}, "sett": {"id": "sett", "zh": "賽特・獸血拳皇", "en": "Sett, The Boss", "champ": "Sett", "domains": ["Body", "Order"], "set": "起源", "style": "增益保命", "approx": 0, "text": "When a buffed unit you control would die, you may pay 任意符能 and exhaust me to spend its buff and recall it exhausted instead. (Send it to base. This isn't a move.) When you conquer, ready me.", "code": "OGN-269"}, "rumble": {"id": "rumble", "zh": "藍寶・武裝機兵", "en": "Rumble, Mechanized Menace", "champ": "Rumble", "domains": ["Fury", "Mind"], "set": "鑄魂淬鍊", "style": "機甲", "approx": 0, "text": "Your Mechs have 堅守。", "code": "SFD-181"}, "lucian": {"id": "lucian", "zh": "路西恩・驅魔聖槍", "en": "Lucian, Purifier", "champ": "Lucian", "domains": ["Fury", "Body"], "set": "鑄魂淬鍊", "style": "裝備強攻", "approx": 0, "text": "Your Equipment each give 強攻。", "code": "SFD-183"}, "draven": {"id": "draven", "zh": "達瑞文・處刑娛樂大師", "en": "Draven, Glorious Executioner", "champ": "Draven", "domains": ["Fury", "Chaos"], "set": "鑄魂淬鍊", "style": "戰鬥抽牌", "approx": 0, "text": "When you win a combat, draw 1。", "code": "SFD-185"}, "reksai": {"id": "reksai", "zh": "雷珂煞・虛空穿梭者", "en": "Rek'sai, Void Burrower", "champ": "Rek'Sai", "domains": ["Fury", "Order"], "set": "鑄魂淬鍊", "style": "征服翻牌", "approx": 0, "text": "When you conquer, you may exhaust me to reveal the top 2 cards of your Main Deck. You may play one. Then recycle the rest.", "code": "SFD-187"}, "ornn": {"id": "ornn", "zh": "鄂爾・爐心山神", "en": "Ornn, Fire Below the Mountain", "champ": "Ornn", "domains": ["Calm", "Mind"], "set": "鑄魂淬鍊", "style": "裝備符能", "approx": 0, "text": "休眠: 【反應】 — 【產生】 任意符能. Use only to play gear or use gear abilities. (Abilities that add resources can't be reacted to.)", "code": "SFD-189"}, "jax": {"id": "jax", "zh": "賈克斯・武器達人", "en": "Jax, Grandmaster At Arms", "champ": "Jax", "domains": ["Calm", "Body"], "set": "鑄魂淬鍊", "style": "裝備調度", "approx": 0, "text": "1能量, 休眠: Attach a detached Equipment you control to a unit you control。 休眠: Attach an attached Equipment you control to a unit you control。", "code": "SFD-193"}, "irelia": {"id": "irelia", "zh": "伊瑞莉雅・舞劍靈使", "en": "Irelia, Blade Dancer", "champ": "Irelia", "domains": ["Calm", "Chaos"], "set": "鑄魂淬鍊", "style": "活躍連擊", "approx": 0, "text": "When you choose a friendly unit, you may exhaust me and pay 任意符能 to ready it. When you conquer, you may pay 1能量 to ready me.", "code": "SFD-195"}, "azir": {"id": "azir", "zh": "阿祈爾・蘇瑞瑪砂皇", "en": "Azir, Emperor of the Sands", "champ": "Azir", "domains": ["Calm", "Order"], "set": "鑄魂淬鍊", "style": "沙兵衍生物", "approx": 0, "text": "Your Sand Soldiers have 【武器大師】. 1能量, 休眠: Play a 2 戰力 Sand Soldier unit token to your base. Use only if you've played an Equipment this turn.", "code": "SFD-197"}, "ezreal": {"id": "ezreal", "zh": "伊澤瑞爾・探險家", "en": "Ezreal, Prodigal Explorer", "champ": "Ezreal", "domains": ["Mind", "Chaos"], "set": "鑄魂淬鍊", "style": "指定抽牌", "approx": 0, "text": "休眠: 【反應】 — Draw 1. Use only if you've chosen enemy units and/or gear twice this turn with spells or unit abilities.", "code": "SFD-199"}, "renataglasc": {"id": "renataglasc", "zh": "睿娜妲．格萊斯克・化學女爵", "en": "Renata Glasc, Chem-Baroness", "champ": "Renata Glasc", "domains": ["Mind", "Order"], "set": "鑄魂淬鍊", "style": "據守金幣", "approx": 0, "text": "When you or an ally hold, you may exhaust me to play a Gold gear token exhausted. While your score is within 3 points of the Victory Score, your Gold 【產生】 an additional 1能量.", "code": "SFD-201"}, "sivir": {"id": "sivir", "zh": "希維爾・戰爭女神", "en": "Sivir, Battle Mistress", "champ": "Sivir", "domains": ["Body", "Chaos"], "set": "鑄魂淬鍊", "style": "回收金幣", "approx": 0, "text": "When you recycle a rune, you may exhaust me to play a Gold gear token exhausted. When one or more enemy units die, ready me.", "code": "SFD-203"}, "fiora": {"id": "fiora", "zh": "菲歐拉・孤高劍客", "en": "Fiora, Grand Duelist", "champ": "Fiora", "domains": ["Body", "Order"], "set": "鑄魂淬鍊", "style": "威猛／裝備", "approx": 0, "text": "When one of your units becomes 威猛, you may exhaust me to channel 1 rune exhausted。", "code": "SFD-205"},"annie": {"id": "annie", "zh": "安妮・黑暗之女", "en": "Annie, Dark Child", "champ": "Annie", "domains": ["Fury", "Chaos"], "set": "試煉之地", "style": "法術傷害／回合尾活躍符文", "approx": 0, "text": "在你的回合結束時，讓最多兩枚符文變為活躍狀態。", "code": "OGS-017"}, "masteryi": {"id": "masteryi", "zh": "易大師・無極劍聖", "en": "Master Yi, Wuju Bladesman", "champ": "Master Yi", "domains": ["Calm", "Body"], "set": "試煉之地", "style": "單人防守", "approx": 0, "text": "友方單位獨自防守時，該單位戰力+2。", "code": "OGS-019"}, "lux": {"id": "lux", "zh": "拉克絲・光之少女", "en": "Lux, Lady of Luminosity", "champ": "Lux", "domains": ["Mind", "Order"], "set": "試煉之地", "style": "大費法術抽牌", "approx": 0, "text": "每當你打出費用不少於5能量的法術時，抽一張牌。", "code": "OGS-021"}, "garen": {"id": "garen", "zh": "蓋倫・蒂瑪西亞之力", "en": "Garen, Might of Demacia", "champ": "Garen", "domains": ["Body", "Order"], "set": "試煉之地", "style": "人多征服抽牌", "approx": 0, "text": "當你征服一處戰場時，如果你在該戰場擁有不少於四名單位，則抽兩張牌。", "code": "OGS-023"}};
 Object.assign(LEGENDS,{"jhin": {"id": "jhin", "zh": "燼・炫技大師", "en": "Jhin, Virtuoso", "champ": "Jhin", "domains": ["Fury", "Mind"], "set": "潛能怒放", "style": "法術放逐集齊", "approx": 0, "text": "當你打出一個法術時，如果消耗了不低於4能量，則你可以選擇將該法術放逐。如果以此方法放逐了四張法術牌，則將這些法術牌放入各自的棄牌區，導引四枚符文，並抽一張牌。", "code": "UNL-181"}, "rengar": {"id": "rengar", "zh": "雷葛爾・傲慢伏擊者", "en": "Rengar, Pridestalker", "champ": "Rengar", "domains": ["Fury", "Body"], "set": "潛能怒放", "style": "打出單位增戰力", "approx": 0, "text": "當你打出一名單位時，讓一名單位本回合內戰力+1。", "code": "UNL-183"}, "pyke": {"id": "pyke", "zh": "派克・血港開膛手", "en": "Pyke, Bloodharbor Ripper", "champ": "Pyke", "domains": ["Fury", "Chaos"], "set": "潛能怒放", "style": "回手換金幣", "approx": 0, "text": "支付1能量，休眠：讓戰場上的一名友方單位返回其所屬的手牌。打出一個休眠的“金幣”裝備衍生物。（其具有“反應— 摧毀此牌，休眠：產生任意符能。”）", "code": "UNL-185"}, "vi": {"id": "vi", "zh": "菲艾・鐵腕特警", "en": "Vi, Piltover Enforcer", "champ": "Vi", "domains": ["Fury", "Order"], "set": "潛能怒放", "style": "過量征服活躍", "approx": 0, "text": "當你征服一處戰場時，如果你給敵方單位分配了不低於3點的過量傷害，則你可以選擇讓我變為休眠狀態，以此讓一名單位變為活躍狀態。", "code": "UNL-187"}, "lillia": {"id": "lillia", "zh": "莉莉亞・羞赧綻華", "en": "Lillia, Bashful Bloom", "champ": "Lillia", "domains": ["Calm", "Mind"], "set": "潛能怒放", "style": "精靈衍生物", "approx": 0, "text": "支付4能量，休眠：打出一名處於活躍狀態的3戰力“精靈”，它擁有瞬息。場上每存在一名擁有瞬息的友方單位，此技能費用減少1能量。", "code": "UNL-189"}, "masteryi3": {"id": "masteryi3", "zh": "易大師・無極宗師", "en": "Master Yi, Wuju Master", "champ": "Master Yi", "domains": ["Calm", "Body"], "set": "潛能怒放", "style": "等級全軍強化", "approx": 0, "text": "等級6— 你的單位獲得戰力+1。（如果你擁有不少於6經驗，則獲得該效果。） 等級11— 你的單位以活躍狀態進場。", "code": "UNL-191"}, "vex": {"id": "vex", "zh": "薇可絲・愁霧影巫", "en": "Vex, Gloomist", "champ": "Vex", "domains": ["Calm", "Chaos"], "set": "潛能怒放", "style": "據守抽牌", "approx": 0, "text": "當你或一名盟友據守一處戰場時，你可以選擇讓我變為休眠狀態，以此抽一張牌。", "code": "UNL-193"}, "ivern": {"id": "ivern", "zh": "埃爾文・綠林之父", "en": "Ivern, Green Father", "champ": "Ivern", "domains": ["Calm", "Order"], "set": "潛能怒放", "style": "草叢戰場", "approx": 0, "text": "當你征服或據守一處戰場時，你可以選擇讓我變為休眠狀態，以此將該戰場替換為一個“草叢”戰場衍生物。（位於草叢的“鳥類”、“貓科”、“犬形”、“魄羅”和“埃爾文”屬性單位獲得戰力+1。得分後可將其換回原戰場。）", "code": "UNL-195"}, "diana": {"id": "diana", "zh": "黛安娜・輕藐之月", "en": "Diana, Scorn of the Moon", "champ": "Diana", "domains": ["Mind", "Chaos"], "set": "潛能怒放", "style": "對決能量", "approx": 0, "text": "反應— 休眠：產生1能量。此能量僅可在法術對決期間消耗。（獲得費用資源的技能無法成為其他法術的反應目標。）", "code": "UNL-197"}, "leblanc": {"id": "leblanc", "zh": "勒布朗・詐欺師", "en": "LeBlanc, Deceiver", "champ": "LeBlanc", "domains": ["Mind", "Order"], "set": "潛能怒放", "style": "映像複製", "approx": 0, "text": "當你征服或據守一處戰場時，你可以選擇棄置一張手牌並讓我變為休眠狀態，以此在該處打出一名處於活躍狀態的“映像”。該“映像”變為該處另一名單位的複製體。讓其獲得瞬息。", "code": "UNL-199"}, "khazix": {"id": "khazix", "zh": "卡力斯・虛空掠食者", "en": "Kha'Zix, Voidreaver", "champ": "Kha'Zix", "domains": ["Body", "Chaos"], "set": "潛能怒放", "style": "經驗增益移動", "approx": 0, "text": "當你贏得一場戰鬥時，獲得1經驗。 消耗1經驗，休眠：給予一名單位增益。 消耗2經驗，休眠：將戰場上一名處於休眠狀態的友方單位移動到其基地。", "code": "UNL-201"}, "poppy": {"id": "poppy", "zh": "波比・聖鎚守護者", "en": "Poppy, Keeper of the Hammer", "champ": "Poppy", "domains": ["Body", "Order"], "set": "潛能怒放", "style": "經驗抽牌", "approx": 0, "text": "當你據守一處戰場時，獲得1經驗。 消耗3經驗，休眠：抽一張牌。", "code": "UNL-203"}});
-const BFS={"ognbf275": {"zh": "團結祭壇", "en": "Altar to Unity", "text": "When you hold here, play a 1 戰力 Recruit unit token in your base.", "set": "起源", "code": "OGN-275", "conq": [], "hold": [], "approx": 0}, "ognbf276": {"zh": "登峰之路", "en": "Aspirant's Climb", "text": "Increase the points needed to win the game by 1.", "set": "起源", "code": "OGN-276", "conq": [], "hold": [], "approx": 0}, "ognbf277": {"zh": "暗巷酒館", "en": "Back-Alley Bar", "text": "When a unit moves from here, give it +1 戰力 this turn.", "set": "起源", "code": "OGN-277", "conq": [], "hold": [], "approx": 0}, "ognbf278": {"zh": "班德爾樹", "en": "Bandle Tree", "text": "You may hide an additional card here.", "set": "起源", "code": "OGN-278", "conq": [], "hold": [], "approx": 0}, "ognbf279": {"zh": "堅固陣地", "en": "Fortified Position", "text": "When you defend here, choose a unit. It gains [Shield 2] this combat. (+2 戰力 while it's a defender.)", "set": "起源", "code": "OGN-279", "conq": [], "hold": [], "approx": 0}, "grove": {"zh": "神聖柳林", "en": "Grove of the God-Willow", "text": "When you hold 此處, draw 1。", "set": "起源", "code": "OGN-280", "conq": [], "hold": [], "approx": 0}, "ognbf281": {"zh": "聖塚", "en": "Hallowed Tomb", "text": "When you hold here, you may return your Chosen Champion from your trash to your Champion Zone if it is empty.", "set": "起源", "code": "OGN-281", "conq": [], "hold": [], "approx": 0}, "monastery": {"zh": "希安那修道院", "en": "Monastery of Hirana", "text": "When you conquer 此處, you may spend a buff to draw 1。", "set": "起源", "code": "OGN-282", "conq": [], "hold": [], "approx": 0}, "ognbf283": {"zh": "那歐格鬥場", "en": "Navori Fighting Pit", "text": "When you hold here, buff a unit here. (If it doesn't have a buff, it gets a +1 戰力 buff.)", "set": "起源", "code": "OGN-283", "conq": [], "hold": [], "approx": 0}, "ognbf284": {"zh": "力量方尖碑", "en": "Obelisk of Power", "text": "At the start of each player's first Beginning Phase, that player channels 1 rune.", "set": "起源", "code": "OGN-284", "conq": [], "hold": [], "approx": 0}, "ognbf285": {"zh": "掠奪者船頭", "en": "Reaver's Row", "text": "When you defend here, you may move a friendly unit here to base.", "set": "起源", "code": "OGN-285", "conq": [], "hold": [], "approx": 0}, "reckoner": {"zh": "角鬥士競技場", "en": "Reckoner's Arena", "text": "When you hold 此處, activate the conquer effects of units 此處。", "set": "起源", "code": "OGN-286", "conq": [], "hold": [], "approx": 0}, "ognbf287": {"zh": "風暴符印", "en": "Sigil of the Storm", "text": "When you conquer here, recycle one of your runes.", "set": "起源", "code": "OGN-287", "conq": [], "hold": [], "approx": 0}, "startipped": {"zh": "星芒峰", "en": "Startipped Peak", "text": "When you hold 此處, you may channel 1 rune exhausted。", "set": "起源", "code": "OGN-288", "conq": [], "hold": [], "approx": 0}, "targon": {"zh": "巨石峰", "en": "Targon's Peak", "text": "When you conquer 此處, ready 2 runes at the end of 本回合。", "set": "起源", "code": "OGN-289", "conq": [], "hold": [], "approx": 0}, "ognbf290": {"zh": "競技場之巔", "en": "The Arena's Greatest", "text": "At the start of each player's first Beginning Phase, that player gains 1 point.", "set": "起源", "code": "OGN-290", "conq": [], "hold": [], "approx": 0}, "ognbf291": {"zh": "燭光聖所", "en": "The Candlelit Sanctum", "text": "When you conquer here, look at the top two cards of your Main Deck. You may recycle one or both of them. Put those you don't back in any order.", "set": "起源", "code": "OGN-291", "conq": [], "hold": [], "approx": 0}, "ognbf292": {"zh": "夢境之樹", "en": "The Dreaming Tree", "text": "When a player chooses a friendly unit here with a spell for the first time each turn, they draw 1.", "set": "起源", "code": "OGN-292", "conq": [], "hold": [], "approx": 0}, "plaza": {"zh": "大廣場", "en": "The Grand Plaza", "text": "When you hold 此處, if you have 7+ units 此處, you win the game。", "set": "起源", "code": "OGN-293", "conq": [], "hold": [], "approx": 0}, "warcamp": {"zh": "特菲利安軍營", "en": "Trifarian War Camp", "text": "Units 此處 have +1 戰力。", "set": "起源", "code": "OGN-294", "conq": [], "hold": [], "approx": 0}, "ognbf295": {"zh": "威洛魔巢穴", "en": "Vilemaw's Lair", "text": "Units can't move from here to base.", "set": "起源", "code": "OGN-295", "conq": [], "hold": [], "approx": 0}, "void": {"zh": "虛空之門", "en": "Void Gate", "text": "Spells and abilities affecting units 此處 each deal 1 Bonus Damage。", "set": "起源", "code": "OGN-296", "conq": [], "hold": [], "approx": 0}, "ognbf297": {"zh": "風蝕土丘", "en": "Windswept Hillock", "text": "Units here have 【遊走】. (They can move from battlefield to battlefield.)", "set": "起源", "code": "OGN-297", "conq": [], "hold": [], "approx": 0}, "zaun": {"zh": "佐恩地道", "en": "Zaun Warrens", "text": "When you conquer 此處, discard 1, then draw 1。", "set": "起源", "code": "OGN-298", "conq": [], "hold": [], "approx": 0}, "sfdbf207": {"zh": "神皇座台", "en": "Emperor's Dais", "text": "When you conquer here, you may pay 1能量 and return a unit you control here to its owner's hand. If you do, play a 2 戰力 Sand Soldier unit token here.", "set": "鑄魂淬鍊", "code": "SFD-207", "conq": [], "hold": [], "approx": 0}, "sfdbf208": {"zh": "毛絨熔爐", "en": "Forge of the Fluft", "text": "While you control this battlefield, friendly legends have \"休眠: Attach an Equipment you control to a unit you control.\"", "set": "鑄魂淬鍊", "code": "SFD-208", "conq": [], "hold": [], "approx": 0}, "sfdbf209": {"zh": "失落紀念碑", "en": "Forgotten Monument", "text": "Players can't score here until their third turn.", "set": "鑄魂淬鍊", "code": "SFD-209", "conq": [], "hold": [], "approx": 0}, "sfdbf210": {"zh": "傳奇殿堂", "en": "Hall of Legends", "text": "When you conquer here, you may pay 1能量 to ready your legend.", "set": "鑄魂淬鍊", "code": "SFD-210", "conq": [], "hold": [], "approx": 0}, "sfdbf211": {"zh": "瑪拉族尖塔", "en": "Marai Spire", "text": "While you control this battlefield, friendly [Repeat] costs cost 1能量 less.", "set": "鑄魂淬鍊", "code": "SFD-211", "conq": [], "hold": [], "approx": 0}, "minefield": {"zh": "雷區", "en": "Minefield", "text": "When you conquer 此處, put the top 2 cards of 你嘅主牌堆 into 你嘅棄牌區。", "set": "鑄魂淬鍊", "code": "SFD-212", "conq": [], "hold": [], "approx": 0}, "sfdbf213": {"zh": "鄂爾的鍛造場", "en": "Ornn's Forge", "text": "While you control this battlefield, the first friendly non-token gear played each turn costs 1能量 less.", "set": "鑄魂淬鍊", "code": "SFD-213", "conq": [], "hold": [], "approx": 0}, "sfdbf214": {"zh": "能量核心", "en": "Power Nexus", "text": "When you hold here, you may pay 任意符能任意符能任意符能任意符能 to score 1 point.", "set": "鑄魂淬鍊", "code": "SFD-214", "conq": [], "hold": [], "approx": 0}, "ravenbloom": {"zh": "雷文布魯學院", "en": "Ravenbloom Conservatory", "text": "When you defend 此處, reveal the top card of 你嘅主牌堆。 If it's a spell, put it in your hand。 Otherwise, recycle it。", "set": "鑄魂淬鍊", "code": "SFD-215", "conq": [], "hold": [], "approx": 0}, "sfdbf216": {"zh": "落石小徑", "en": "Rockfall Path", "text": "Units can't be played here.", "set": "鑄魂淬鍊", "code": "SFD-216", "conq": [], "hold": [], "approx": 0}, "sfdbf217": {"zh": "力量寶座", "en": "Seat of Power", "text": "When you conquer here, draw 1 for each other battlefield you or allies control.", "set": "鑄魂淬鍊", "code": "SFD-217", "conq": [], "hold": [], "approx": 0}, "sfdbf218": {"zh": "沉沒神殿", "en": "Sunken Temple", "text": "When you conquer here with one or more 【威猛】 units, you may pay 1能量 to draw 1. (A unit is Mighty while it has 5+ 戰力.)", "set": "鑄魂淬鍊", "code": "SFD-218", "conq": [], "hold": [], "approx": 0}, "sfdbf219": {"zh": "摺紙魔樹", "en": "The Papertree", "text": "When you hold here, each player channels 1 rune exhausted.", "set": "鑄魂淬鍊", "code": "SFD-219", "conq": [], "hold": [], "approx": 0}, "treasure": {"zh": "寶藏庫", "en": "Treasure Hoard", "text": "When you conquer 此處, you may pay 1能量 to play a Gold gear token exhausted。", "set": "鑄魂淬鍊", "code": "SFD-220", "conq": [], "hold": [], "approx": 0}, "sfdbf221": {"zh": "月蔽神殿", "en": "Veiled Temple", "text": "When you conquer here, you may ready a friendly gear. If it's an Equipment, you may detach it.", "set": "鑄魂淬鍊", "code": "SFD-221", "conq": [], "hold": [], "approx": 0}};
-Object.assign(BFS,{"unlbf205": {"zh": "廢棄大廳", "en": "Abandoned Hall", "text": "當一名玩家打出法術時，該玩家可以選擇讓自己在此處控制的一名單位在本回合內戰力+1。", "set": "潛能怒放", "code": "UNL-205", "conq": [], "hold": [], "approx": 0}, "unlbf206": {"zh": "鮮血祭壇", "en": "Altar of Blood", "text": "如果此處的一名單位在戰鬥中被摧毀，其控制者可以選擇支付任意符能任意符能任意符能，以此改為移除其所受傷害、將其變為休眠狀態、並將其召回。", "set": "潛能怒放", "code": "UNL-206", "conq": [], "hold": [], "approx": 0}, "unlbf207": {"zh": "業餘排練廳", "en": "Amateur Recital", "text": "當你據守此處時，你可以選擇將戰場上的一名單位移動到其基地。", "set": "潛能怒放", "code": "UNL-207", "conq": [], "hold": [], "approx": 0}, "unlbf208": {"zh": "黑焰祭壇", "en": "Black Flame Altar", "text": "此處擁有瞬息的單位獲得堅守。（如果它們是防守方，則戰力+1。）", "set": "潛能怒放", "code": "UNL-208", "conq": [], "hold": [], "approx": 0}, "unlbf209": {"zh": "暮色玫瑰實驗室", "en": "Dusk Rose Lab", "text": "在你的開始階段開始時，你可以選擇摧毀一名此處由你控制的單位，以此抽一張牌。（此行動在得分前進行。）", "set": "潛能怒放", "code": "UNL-209", "conq": [], "hold": [], "approx": 0}, "unlbf210": {"zh": "禁忌荒原", "en": "Forbidding Waste", "text": "如果防守此處的單位落單，則該單位戰力-2。（所在位置沒有其他友方單位時，即視為“落單”。）", "set": "潛能怒放", "code": "UNL-210", "conq": [], "hold": [], "approx": 0}, "unlbf211": {"zh": "失落書庫", "en": "Forgotten Library", "text": "若此戰場受你控制，當你打出一張法術牌時，如果消耗了不低於4能量，則進行預見。（查看你主牌堆頂部的一張牌。你可以選擇將其回收。）", "set": "潛能怒放", "code": "UNL-211", "conq": [], "hold": [], "approx": 0}, "unlbf212": {"zh": "冰霜要塞", "en": "Frozen Fortress", "text": "在每名玩家各自的開始階段開始時，對此處的所有單位造成1點傷害。（此行動在得分前進行。）", "set": "潛能怒放", "code": "UNL-212", "conq": [], "hold": [], "approx": 0}, "unlbf213": {"zh": "蛻變花園", "en": "Gardens of Becoming", "text": "此處的單位獲得“休眠：獲得1經驗。”", "set": "潛能怒放", "code": "UNL-213", "conq": [], "hold": [], "approx": 0}, "unlbf214": {"zh": "鬼影灣", "en": "Ripper's Bay", "text": "當此處的一名單位返回到一名玩家的手牌時，該玩家可以選擇支付1能量，以此導引一枚休眠的符文。", "set": "潛能怒放", "code": "UNL-214", "conq": [], "hold": [], "approx": 0}, "unlbf215": {"zh": "燦星之泉", "en": "Star Spring", "text": "每回合首次，當玩家在此處打出一名非衍生物單位時，該玩家可以選擇將自己在此處控制的另一名單位移動到其基地。", "set": "潛能怒放", "code": "UNL-215", "conq": [], "hold": [], "approx": 0}, "unlbf216": {"zh": "皮城學院", "en": "The Academy", "text": "當你據守此處時，在本回合內，你的下一個法術獲得等同於其基礎費用的重複。（你可以選擇支付此額外費用，以重複此法術效果。）", "set": "潛能怒放", "code": "UNL-216", "conq": [], "hold": [], "approx": 0}, "unlbf217": {"zh": "捕獵場", "en": "Trapping Grounds", "text": "當你征服此處時，如果你給敵方單位分配了不低於3點的過量傷害，則打出一名1戰力“戰鷹”，它擁有偏折。", "set": "潛能怒放", "code": "UNL-217", "conq": [], "hold": [], "approx": 0}, "unlbf218": {"zh": "偶像谷", "en": "Valley of Idols", "text": "當一名玩家在此處打出一名單位時，該玩家可以選擇支付1能量，以此給予該單位增益。（未擁有增益的單位獲得一個戰力+1增益。）", "set": "潛能怒放", "code": "UNL-218", "conq": [], "hold": [], "approx": 0}, "unlbf219": {"zh": "海力亞秘庫", "en": "Vaults of Helia", "text": "當你據守此處時，你的非衍生物單位在本回合內的打出費用增加1能量。", "set": "潛能怒放", "code": "UNL-219", "conq": [], "hold": [], "approx": 0}, "baronpit": {"zh": "巴龍巢穴", "en": "Baron Pit", "text": "單位可從任意位置移動到此處。（巴龍戰場指示物）", "set": "潛能怒放", "code": "UNL-T01", "conq": [], "hold": [], "approx": 0}, "brushbf": {"zh": "草叢", "en": "Brush", "text": "戰鷹、貓科、犬形、普羅同埃爾文單位喺草叢戰力+1。得分時可換回原戰場。", "set": "潛能怒放", "code": "UNL-T03", "conq": [], "hold": [], "approx": 0}});
+const BFS={"ognbf275": {"zh": "團結祭壇", "en": "Altar to Unity", "text": "When you hold here, play a 1 戰力 Recruit unit token in your base.", "set": "起源", "code": "OGN-275", "conq": [], "hold": [], "approx": 0}, "ognbf276": {"zh": "登峰之路", "en": "Aspirant's Climb", "text": "Increase the points needed to win the game by 1.", "set": "起源", "code": "OGN-276", "conq": [], "hold": [], "approx": 0}, "ognbf277": {"zh": "暗巷酒館", "en": "Back-Alley Bar", "text": "When a unit moves from here, give it +1 戰力 this turn.", "set": "起源", "code": "OGN-277", "conq": [], "hold": [], "approx": 0}, "ognbf278": {"zh": "班德爾樹", "en": "Bandle Tree", "text": "You may hide an additional card here.", "set": "起源", "code": "OGN-278", "conq": [], "hold": [], "approx": 0}, "ognbf279": {"zh": "堅固陣地", "en": "Fortified Position", "text": "When you defend here, choose a unit. It gains [Shield 2] this combat. (+2 戰力 while it's a defender.)", "set": "起源", "code": "OGN-279", "conq": [], "hold": [], "approx": 0}, "grove": {"zh": "神聖柳林", "en": "Grove of the God-Willow", "text": "When you hold 此處, draw 1。", "set": "起源", "code": "OGN-280", "conq": [], "hold": [], "approx": 0}, "ognbf281": {"zh": "聖塚", "en": "Hallowed Tomb", "text": "When you hold here, you may return your Chosen Champion from your trash to your Champion Zone if it is empty.", "set": "起源", "code": "OGN-281", "conq": [], "hold": [], "approx": 0}, "monastery": {"zh": "希安那修道院", "en": "Monastery of Hirana", "text": "When you conquer 此處, you may spend a buff to draw 1。", "set": "起源", "code": "OGN-282", "conq": [], "hold": [], "approx": 0}, "ognbf283": {"zh": "那歐格鬥場", "en": "Navori Fighting Pit", "text": "When you hold here, buff a unit here. (If it doesn't have a buff, it gets a +1 戰力 buff.)", "set": "起源", "code": "OGN-283", "conq": [], "hold": [], "approx": 0}, "ognbf284": {"zh": "力量方尖碑", "en": "Obelisk of Power", "text": "At the start of each player's first Beginning Phase, that player channels 1 rune.", "set": "起源", "code": "OGN-284", "conq": [], "hold": [], "approx": 0}, "ognbf285": {"zh": "掠奪者船頭", "en": "Reaver's Row", "text": "When you defend here, you may move a friendly unit here to base.", "set": "起源", "code": "OGN-285", "conq": [], "hold": [], "approx": 0}, "reckoner": {"zh": "角鬥士競技場", "en": "Reckoner's Arena", "text": "When you hold 此處, activate the conquer effects of units 此處。", "set": "起源", "code": "OGN-286", "conq": [], "hold": [], "approx": 0}, "ognbf287": {"zh": "風暴符印", "en": "Sigil of the Storm", "text": "When you conquer here, recycle one of your runes.", "set": "起源", "code": "OGN-287", "conq": [], "hold": [], "approx": 0}, "startipped": {"zh": "星芒峰", "en": "Startipped Peak", "text": "When you hold 此處, you may channel 1 rune exhausted。", "set": "起源", "code": "OGN-288", "conq": [], "hold": [], "approx": 0}, "targon": {"zh": "巨石峰", "en": "Targon's Peak", "text": "When you conquer 此處, ready 2 runes at the end of 本回合。", "set": "起源", "code": "OGN-289", "conq": [], "hold": [], "approx": 0}, "ognbf290": {"zh": "競技場之巔", "en": "The Arena's Greatest", "text": "At the start of each player's first Beginning Phase, that player gains 1 point.", "set": "起源", "code": "OGN-290", "conq": [], "hold": [], "approx": 0}, "ognbf291": {"zh": "燭光聖所", "en": "The Candlelit Sanctum", "text": "When you conquer here, look at the top two cards of your Main Deck. You may recycle one or both of them. Put those you don't back in any order.", "set": "起源", "code": "OGN-291", "conq": [], "hold": [], "approx": 0}, "ognbf292": {"zh": "夢境之樹", "en": "The Dreaming Tree", "text": "When a player chooses a friendly unit here with a spell for the first time each turn, they draw 1.", "set": "起源", "code": "OGN-292", "conq": [], "hold": [], "approx": 0}, "plaza": {"zh": "大廣場", "en": "The Grand Plaza", "text": "When you hold 此處, if you have 7+ units 此處, you win the game。", "set": "起源", "code": "OGN-293", "conq": [], "hold": [], "approx": 0}, "warcamp": {"zh": "特菲利安軍營", "en": "Trifarian War Camp", "text": "Units 此處 have +1 戰力。", "set": "起源", "code": "OGN-294", "conq": [], "hold": [], "approx": 0}, "ognbf295": {"zh": "威洛魔巢穴", "en": "Vilemaw's Lair", "text": "Units can't move from here to base.", "set": "起源", "code": "OGN-295", "conq": [], "hold": [], "approx": 0}, "void": {"zh": "虛空之門", "en": "Void Gate", "text": "Spells and abilities affecting units 此處 each deal 1 Bonus Damage。", "set": "起源", "code": "OGN-296", "conq": [], "hold": [], "approx": 0}, "ognbf297": {"zh": "風蝕土丘", "en": "Windswept Hillock", "text": "Units here have 【遊走】. (They can move from battlefield to battlefield.)", "set": "起源", "code": "OGN-297", "conq": [], "hold": [], "approx": 0}, "zaun": {"zh": "佐恩地道", "en": "Zaun Warrens", "text": "When you conquer 此處, discard 1, then draw 1。", "set": "起源", "code": "OGN-298", "conq": [], "hold": [], "approx": 0}, "sfdbf207": {"zh": "神皇座台", "en": "Emperor's Dais", "text": "When you conquer here, you may pay 1能量 and return a unit you control here to its owner's hand. If you do, play a 2 戰力 Sand Soldier unit token here.", "set": "鑄魂淬鍊", "code": "SFD-207", "conq": [], "hold": [], "approx": 0}, "sfdbf208": {"zh": "毛絨熔爐", "en": "Forge of the Fluft", "text": "While you control this battlefield, friendly legends have \"休眠: Attach an Equipment you control to a unit you control.\"", "set": "鑄魂淬鍊", "code": "SFD-208", "conq": [], "hold": [], "approx": 0}, "sfdbf209": {"zh": "失落紀念碑", "en": "Forgotten Monument", "text": "Players can't score here until their third turn.", "set": "鑄魂淬鍊", "code": "SFD-209", "conq": [], "hold": [], "approx": 0}, "sfdbf210": {"zh": "傳奇殿堂", "en": "Hall of Legends", "text": "When you conquer here, you may pay 1能量 to ready your legend.", "set": "鑄魂淬鍊", "code": "SFD-210", "conq": [], "hold": [], "approx": 0}, "sfdbf211": {"zh": "瑪拉族尖塔", "en": "Marai Spire", "text": "While you control this battlefield, friendly [Repeat] costs cost 1能量 less.", "set": "鑄魂淬鍊", "code": "SFD-211", "conq": [], "hold": [], "approx": 0}, "minefield": {"zh": "雷區", "en": "Minefield", "text": "當你征服此處時，將主牌堆頂的兩張牌放入棄牌區。", "set": "鑄魂淬鍊", "code": "SFD-212", "conq": [], "hold": [], "approx": 0}, "sfdbf213": {"zh": "鄂爾的鍛造場", "en": "Ornn's Forge", "text": "While you control this battlefield, the first friendly non-token gear played each turn costs 1能量 less.", "set": "鑄魂淬鍊", "code": "SFD-213", "conq": [], "hold": [], "approx": 0}, "sfdbf214": {"zh": "能量核心", "en": "Power Nexus", "text": "When you hold here, you may pay 任意符能任意符能任意符能任意符能 to score 1 point.", "set": "鑄魂淬鍊", "code": "SFD-214", "conq": [], "hold": [], "approx": 0}, "ravenbloom": {"zh": "雷文布魯學院", "en": "Ravenbloom Conservatory", "text": "當你在此處防守時，展示主牌堆頂的一張牌。若為法術牌，則加入手牌，否則將其回收。", "set": "鑄魂淬鍊", "code": "SFD-215", "conq": [], "hold": [], "approx": 0}, "sfdbf216": {"zh": "落石小徑", "en": "Rockfall Path", "text": "Units can't be played here.", "set": "鑄魂淬鍊", "code": "SFD-216", "conq": [], "hold": [], "approx": 0}, "sfdbf217": {"zh": "力量寶座", "en": "Seat of Power", "text": "When you conquer here, draw 1 for each other battlefield you or allies control.", "set": "鑄魂淬鍊", "code": "SFD-217", "conq": [], "hold": [], "approx": 0}, "sfdbf218": {"zh": "沉沒神殿", "en": "Sunken Temple", "text": "When you conquer here with one or more 【威猛】 units, you may pay 1能量 to draw 1. (A unit is Mighty while it has 5+ 戰力.)", "set": "鑄魂淬鍊", "code": "SFD-218", "conq": [], "hold": [], "approx": 0}, "sfdbf219": {"zh": "摺紙魔樹", "en": "The Papertree", "text": "When you hold here, each player channels 1 rune exhausted.", "set": "鑄魂淬鍊", "code": "SFD-219", "conq": [], "hold": [], "approx": 0}, "treasure": {"zh": "寶藏庫", "en": "Treasure Hoard", "text": "When you conquer 此處, you may pay 1能量 to play a Gold gear token exhausted。", "set": "鑄魂淬鍊", "code": "SFD-220", "conq": [], "hold": [], "approx": 0}, "sfdbf221": {"zh": "月蔽神殿", "en": "Veiled Temple", "text": "When you conquer here, you may ready a friendly gear. If it's an Equipment, you may detach it.", "set": "鑄魂淬鍊", "code": "SFD-221", "conq": [], "hold": [], "approx": 0}};
+Object.assign(BFS,{"unlbf205": {"zh": "廢棄大廳", "en": "Abandoned Hall", "text": "當一名玩家打出法術時，該玩家可以選擇讓自己在此處控制的一名單位在本回合內戰力+1。", "set": "潛能怒放", "code": "UNL-205", "conq": [], "hold": [], "approx": 0}, "unlbf206": {"zh": "鮮血祭壇", "en": "Altar of Blood", "text": "如果此處的一名單位在戰鬥中被摧毀，其控制者可以選擇支付任意符能任意符能任意符能，以此改為移除其所受傷害、將其變為休眠狀態、並將其召回。", "set": "潛能怒放", "code": "UNL-206", "conq": [], "hold": [], "approx": 0}, "unlbf207": {"zh": "業餘排練廳", "en": "Amateur Recital", "text": "當你據守此處時，你可以選擇將戰場上的一名單位移動到其基地。", "set": "潛能怒放", "code": "UNL-207", "conq": [], "hold": [], "approx": 0}, "unlbf208": {"zh": "黑焰祭壇", "en": "Black Flame Altar", "text": "此處擁有瞬息的單位獲得堅守。（如果它們是防守方，則戰力+1。）", "set": "潛能怒放", "code": "UNL-208", "conq": [], "hold": [], "approx": 0}, "unlbf209": {"zh": "暮色玫瑰實驗室", "en": "Dusk Rose Lab", "text": "在你的開始階段開始時，你可以選擇摧毀一名此處由你控制的單位，以此抽一張牌。（此行動在得分前進行。）", "set": "潛能怒放", "code": "UNL-209", "conq": [], "hold": [], "approx": 0}, "unlbf210": {"zh": "禁忌荒原", "en": "Forbidding Waste", "text": "如果防守此處的單位落單，則該單位戰力-2。（所在位置沒有其他友方單位時，即視為“落單”。）", "set": "潛能怒放", "code": "UNL-210", "conq": [], "hold": [], "approx": 0}, "unlbf211": {"zh": "失落書庫", "en": "Forgotten Library", "text": "若此戰場受你控制，當你打出一張法術牌時，如果消耗了不低於4能量，則進行預見。（查看你主牌堆頂部的一張牌。你可以選擇將其回收。）", "set": "潛能怒放", "code": "UNL-211", "conq": [], "hold": [], "approx": 0}, "unlbf212": {"zh": "冰霜要塞", "en": "Frozen Fortress", "text": "在每名玩家各自的開始階段開始時，對此處的所有單位造成1點傷害。（此行動在得分前進行。）", "set": "潛能怒放", "code": "UNL-212", "conq": [], "hold": [], "approx": 0}, "unlbf213": {"zh": "蛻變花園", "en": "Gardens of Becoming", "text": "此處的單位獲得“休眠：獲得1經驗。”", "set": "潛能怒放", "code": "UNL-213", "conq": [], "hold": [], "approx": 0}, "unlbf214": {"zh": "鬼影灣", "en": "Ripper's Bay", "text": "當此處的一名單位返回到一名玩家的手牌時，該玩家可以選擇支付1能量，以此導引一枚休眠的符文。", "set": "潛能怒放", "code": "UNL-214", "conq": [], "hold": [], "approx": 0}, "unlbf215": {"zh": "燦星之泉", "en": "Star Spring", "text": "每回合首次，當玩家在此處打出一名非衍生物單位時，該玩家可以選擇將自己在此處控制的另一名單位移動到其基地。", "set": "潛能怒放", "code": "UNL-215", "conq": [], "hold": [], "approx": 0}, "unlbf216": {"zh": "皮城學院", "en": "The Academy", "text": "當你據守此處時，在本回合內，你的下一個法術獲得等同於其基礎費用的重複。（你可以選擇支付此額外費用，以重複此法術效果。）", "set": "潛能怒放", "code": "UNL-216", "conq": [], "hold": [], "approx": 0}, "unlbf217": {"zh": "捕獵場", "en": "Trapping Grounds", "text": "當你征服此處時，如果你給敵方單位分配了不低於3點的過量傷害，則打出一名1戰力“戰鷹”，它擁有偏折。", "set": "潛能怒放", "code": "UNL-217", "conq": [], "hold": [], "approx": 0}, "unlbf218": {"zh": "偶像谷", "en": "Valley of Idols", "text": "當一名玩家在此處打出一名單位時，該玩家可以選擇支付1能量，以此給予該單位增益。（未擁有增益的單位獲得一個戰力+1增益。）", "set": "潛能怒放", "code": "UNL-218", "conq": [], "hold": [], "approx": 0}, "unlbf219": {"zh": "海力亞秘庫", "en": "Vaults of Helia", "text": "當你據守此處時，你的非衍生物單位在本回合內的打出費用增加1能量。", "set": "潛能怒放", "code": "UNL-219", "conq": [], "hold": [], "approx": 0}, "baronpit": {"zh": "巴龍巢穴", "en": "Baron Pit", "text": "單位可從任意位置移動到此處。（巴龍戰場指示物）", "set": "潛能怒放", "code": "UNL-T01", "conq": [], "hold": [], "approx": 0}, "brushbf": {"zh": "草叢", "en": "Brush", "text": "戰鷹、貓科、犬形、普羅與埃爾文單位在草叢的戰力+1。得分時可換回原戰場。", "set": "潛能怒放", "code": "UNL-T03", "conq": [], "hold": [], "approx": 0}});
 /* ===== 官方禁卡表：繁體中文賽區第二賽季（鑄魂淬鍊時期），2026-11-23 生效 =====
    來源：官方粉專公告（2026-11-14）《符文戰場》繁體中文賽區禁卡表調整；
    整理頁：https://riftbound.chroniclecore.com/rules/banned-list
@@ -785,7 +785,7 @@ function deckInEnv(d,env){const l=LEGENDS[d.legend];if(!inEnvLegend(l,env))retur
 function deckMinEnv(d){for(const e of ENV_ORDER)if(deckInEnv(d,e))return e;return "set3"}
 function deckEnvTag(d){return envShort(deckMinEnv(d))+"起可用"}
 function setWave(set){return set==="UNL"?"第三彈":set==="SFD"?"第二彈":"第一彈"}
-function cardEnvHint(c){return "「"+c.zh+"」係"+setName(c.set)+"（"+setWave(c.set)+"）卡，"+envName()+"唔可以用"}
+function cardEnvHint(c){return "「"+c.zh+"」是"+setName(c.set)+"（"+setWave(c.set)+"）卡，"+envName()+"不可用"}
 function envSegHtml(fn,withDesc){return `<div class="seg envseg">${ENV_ORDER.map(e=>
  `<button class="${formatEnv===e?"on":""}" onclick="${fn}('${e}')"><b>${envShort(e)}環境</b>${withDesc?`<span class="small">${envDef(e).desc}</span>`:""}</button>`).join("")}</div>`}
 function deck(name,legend,champion,cards,bfs,runes,note,src,side){return{name,legend,champion,cards,bfs,runes,note:note||"",src:src||null,side:side||{}}}
@@ -907,7 +907,7 @@ function sanitizeDeck(raw){
   const q=Math.floor(Number(v));if(legend.domains.includes(k)&&q>0)runes[k]=q});
  if(!Object.keys(runes).length){runes[legend.domains[0]]=6;runes[legend.domains[1]]=6}
  return{id:typeof raw.id==="string"&&raw.id?raw.id:newDeckId(),custom:true,
-  name:String(raw.name||"我嘅牌組").replace(/[<>]/g,"").slice(0,60),legend:raw.legend,champion,cards,side,bfs,runes,
+  name:String(raw.name||"我的牌組").replace(/[<>]/g,"").slice(0,60),legend:raw.legend,champion,cards,side,bfs,runes,
   note:String(raw.note||"自組牌組").replace(/[<>]/g,"").slice(0,300),src:null,
   updatedAt:Number(raw.updatedAt)||Date.now()}}
 function deckNeedsSet3(d){return deckMinEnv(d)==="set3"}
@@ -953,21 +953,21 @@ function upsertUserDeck(d){
  if(i>=0)userDecks[i]=clean;else userDecks.push(clean);
  persistState("save");return clean}
 function savedToast(name){
- if(storageState==="blocked")showToast("⚠「"+name+"」儲存被封鎖，只留喺今次開啟，請去牌組庫匯出備份碼");
- else showToast("✓ 已保存「"+name+"」，下次開返仲喺度")}
+ if(storageState==="blocked")showToast("⚠「"+name+"」儲存被封鎖，只留在本次開啟，請去牌組庫匯出備份碼");
+ else showToast("✓ 已保存「"+name+"」，下次開啟遊戲時仍可使用")}
 function persistBannerHtml(){
  const n=userDecks.length,hidden=userDecks.filter(d=>!deckInEnv(d)).length;
  const hiddenEnvs=[...new Set(userDecks.filter(d=>!deckInEnv(d)).map(d=>deckMinEnv(d)))];
- const hiddenNote=hidden?` 有 ${hidden} 副牌組含${envShort()}環境用唔到嘅卡，喺呢個環境唔會顯示，唔係唔見咗。${hiddenEnvs.map(e=>` <button onclick="setEnv('${e}')">切換去${envShort(e)}環境睇</button>`).join("")}`:"";
- if(storageState==="blocked")return `<div class="panel" style="border-color:var(--red)"><b>⚠ 呢個環境唔俾長存牌組</b>
-  <div class="small" style="margin-top:6px;line-height:1.7">瀏覽器／app 封鎖咗本機儲存，你組嘅牌組（${n} 副）只留喺今次開啟，關閉就會唔見。請即刻撳上面「匯入／備份」匯出備份碼保存，下次貼返匯入就還原到。${hiddenNote}</div></div>`;
+ const hiddenNote=hidden?` 有 ${hidden} 副牌組含${envShort()}環境不允許使用的卡牌，在此環境不會顯示，不是遺失了。${hiddenEnvs.map(e=>` <button onclick="setEnv('${e}')">切換去${envShort(e)}環境查看</button>`).join("")}`:"";
+ if(storageState==="blocked")return `<div class="panel" style="border-color:var(--red)"><b>⚠ 此環境不給長存牌組</b>
+  <div class="small" style="margin-top:6px;line-height:1.7">瀏覽器／app 封鎖了本機儲存，你組的牌組（${n} 副）僅供本次使用，關閉後將會遺失。請透過「匯入／備份」匯出並保存備份碼，以便日後還原。${hiddenNote}</div></div>`;
  if(storageState==="checking")return `<div class="panel"><b>我的牌組：${n} 副</b>
-  <div class="small mut" style="margin-top:4px">檢查緊本機儲存…${hiddenNote}</div></div>`;
+  <div class="small mut" style="margin-top:4px">正在檢查本機儲存…${hiddenNote}</div></div>`;
  return `<div class="panel" style="padding:14px 18px"><b>✓ 我的牌組會自動保存（${n} 副）</b>${hidden?
   `<div class="small mut" style="margin-top:4px;line-height:1.7">${hiddenNote}</div>`:""}</div>`}
 function persistLineHtml(){
- if(storageState==="blocked")return `<p class="small" style="color:#ff9d9a;line-height:1.7">⚠ 呢個環境封鎖咗本機儲存，自組牌組關閉後會唔見，請去牌組庫匯出備份碼保存。</p>`;
- return `<p class="small mut">✓ 你自己組嘅牌組（${userDecks.length} 副）會自動保存喺呢部裝置，下次開返仲喺度。</p>`}
+ if(storageState==="blocked")return `<p class="small" style="color:#ff9d9a;line-height:1.7">⚠ 此環境封鎖了本機儲存，自組牌組關閉後會遺失，請去牌組庫匯出備份碼保存。</p>`;
+ return `<p class="small mut">✓ 你自己組的牌組（${userDecks.length} 副）會自動保存在此裝置，下次開啟遊戲時仍可使用。</p>`}
 function initPersistence(){
  /* 先同步讀 localStorage，開頁即刻有返啲牌組；讀唔到先等 IndexedDB 備份 */
  let loaded=false;const raw=lsGet(STORE_KEY);
@@ -1059,7 +1059,7 @@ function systemChat(text){pushChat({system:true,text,ts:Date.now()})}
 window.sendChat=function(fromLobby){const el=document.querySelector(fromLobby?"#lobbychatinput":"#chatinput");
  const text=el?el.value.trim().slice(0,500):"";if(!text)return;
  if(el)el.value="";
- if(!online||!online.connected){showToast("未連線，訊息傳唔到");return}
+ if(!online||!online.connected){showToast("尚未連線，無法傳送訊息");return}
  pushChat({name:myName(),text,ts:Date.now(),me:true});
  onlineSend({t:"chat",text,ts:Date.now()})};
 window.toggleChat=function(open){chatOpen=open===undefined?!chatOpen:open;
@@ -1068,7 +1068,7 @@ window.toggleChat=function(open){chatOpen=open===undefined?!chatOpen:open;
 function chatListHtml(){return chatMsgs.map(m=>m.system
  ?`<div class="chatmsg sys">${esc(m.text)}<span class="chattime">${chatTime(m.ts)}</span></div>`
  :`<div class="chatmsg ${m.me?"me":""}"><b>${esc(m.name||defaultPlayerName())}</b> ${esc(m.text)}<span class="chattime">${chatTime(m.ts)}</span></div>`).join("")
- ||'<div class="chatmsg sys">未有訊息，講句加油啦</div>'}
+ ||'<div class="chatmsg sys">尚無訊息，歡迎留言</div>'}
 function renderChat(){const panel=document.querySelector("#chatpanel");
  if(panel){panel.classList.toggle("open",chatOpen);
   const list=document.querySelector("#chatlist");
@@ -1176,8 +1176,8 @@ function wireConn(conn){conn.on("data",msg=>{try{onOnlineMsg(msg,conn)}catch(e){
 function onConnDrop(conn){if(!online||online.conn!==conn||!online.connected)return;
  online.connected=false;
  const who=online.oppName||"對手";
- systemChat("⚠ 同"+who+"斷線咗"+(online.inMatch?"，對局暫停，等對方用同一房號重新加入":""));
- showToast("⚠ 同"+who+"斷線咗");
+ systemChat("⚠ 與"+who+"的連線已中斷"+(online.inMatch?"，對局暫停，等待對手使用相同房號重新加入":""));
+ showToast("⚠ 與"+who+"的連線已中斷");
  if(view==="online"||view==="game")render()}
 function cleanupOnline(sendLeave){if(!online)return;
  if(sendLeave)onlineSend({t:"leave"});
@@ -1187,7 +1187,7 @@ function cleanupOnline(sendLeave){if(!online)return;
 window.leaveOnline=function(){cleanupOnline(true);view="online";render();
  showToast("已離開房間")};
 window.createRoom=function(inviteName){if(typeof Peer==="undefined"){
-  showToast("連線模組載入唔到，請檢查網絡再試");return}
+  showToast("無法載入連線模組，請檢查網絡後再試");return}
  cleanupOnline(true);
  const code=genCode(6);
  online={role:"host",code,peer:null,conn:null,connected:false,oppName:"",
@@ -1196,7 +1196,7 @@ window.createRoom=function(inviteName){if(typeof Peer==="undefined"){
   pendingPrompts:new Map(),promptSeq:0,lastSnapJson:"",snapTimer:null,error:""};
  const peer=new Peer(roomPeerId(code),peerOpts());online.peer=peer;
  peer.on("open",()=>{showToast("房間開好，房號 "+code);
-  if(inviteName)copyText(code,"房號 "+code+" 已複製，傳俾"+inviteName+"入房");
+  if(inviteName)copyText(code,"房號 "+code+" 已複製，傳給"+inviteName+"入房");
   render()});
  peer.on("connection",conn=>{
   if(online.conn&&online.conn!==conn){try{online.conn.close()}catch(e){}}
@@ -1208,7 +1208,7 @@ window.createRoom=function(inviteName){if(typeof Peer==="undefined"){
   showToast(online.error);render()});
  view="online";render()};
 window.joinRoom=function(codeRaw){if(typeof Peer==="undefined"){
-  showToast("連線模組載入唔到，請檢查網絡再試");return}
+  showToast("無法載入連線模組，請檢查網絡後再試");return}
  const code=String(codeRaw||"").trim().toUpperCase();
  if(code.length<4){showToast("請輸入房號");return}
  const keepMatch=online&&online.role==="guest"&&online.code===code&&online.inMatch;
@@ -1222,7 +1222,7 @@ window.joinRoom=function(codeRaw){if(typeof Peer==="undefined"){
   conn.on("open",()=>{online.connected=true;sendHello();render()})});
  peer.on("error",err=>{if(!online||online.peer!==peer)return;
   online.error=err&&err.type==="peer-unavailable"
-   ?"搵唔到呢個房號：房主可能未開房、房號打錯，或者已經離開"
+   ?"找不到此房間。請確認房號正確，且房主仍在房間內"
    :"連線失敗："+(err&&err.type?err.type:"網絡錯誤")+"，請再試";
   online.connected=false;showToast(online.error);render()});
  view="online";render()};
@@ -1256,11 +1256,11 @@ window.toggleReady=function(){if(!online)return;
  else{online.myReady=!online.myReady;
   onlineSend({t:"ready",ready:online.myReady})}render()};
 window.startOnlineMatch=async function(){if(!online||online.role!=="host")return;
- if(!online.connected||!online.guestDeck){showToast("等朋友入房先開得");return}
- if(online.guestEnv!==formatEnv){showToast("環境唔同：你係"+envName()+"，朋友係"+
-  envName(online.guestEnv)+"，要一致先開得");return}
+ if(!online.connected||!online.guestDeck){showToast("請等待好友加入房間");return}
+ if(online.guestEnv!==formatEnv){showToast("環境不同：你是"+envName()+"，朋友是"+
+  envName(online.guestEnv)+"，請選擇相同的環境後再開始");return}
  const errs=validateDeck(online.guestDeck);
- if(errs.length){showToast("朋友牌組唔合法："+errs[0]);return}
+ if(errs.length){showToast("朋友牌組不合法："+errs[0]);return}
  auInit();auIntensity=0.72;
  let hostDef=online.hostDeck,guestDef=online.guestDeck,sideNote="";
  const first=Math.random()<0.5?0:1;
@@ -1270,26 +1270,26 @@ window.startOnlineMatch=async function(){if(!online||online.role!=="host")return
  await showVsScreen({me:vsHost,foe:vsGuest,firstIsMe:first===0,env:formatEnv});
  if(await askSideDeckChoice(online.hostDeck,online.guestDeck,online.oppName||"朋友")){
   online.inMatch=true;online.preMatch=true;
-  const agree=await remoteAsk(`<h3>玩唔玩 Side Deck（副牌換牌）？</h3>
+  const agree=await remoteAsk(`<h3>是否進行 Side Deck（副牌換牌）？</h3>
   <p class="mut" style="line-height:1.7">房主 ${esc(myName())}・${LEGENDS[online.hostDeck.legend].zh}「${esc(online.hostDeck.name)}」想玩副牌換牌。<br>
-  玩嘅話，開局抽牌之前雙方各自將副牌同主牌堆<b>一換一</b>（主牌堆保持 ${deckCount(online.guestDeck)} 張），亦可以換指定英雄，雙方確認好先開始；唔玩就照原牌組直接開始。<br>
+  玩的話，開局抽牌之前雙方各自將副牌與主牌堆<b>一換一</b>（主牌堆保持 ${deckCount(online.guestDeck)} 張），也可以更換指定英雄。雙方確認後即可開始，若略過此步驟則沿用原有牌組。<br>
   你副牌 ${sideCount(online.guestDeck)} 張・房主副牌 ${sideCount(online.hostDeck)} 張。</p>
   <div class="acts"><button class="primary" onclick="answer(true)">玩，換牌</button>
-  <button onclick="answer(false)">唔玩，直接開始</button></div>`);
+  <button onclick="answer(false)">不玩，直接開始</button></div>`);
   if(agree){
    systemChat("雙方同意玩 Side Deck，各自換牌中");
    const mineP=runSideboard(0,online.hostDeck,
      {who:online.oppName||"朋友",legend:online.guestDeck.legend,deckName:online.guestDeck.name})
-    .then(r=>{showToast("✓ 你已確認換牌，等對方完成");return r});
+    .then(r=>{showToast("✓ 你已確認換牌，等待對手完成");return r});
    const theirsP=runSideboard(1,online.guestDeck,
      {who:myName(),legend:online.hostDeck.legend,deckName:online.hostDeck.name})
     .then(r=>{onlineSend({t:"toast",msg:"✓ 已確認換牌，等房主完成"});return r});
    const[mine,theirs]=await Promise.all([mineP,theirsP]);
    hostDef=mine.deck;guestDef=theirs.deck;
-   sideNote=`Side Deck 換牌：${esc(myName())} 換咗 ${mine.swaps} 對，${esc(online.oppName||"朋友")} 換咗 ${theirs.swaps} 對。`;
+   sideNote=`Side Deck 換牌：${esc(myName())} 更換了 ${mine.swaps} 對，${esc(online.oppName||"朋友")} 更換了 ${theirs.swaps} 對。`;
    systemChat("雙方完成 Side Deck 換牌，開始對局")}
-  else{showToast((online.oppName||"朋友")+"唔玩 Side Deck，照原牌組開始");
-   systemChat((online.oppName||"朋友")+"唔玩 Side Deck，照原牌組開始")}
+  else{showToast((online.oppName||"朋友")+"不玩 Side Deck，照原牌組開始");
+   systemChat((online.oppName||"朋友")+"不玩 Side Deck，照原牌組開始")}
   online.preMatch=false}
  online.inMatch=true;online.hostReady=false;online.guestReady=false;
  online.pendingPrompts.clear();online.lastSnapJson="";
@@ -1308,8 +1308,8 @@ window.startOnlineMatch=async function(){if(!online||online.role!=="host")return
  await runTurns()};
 window.concedeOnline=async function(){if(!online||!online.inMatch)return;
  online.localPrompt=true;
- const ok=await ask(`<h3>投降？</h3><p class="mut">投降即刻輸咗呢局。</p>
- <div class="acts"><button onclick="answer(null)">唔投降</button>
+ const ok=await ask(`<h3>投降？</h3><p class="mut">確認投降後，本局將判定為落敗。</p>
+ <div class="acts"><button onclick="answer(null)">不投降</button>
  <button class="primary" onclick="answer(true)">投降</button></div>`);
  if(!ok)return;
  if(online.role==="host"){systemChat(myName()+"投降");
@@ -1325,16 +1325,16 @@ function onOnlineMsg(msg,conn){if(!online||!msg||typeof msg!=="object")return;
    const deck=sanitizeDeck(msg.deck);
    online.guestEnv=msg.env;
    if(msg.env!==formatEnv){online.guestDeck=null;online.guestReady=false;
-    onlineSend({t:"error",msg:"環境唔同：房主係"+envName()+
-     "，你係"+envName(msg.env)+
-     "。請喺大廳轉返一致環境再撳「重新加入」。"});
-    systemChat(online.oppName+"入房，但環境唔同（房主"+envName()+"）");
+    onlineSend({t:"error",msg:"環境不同：房主是"+envName()+
+     "，你是"+envName(msg.env)+
+     "。請在大廳切換至相同的環境，再輕觸「重新加入」。"});
+    systemChat(online.oppName+"入房，但環境不同（房主"+envName()+"）");
     broadcastLobby();return}
-   if(!deck){onlineSend({t:"error",msg:"你嘅牌組資料唔正確，請揀另一副再重新加入"});
+   if(!deck){onlineSend({t:"error",msg:"牌組資料有誤，請改用另一副牌組並重新加入"});
     return}
    const errs=validateDeck(deck);
    if(errs.length){online.guestDeck=null;
-    onlineSend({t:"error",msg:"你嘅牌組唔合法："+errs.join("；")});
+    onlineSend({t:"error",msg:"你的牌組不合法："+errs.join("；")});
     broadcastLobby();return}
    online.guestDeck=deck;online.guestReady=false;
    onlineSend(Object.assign(lobbyStateMsg(),{t:"welcome"}));
@@ -1350,9 +1350,9 @@ function onOnlineMsg(msg,conn){if(!online||!msg||typeof msg!=="object")return;
    if(pr){online.pendingPrompts.delete(msg.id);pr.resolve(msg.value)}return}
   if(msg.t==="intent"){handleIntent(msg);return}
   if(msg.t==="leave"){online.connected=false;
-   systemChat((online.oppName||"朋友")+"離開咗房間"+
-    (online.inMatch?"，對局暫停，等佢用同一房號返嚟":""));
-   showToast((online.oppName||"朋友")+"離開咗房間");render();return}
+   systemChat((online.oppName||"朋友")+"已離開房間"+
+    (online.inMatch?"，對局暫停，等待對手使用相同房號重新加入":""));
+   showToast((online.oppName||"朋友")+"已離開房間");render();return}
   return}
  /* guest */
  if(msg.t==="welcome"||msg.t==="lobby"){
@@ -1362,7 +1362,7 @@ function onOnlineMsg(msg,conn){if(!online||!msg||typeof msg!=="object")return;
   online.hostReady=!!msg.hostReady;
   online.connected=true;if(msg.t==="welcome")online.error="";
   if(msg.t==="welcome"&&!online.inMatch)
-   systemChat("已加入"+online.oppName+"嘅房間（"+envName()+"）");
+   systemChat("已加入"+online.oppName+"的房間（"+envName()+"）");
   if(view==="online")render();return}
  if(msg.t==="error"){online.error=String(msg.msg||"加入失敗");
   showToast(online.error);if(view==="online")render();return}
@@ -1389,19 +1389,19 @@ function onOnlineMsg(msg,conn){if(!online||!msg||typeof msg!=="object")return;
  if(msg.t==="toast"){showToast(String(msg.msg||""));return}
  if(msg.t==="gameover"){online.inMatch=false;
   const iWon=msg.winner===1;
-  systemChat("對局結束："+(iWon?"你贏咗！🎉":(online.oppName||"房主")+"贏咗"));
+  systemChat("對局結束："+(iWon?"你獲勝！🎉":(online.oppName||"房主")+"獲勝"));
   online.localPrompt=true;
-  ask(`<h2>${iWon?"你贏咗！🎉":esc(online.oppName||"房主")+"贏咗"}</h2>
+  ask(`<h2>${iWon?"你獲勝！🎉":esc(online.oppName||"房主")+"獲勝"}</h2>
    <p>最終比分 你 ${msg.score?msg.score[1]:"?"} : ${msg.score?msg.score[0]:"?"} ${esc(online.oppName||"房主")}（${esc(msg.reason||"")}）</p>
    <div class="acts"><button class="primary" onclick="answer('again')">請求再來一局</button>
-   <button onclick="answer('lobby')">返線上大廳</button></div>`)
+   <button onclick="answer('lobby')">返回連線大廳</button></div>`)
    .then(v=>{if(v==="again"){onlineSend({t:"intent",act:"rematch"});
-     showToast("已傳俾房主，等房主開新局")}
+     showToast("已傳給房主，等房主開新局")}
     view="online";render()});
   return}
  if(msg.t==="leave"){online.connected=false;online.inMatch=false;
-  systemChat((online.oppName||"房主")+"離開咗房間");
-  showToast((online.oppName||"房主")+"離開咗房間");
+  systemChat((online.oppName||"房主")+"已離開房間");
+  showToast((online.oppName||"房主")+"已離開房間");
   view="online";render();return}}
 function handleIntent(msg){if(!online||online.role!=="host")return;
  if(msg.act==="rematch"){showToast((online.oppName||"朋友")+"想再來一局");
@@ -1433,9 +1433,9 @@ window.addFriend=function(){const codeEl=document.querySelector("#friendcodeinpu
  const nameEl=document.querySelector("#friendnameinput");
  const code=codeEl?codeEl.value.trim().toUpperCase():"";
  const name=nameEl?nameEl.value.trim().slice(0,16):"";
- if(code.length<4){showToast("請輸入朋友嘅好友碼");return}
- if(code===social.friendCode){showToast("呢個係你自己嘅好友碼");return}
- if(social.friends.some(f=>f.code===code)){showToast("已經加咗呢位朋友");return}
+ if(code.length<4){showToast("請輸入朋友的好友碼");return}
+ if(code===social.friendCode){showToast("此是你自己的好友碼");return}
+ if(social.friends.some(f=>f.code===code)){showToast("對方已在好友名單中");return}
  social.friends.push({code,name:name||code});saveSocial();
  showToast("已加朋友 "+(name||code));render()};
 window.removeFriend=function(code){
@@ -1444,8 +1444,8 @@ window.inviteFriend=function(code){const f=social.friends.find(x=>x.code===code)
  createRoom(f?f.name:code)};
 let onlineMode="host";
 window.setOnlineMode=function(m){onlineMode=m;render()};
-window.onlineDeckPicker=function(){ask(`<div class="sheettitle">揀我嘅牌組</div>
- <p class="small mut" style="text-align:center;margin-top:-8px">${envName()}・撳一副即刻換</p>
+window.onlineDeckPicker=function(){ask(`<div class="sheettitle">選擇我的牌組</div>
+ <p class="small mut" style="text-align:center;margin-top:-8px">${envName()}・輕觸一副立即換</p>
  ${deckPool.map((d,i)=>{const l=LEGENDS[d.legend];const errs=validateDeck(d);
   return `<button class="pickrow" onclick="answer(null);onlineDeckChange(${i})"><img src="${legendImg(l)}" alt="${esc(l.zh)}" loading="lazy">
   <span class="pmain"><b>${esc(d.name)}</b><span class="psub">${l.zh}・指定英雄 ${CARDS[d.champion].zh}・副牌 ${sideCount(d)} 張${errs.length?'・<span class="err">不合法</span>':""}</span></span>
@@ -1453,14 +1453,14 @@ window.onlineDeckPicker=function(){ask(`<div class="sheettitle">揀我嘅牌組<
  <div class="acts"><button onclick="answer(null)">取消</button></div>`)};
 function friendsHtml(){return `<div class="modecard"><h3>好友</h3>
  <div class="friendrow"><span class="fava">${myAvatarLegend()?`<img src="${legendImg(myAvatarLegend())}" alt="${esc(myAvatarLegend().zh)}">`:esc(myName()[0]||"玩")}</span>
- <div class="fmain"><b>我嘅好友碼</b><span class="fcode">${esc(social.friendCode)}</span></div>
+ <div class="fmain"><b>我的好友碼</b><span class="fcode">${esc(social.friendCode)}</span></div>
  <button onclick="copyText('${esc(social.friendCode)}','好友碼已複製')">複製</button></div>
  ${social.friends.length?social.friends.map(f=>`<div class="friendrow">
    <span class="fava">${esc((f.name||"?")[0])}</span>
    <div class="fmain"><b>${esc(f.name)}</b><span class="fcode">${esc(f.code)}</span></div>
    <button class="primary" onclick="inviteFriend('${esc(f.code)}')">邀請</button>
    <button class="danger" onclick="removeFriend('${esc(f.code)}')" aria-label="刪除好友 ${esc(f.name)}">✕</button></div>`).join("")
-  :'<p class="mut small" style="line-height:1.65">未有朋友。加咗之後撳「邀請」即刻開房，房號會自動複製俾你傳俾佢。</p>'}
+  :'<p class="mut small" style="line-height:1.65">尚無朋友。加了之後輕觸「邀請」立即開房，房號會自動複製給你傳給該單位。</p>'}
  <h3>加朋友</h3>
  <div class="grid g2">
  <input id="friendcodeinput" placeholder="朋友好友碼" autocomplete="off" aria-label="朋友好友碼">
@@ -1468,20 +1468,20 @@ function friendsHtml(){return `<div class="modecard"><h3>好友</h3>
  <button class="bigcta" onclick="addFriend()">加朋友</button>
  </div>`}
 function onlineDeckRowHtml(){const d=deckPool[playerDeckIdx],l=LEGENDS[d.legend];
- return `<button class="deckpickrow" onclick="onlineDeckPicker()" aria-label="我嘅牌組 ${esc(d.name)}，撳嚟換">
+ return `<button class="deckpickrow" onclick="onlineDeckPicker()" aria-label="我的牌組 ${esc(d.name)}，輕觸以換">
  <img src="${legendImg(l)}" alt="${esc(l.zh)}">
  <span class="pmain"><b>${esc(d.name)}</b>
  <span class="psub">${l.zh}・指定英雄 ${CARDS[d.champion].zh}・副牌 ${sideCount(d)} 張</span></span>
  <span class="chev">›</span></button>`}
-function onlineDeckSelectHtml(){return `<h3>我嘅牌組</h3>
+function onlineDeckSelectHtml(){return `<h3>我的牌組</h3>
  ${onlineDeckRowHtml()}
  <h3>環境（雙方要一致）</h3>
  ${envSegHtml("onlineEnvChange",false)}`}
 function renderOnline(){
- const head=appBarHtml("連線對戰")+largeTitleHtml("連線","開房拎房號俾朋友，或者入朋友嘅房號一齊打，唔使帳號。");
+ const head=appBarHtml("連線對戰")+largeTitleHtml("連線","建立房間並取得房號給朋友，或入朋友的房號一起打，無須帳號。");
  const profile=`<div class="profilecard">
- <button class="pava" onclick="avatarSheet()" aria-label="頭像，撳嚟揀傳奇做頭像">${myAvatarHtml()}</button>
- <div class="pmain"><button class="pnamebtn" onclick="editNameSheet()" aria-label="玩家名稱 ${esc(myName())}，撳嚟修改名稱"><b>${esc(myName())}</b></button>
+ <button class="pava" onclick="avatarSheet()" aria-label="頭像，輕觸以選擇傳奇做頭像">${myAvatarHtml()}</button>
+ <div class="pmain"><button class="pnamebtn" onclick="editNameSheet()" aria-label="玩家名稱 ${esc(myName())}，輕觸以修改名稱"><b>${esc(myName())}</b></button>
  <span>好友碼 ${esc(social.friendCode)}・${social.friends.length} 位好友</span>
  <input value="${esc(social.nickname)}" placeholder="暱稱（例如 John）" aria-label="暱稱"
   onchange="saveNickname(this.value)"></div>
@@ -1495,9 +1495,9 @@ function renderOnline(){
  ${onlineMode==="join"?`<h3>房號</h3>
  <input id="roomcodeinput" style="width:100%;text-transform:uppercase;text-align:center;font-size:22px;letter-spacing:.3em;font-family:var(--serif)" placeholder="例如 K7X3P9" autocomplete="off" aria-label="房號">
  <button class="primary bigcta" onclick="joinRoom(document.querySelector('#roomcodeinput').value)">入房對戰</button>
- <p class="small mut" style="line-height:1.65;margin:12px 2px 0">環境要同房主一致，唔同會提示你轉返。</p>`
- :`<button class="primary bigcta" onclick="createRoom()">開房拎房號</button>
- <p class="small mut" style="line-height:1.65;margin:12px 2px 0">開房後將房號傳俾朋友，雙方撳準備，你就可以開打。</p>`}
+ <p class="small mut" style="line-height:1.65;margin:12px 2px 0">請選擇與房主相同的環境。</p>`
+ :`<button class="primary bigcta" onclick="createRoom()">建立房間並取得房號</button>
+ <p class="small mut" style="line-height:1.65;margin:12px 2px 0">建立房間後，請將房號傳給好友。雙方準備就緒後，即可開始對戰。</p>`}
  </div>
  ${friendsHtml()}`;
  const isHost=online.role==="host";
@@ -1506,12 +1506,12 @@ function renderOnline(){
  const envMismatch=isHost?online.guestEnv&&online.guestEnv!==formatEnv
   :online.env&&online.env!==formatEnv;
  return head+`
- <div class="roomcodecard"><div class="rlabel">${isHost?"我開嘅房・房號":"加入緊嘅房・房號"}</div>
+ <div class="roomcodecard"><div class="rlabel">${isHost?"我建立的房間・房號":"正在加入的房間・房號"}</div>
  <div class="roomcode">${esc(online.code)}</div>
- <button class="primary" onclick="copyText('${esc(online.code)}','房號已複製，傳俾朋友入房')">複製房號</button>
+ <button class="primary" onclick="copyText('${esc(online.code)}','房號已複製，傳給朋友入房')">複製房號</button>
  <div style="margin-top:12px"><span class="badge ${online.connected?"set":"apx"}">${online.connected?"✓ 已連線":"未連線／已斷線"}</span></div>
  ${online.error?`<p class="err" style="line-height:1.7">${esc(online.error)}</p>`:""}
- ${envMismatch?`<p class="err">⚠ 雙方環境唔同，要轉到一致先開得（而家你係${envName()}）。</p>`:""}
+ ${envMismatch?`<p class="err">⚠ 請先統一雙方的環境（你目前選擇${envName()}）。</p>`:""}
  </div>
  <div class="modecard"><h3>雙方</h3>
  <div class="grid g2">
@@ -1532,11 +1532,11 @@ function renderOnline(){
   :`<button class="bigcta" onclick="sendHello()">重新加入（更新牌組／環境）</button>
     ${online.connected?"":`<button class="primary bigcta" onclick="joinRoom('${esc(online.code)}')">重新連線</button>`}`}
  <button class="danger bigcta" onclick="leaveOnline()">離開房間</button>
- <p class="small mut" style="line-height:1.65;margin:14px 2px 0">${isHost?"朋友入房後雙方撳「準備好」，你撳「開始對戰」就開打。斷線後朋友用同一房號重新加入會接返。"
-  :"揀好牌組同環境，撳「準備好」等房主開打。斷線後返嚟入同一房號會接返。"}</p></div>
+ <p class="small mut" style="line-height:1.65;margin:14px 2px 0">${isHost?"好友加入後，請雙方選擇「準備好」，再由房主選擇「開始對戰」。連線中斷時，可使用相同房號重新加入。"
+  :"選好牌組及環境後，請選擇「準備好」，等待房主開始對戰。連線中斷時，可使用相同房號重新加入。"}</p></div>
  <div class="modecard"><h3>大廳聊天</h3>
  <div class="chatlist" id="lobbychatlist">${chatListHtml()}</div>
- <div class="chatrow"><input id="lobbychatinput" placeholder="同朋友講句…" maxlength="500"
+ <div class="chatrow"><input id="lobbychatinput" placeholder="輸入訊息…" maxlength="500"
   onkeydown="if(event.key==='Enter')sendChat(true)">
  <button class="primary" onclick="sendChat(true)">傳送</button></div></div>
  ${friendsHtml()}`}
@@ -1564,7 +1564,7 @@ async function runCancelable(pi,label,fn){
  catch(e){
   if(e&&e.cancelCast&&e.ctx===ctx){
    G=ctx.snap;uidSeq=ctx.uidSeq;targetMode=null;
-   log(`取消「${label}」：卡牌同費用已完整退還，唔入棄牌區。`);
+   log(`取消「${label}」：卡牌及費用已完整退還，不入棄牌區。`);
    render();return false}
   throw e}
  finally{endCancelable(ctx)}}
@@ -1632,7 +1632,7 @@ function animSpeedLabel(){const s=ANIM_SPEEDS.find(x=>x[0]===animSpeed);return s
 window.cycleAnimSpeed=function(){const i=ANIM_SPEEDS.findIndex(s=>s[0]===animSpeed);
 animSpeed=ANIM_SPEEDS[(i+1)%ANIM_SPEEDS.length][0];
 lsSet("riftbound-anim-speed",animSpeed);
-showToast("動畫速度："+animSpeedLabel()+(animSpeed==="instant"?"（唔等節奏，即刻結算）":""));
+showToast("動畫速度："+animSpeedLabel()+(animSpeed==="instant"?"（立即結算）":""));
 render()};
 function fxLayer(){if(typeof document==="undefined"||!document.querySelector
 ||typeof document.createElement!=="function")return null;
@@ -2000,15 +2000,15 @@ function handSelPanelHtml(idx){const p=P(0),id=p.hand[idx],card=CARDS[id];
  const anyLoc=!locOpts||locOpts.some(o=>o.ok);
  let note,noteCls="";
  if(G.over){note="對局已結束。";noteCls="err"}
- else if(busy){note="處理緊，等一等。"}
- else if(G.turn!==0||G.phase!=="main"){note="未到你回合——可以先睇牌，長按放大。"}
- else if(afford&&anyLoc){note="<b>打得起</b>："+cost+"能量"+(pw?" + "+pw+"符能":"")
-  +"。<b>拉張卡去發光嘅"+(card.type==="unit"?"戰場／基地":card.type==="spell"?"中央施放區":"基地")
-  +"放手打出</b>，或者撳下面掣：";noteCls="ok"}
- else if(afford&&!anyLoc){note="<b>而家無合法打出位置</b>："
+ else if(busy){note="正在處理，請稍候。"}
+ else if(G.turn!==0||G.phase!=="main"){note="目前是對手的回合。長按卡牌即可放大查看。"}
+ else if(afford&&anyLoc){note="<b>費用足夠</b>："+cost+"能量"+(pw?" + "+pw+"符能":"")
+  +"。<b>拉張卡去發光的"+(card.type==="unit"?"戰場／基地":card.type==="spell"?"中央施放區":"基地")
+  +"放手打出</b>，或輕觸下面掣：";noteCls="ok"}
+ else if(afford&&!anyLoc){note="<b>目前無合法打出位置</b>："
   +esc(locOpts.map(o=>o.reason).filter(Boolean)[0]||"");noteCls="err"}
  else{note="<b>費用不足</b>：需要 "+cost+"能量"+(pw?" + "+pw+"符能":"")
-  +"，你而家有活躍符文 "+readyRunes(p)+" 張"+(canHide?"；可以改為暗藏":"")+"。";noteCls="err"}
+  +"，你目前有活躍符文 "+readyRunes(p)+" 張"+(canHide?"；可以改為暗藏":"")+"。";noteCls="err"}
  let acts="";
  if(myTurn&&afford&&locOpts&&anyLoc)
   acts+=locOpts.map(o=>'<button class="'+(o.ok?"primary":"")+'" '
@@ -2045,13 +2045,13 @@ function showHandSelOverlay(){const layer=handSelLayer();
  const panel=document.createElement("div");
  panel.className="hs-panel"+(vh<920?" compact":"");
  panel.setAttribute("role","dialog");
- panel.setAttribute("aria-label","揀咗「"+card.zh+"」，拉去目的地或者撳掣打出");
+ panel.setAttribute("aria-label","已選擇「"+card.zh+"」，拉去目的地或輕觸掣打出");
  panel.innerHTML=handSelPanelHtml(idx);
  layer.appendChild(panel);
  const clone=document.createElement("div");clone.className="hs-card";
  clone.setAttribute("data-zoom","card:"+id);
  clone.setAttribute("role","button");
- clone.setAttribute("aria-label","已揀「"+card.zh+"」，拉去戰場打出，撳取消選擇，長按放大");
+ clone.setAttribute("aria-label","已選擇「"+card.zh+"」，拉去戰場打出，輕觸取消選擇，長按放大");
  clone.innerHTML='<img src="'+cardImg(card)+'" alt="'+esc(card.zh)+' 真卡圖">';
  layer.appendChild(clone);
  /* 浮起張卡要夠大睇得清技能，好似真係喺手上舉起咁 */
@@ -2132,18 +2132,18 @@ function handDropZones(idx,id){
    &&hiddenIds(p,i).length<(G.bfs[i].id==="ognbf278"?2:1));
  let reason="";
  if(G.over)reason="對局已結束";
- else if(busy)reason="處理緊，等一等";
- else if(G.turn!==0||G.phase!=="main")reason="未到你回合，唔打得住";
+ else if(busy)reason="正在處理，請稍候";
+ else if(G.turn!==0||G.phase!=="main")reason="目前並非你的回合，暫時無法打出";
  else if(!afford&&!canHide)reason="費用不足：需要 "+cardCost(p,card)+" 能量"
   +(cardPowerCost(p,card)?" + "+cardPowerCost(p,card)+" 符能":"");
  const bfEls=document.querySelectorAll?document.querySelectorAll(".bfbox"):[];
  const zones=[];
  bfIdxs().forEach(i=>{const el=bfEls[i]||null;
   zones.push({zone:"bf",loc:i,el,rect:rectClone(fxRect(el)),
-   label:BFS[G.bfs[i].id].zh,ok:false,choice:null,reason:"唔可以打到呢度"})});
+   label:BFS[G.bfs[i].id].zh,ok:false,choice:null,reason:"不可打到此處"})});
  const baseEl=document.querySelector('[data-base="0"]');
  zones.push({zone:"base",loc:"base",el:baseEl,rect:rectClone(fxRect(baseEl)),
-  label:"基地",ok:false,choice:null,reason:"唔可以打到基地"});
+  label:"基地",ok:false,choice:null,reason:"不可打到基地"});
  const matEl=document.querySelector(".mat");
  const matR=rectClone(fxRect(matEl));
  zones.push({zone:"centre",el:null,rect:matR?{
@@ -2256,7 +2256,7 @@ function moveHandDrag(d,x,y){
  const bad=!!zone&&!zone.ok;
  if(d.el.classList)d.el.classList.toggle("bad",bad);
  if(d.labelEl)d.labelEl.textContent=zone
-  ?(zone.ok?zone.label:(zone.reason||d.reason||"唔打得呢度"))
+  ?(zone.ok?zone.label:(zone.reason||d.reason||"無法在此處打出"))
   :(d.reason||"拉去發光位置放手");
  if(!(d.liftUntil&&Date.now()<d.liftUntil))
   d.el.style.transform=handDragTransform(d,x,y,tilt,zone&&zone.ok?1.12:1.04)}
@@ -2298,7 +2298,7 @@ function endHandDrag(d,x,y,cancelled){
   return}
  const msg=cancelled?null
   :(zone?(zone.reason||d.reason):d.reason)
-   ||"拉去發光嘅戰場／基地放手先打得出";
+   ||"拉去發光的戰場／基地放手先打得出";
  flyBackHandDrag(d,msg)}
 if(typeof document!=="undefined"&&typeof document.addEventListener==="function"){
  document.addEventListener("pointerdown",e=>{
@@ -2358,7 +2358,7 @@ return bfUnits(bi,pi).reduce((s,u)=>s+might(u,ctx),0)}
 function bfContested(bi){return bfUnits(bi,0).length>0&&bfUnits(bi,1).length>0}
 function hintState(){if(!G)return null;
 const foe=oppLabel(); /* oppLabel 已 escape，可安全入 HTML */
-if(G.over)return{phase:"對局結束",main:"對局結束，撳「再來一局」或者返大廳。",cls:""};
+if(G.over)return{phase:"對局結束",main:"對局結束，輕觸「再來一局」或返回大廳。",cls:""};
 const f=G.focus;
 if(f&&(f.kind==="showdown"||f.kind==="reaction"||f.kind==="chain")){
 const bfName=f.bf!==undefined&&f.bf!==null&&G.bfs[f.bf]?BFS[G.bfs[f.bf].id].zh:"";
@@ -2366,35 +2366,35 @@ const mine=f.holder===0;
 const what=f.kind==="showdown"?"法術對決":f.kind==="reaction"?"反應窗口":"連鎖";
 const endWhat=f.kind==="showdown"?"結束對決、結算戰鬥":"結算";
 let main;
-if(mine)main="<b>焦點喺你手</b>：打出行動／反應牌，或者撳「傳遞焦點」俾"+foe+"。"
+if(mine)main="<b>你持有焦點</b>：打出行動／反應牌，或輕觸「傳遞焦點」給"+foe+"。"
 +(f.passes?"對方已經傳遞，你再傳遞就會"+endWhat+"。":"");
-else main="<b>焦點喺"+foe+"手</b>：等佢打出牌或者傳遞焦點返嚟。"
-+(f.passes?"你已經傳遞，佢再傳遞就會"+endWhat+"。":"");
+else main="<b>焦點在"+foe+"手</b>：請等待對手出牌或交回焦點。"
++(f.passes?"你已經傳遞，該單位再傳遞就會"+endWhat+"。":"");
 const stack=f.kind==="showdown"&&f.bf!==undefined&&f.bf!==null
 ?bfName+" 你 "+bfMight(f.bf,0)+" vs "+foe+" "+bfMight(f.bf,1)
 :(f.stack?"「"+f.stack+"」結算前":null);
 return{phase:what+(bfName?"・"+bfName:""),main,cls:"focus"+(mine?"":" foe"),
 stack,focus:f}}
-if(G.phase==="setup")return{phase:"起手換牌",main:"揀最多2張放到一旁換走，或者保留手牌開始對局。",cls:""};
+if(G.phase==="setup")return{phase:"起手換牌",main:"選擇最多2張放到一旁換走，或保留手牌開始對局。",cls:""};
 if(G.phase==="beginning"||G.phase==="start")
 return{phase:"起始階段",
 main:(G.turn===0?"<b>你</b>回合":"<b>"+foe+"</b>回合")+"開始：喚醒、據守計分、導引符文、抽牌。",
 cls:G.turn===0?"":"foe"};
 if(G.turn!==0)return{phase:"主階段",
-main:"<b>"+foe+"</b>行動緊，留意佢打咩牌；佢移動入有人嘅戰場會開法術對決，焦點會傳俾你。",
+main:"<b>"+foe+"</b>正在行動，請留意對手打出的卡牌；當對方進入我方控制的戰場時，將展開法術對決。請留意焦點的轉移。",
 cls:"foe"};
 const sel=[...selectedUnits].map(unitByUid).filter(Boolean);
 if(sel.length)return{phase:"主階段・移動",
 main:"已選 <b>"+sel.length+" 名單位</b>（總戰力 "+sel.reduce((t,u)=>t+might(u,"atk"),0)
-+"）：撳發光嘅戰場／基地移動，入有人嘅戰場會開法術對決。",cls:""};
++"）：輕觸發光的戰場／基地移動，入有人的戰場會開法術對決。",cls:""};
 const p=P(0);
 const playable=p.hand.filter(id=>canAffordCard(p,CARDS[id])).length;
 const ready=p.units.filter(u=>u.ready).length;
 const parts=[];
-if(playable)parts.push("<b>"+playable+" 張手牌</b>打得起（青光）");
-if(ready)parts.push("<b>"+ready+" 名活躍單位</b>可移動（撳單位揀）");
-if(!parts.length)parts.push("無牌打得起、無單位可移動，可以<b>結束回合</b>");
-return{phase:"主階段・你回合",main:parts.join("；")+"。",cls:""}}
+if(playable)parts.push("<b>"+playable+" 張手牌</b>可打出（以青光標示）");
+if(ready)parts.push("<b>"+ready+" 名活躍單位</b>可移動（輕觸單位選擇）");
+if(!parts.length)parts.push("沒有可打出的手牌、無單位可移動，可以<b>結束回合</b>");
+return{phase:"主階段・你的回合",main:parts.join("；")+"。",cls:""}}
 function hintBarHtml(){const h=hintState();if(!h)return"";
 const f=h.focus;
 const dots=f?'<span class="focusdots" title="焦點持有者（左：對手，右：你）">'
@@ -2404,7 +2404,7 @@ return '<div class="hintbar '+h.cls+'" role="status" aria-live="polite">'
 +'<span class="hphase">'+esc(h.phase)+'</span>'+dots
 +'<span class="hmain">'+h.main+'</span>'
 +(h.stack?'<span class="hstack">堆疊：'+esc(h.stack)+'</span>':"")
-+'<button class="hspeed" onclick="cycleAnimSpeed()" title="動畫速度：慢／正常／快／即時" aria-label="動畫速度，而家'+animSpeedLabel()+'">動畫・'+animSpeedLabel()+'</button></div>'}
++'<button class="hspeed" onclick="cycleAnimSpeed()" title="動畫速度：慢／正常／快／即時" aria-label="動畫速度，目前'+animSpeedLabel()+'">動畫・'+animSpeedLabel()+'</button></div>'}
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function cloneDeck(d){return JSON.parse(JSON.stringify(d))}
@@ -2684,7 +2684,7 @@ function ebRun(spec){return new Promise(resolve=>{
   </div>
   ${spec.scoreDelta?`<div class="eb-score"><b>+${spec.scoreDelta}</b><span>分</span></div>`:""}
   </div><div class="eb-foot"><div class="eb-progress"><i style="animation-duration:${dur}ms"></i></div>
-  <div class="eb-hint">撳任何位置跳過</div></div></div>`;
+  <div class="eb-hint">輕觸任何位置跳過</div></div></div>`;
  ov.className="on";ov.setAttribute("aria-hidden","false");
  let done=false,timer=0,outTimer=0;
  const finish=()=>{if(done)return;done=true;
@@ -2717,7 +2717,7 @@ function csOverlayHtml(spec){
  ${right.length?`<div class="cs-vs">VS</div><div class="cs-side right">${right.map(chip).join("")}</div>`:""}</div>
  <div class="cs-actions"><button type="button" class="cs-off">關閉企牌</button>
  <button type="button" class="cs-skip">跳過 ▸</button></div>
- <div class="cs-hint">撳任何位置跳過</div>`}
+ <div class="cs-hint">輕觸任何位置跳過</div>`}
 function csRun(spec){return new Promise(resolve=>{
  const ov=document.querySelector("#cutscene");
  if(!ov||!csEnabled){resolve();return}
@@ -3363,8 +3363,8 @@ function legionReady(p){return p.playedThisTurn>0}
 function legionTriggered(p){return p.playedThisTurn>1}
 function legionHintHtml(p,card){if(!isLegionCard(card))return "";
  return legionReady(p)
-  ?`<p class="ok"><b>軍團已滿足</b>：你本回合已打出 ${p.playedThisTurn} 張牌，而家打出會觸發軍團效果。</p>`
-  :`<p class="err"><b>軍團未滿足</b>：你本回合未打過其他牌，而家打出<b>唔會</b>觸發軍團效果。想觸發就先打另一張牌（暗藏唔計）。</p>`}
+  ?`<p class="ok"><b>軍團已滿足</b>：你本回合已打出 ${p.playedThisTurn} 張牌，目前打出會觸發軍團效果。</p>`
+  :`<p class="err"><b>軍團未滿足</b>：你本回合未打過其他牌，目前打出<b>不會</b>觸發軍團效果。想觸發就先打另一張牌（暗藏不視為）。</p>`}
 function bfUnits(bi,pi){return allUnits().filter(u=>u.loc===bi&&(pi===undefined||u.owner===pi))}
 /* A base is private to its controller; battlefields are shared locations.
    Keep loc unchanged for all existing state, saves and presentation bridges. */
@@ -3480,12 +3480,12 @@ async function weaponmasterPrompt(pi,u){const p=P(pi);
   const cost=EQUIP_COST[g.cardId]||[0,"any"];
   if(canPay(p,cost[0],0,cost[1])){await pay(p,cost[0],0,cost[1]);await attachGear(pi,g,u,true)}
   return}
- if(!await askYes(pi,"武器大師",`將一件裝備以少1符能裝備到「${unitName(u)}」？（可以唔用，之後自行付符能裝備）`))return;
- const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"武器大師：揀裝備");
+ if(!await askYes(pi,"武器大師",`將一件裝備以少1符能裝備到「${unitName(u)}」？（可以不用，之後自行付符能裝備）`))return;
+ const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"武器大師：選擇裝備");
  if(!x)return;
  const cost=EQUIP_COST[x.g.cardId]||[0,"any"];
  if(canPay(p,cost[0],0,cost[1])){await pay(p,cost[0],0,cost[1]);await attachGear(pi,x.g,u,true)}
- else log("武器大師：能量唔夠，冇裝備。")}
+ else log("武器大師：能量不足，沒有裝備。")}
 async function flushPendingTriggers(){if(!G||!G.pendingTriggers)return;
  while(G.pendingTriggers.length){const t=G.pendingTriggers.shift();
   if(t.type==="jewel"){const u=await chooseUnit(t.pi,x=>x.owner===t.pi,"冰封寶石：本回合抽第二張牌，令友方單位本回合戰力+2");
@@ -3497,8 +3497,8 @@ async function flushPendingTriggers(){if(!G||!G.pendingTriggers)return;
    P(t.pi).units.push({uid:uidSeq++,cardId:"token",token:t.kind,tokenName:conf.n,tokenMight:conf.m,owner:t.pi,loc:t.loc,ready:t.ready,damage:0,buffs:0,temp:0,equip:0,stunned:false,temporary:t.temporary,zileanCopy:true});
    log("極靈・時間魔法師複製衍生物單位。");updateControl()}}}
 function gainPoint(pi,why,bf,unpreventable=false){if(G.over)return false;const p=P(pi),who=whoOf(p);
- if(!unpreventable&&P(opp(pi)).units.some(u=>u.cardId==="sfd060"&&typeof u.loc==="number")){log(`${who}冇得分（${why}）：蒂安娜・冕衛在戰場，對手不能得分。`);return false}
- if(!unpreventable&&bf!==undefined&&G.bfs[bf].id==="sfdbf209"&&p.turnsTaken<3){log(`${who}冇得分（${why}）：失落紀念碑第三回合前不能在此得分。`);return false}
+ if(!unpreventable&&P(opp(pi)).units.some(u=>u.cardId==="sfd060"&&typeof u.loc==="number")){log(`${who}沒有得分（${why}）：蒂安娜・冕衛在戰場，對手不能得分。`);return false}
+ if(!unpreventable&&bf!==undefined&&G.bfs[bf].id==="sfdbf209"&&p.turnsTaken<3){log(`${who}沒有得分（${why}）：失落紀念碑第三回合前不能在此得分。`);return false}
  p.score++;log(`<b>${who}得1分（${why}），現為 ${p.score} 分。</b>`);fxScoreFloat(pi,bf);
  if(unpreventable||why==="燃盡")checkWin();
  const sw=P(opp(pi)).gear.find(g=>g.cardId==="unl085");if(sw&&!G.over){drawCard(P(opp(pi)));log("沉底工坊：對手得分，你抽1張牌。")}
@@ -3507,25 +3507,25 @@ function checkWin(){if(G.over)return;const[a,b]=G.players;if((a.score>=G.victory
  endMatch(a.score>b.score?0:1,"先到"+G.victory+"分")}}
 function endMatch(w,reason){if(!G||G.over)return;G.over=true;G.winner=w;const[a,b]=G.players;
  sfx(w===0?"victory":"defeat");
- log(`<b>遊戲結束：${whoOf(G.players[w])}贏咗！🎉</b>（${reason||""}）比分 ${whoOf(a)} ${a.score} : ${b.score} ${whoOf(b)}`);
+ log(`<b>遊戲結束：${whoOf(G.players[w])}獲勝！🎉</b>（${reason||""}）比分 ${whoOf(a)} ${a.score} : ${b.score} ${whoOf(b)}`);
  if(endTurnResolve){const r=endTurnResolve;endTurnResolve=null;r()}
  render();
  if(typeof tutorial!=="undefined"&&tutorial){
   if(tutLevel()&&tutLevel().final&&tutorial.phase==="scenario"&&w===0){tutScenarioWon();return}
   if(tutorial.phase==="full"&&w===0){tutorial.flags.fullWon=true;return}
   if(tutorial.phase==="full"&&w!==0){tutorial.failing=true;
-   ask(`<div class="tutdone"><img src="${legendImg(LEGENDS.masteryi)}" alt="易大師・無極劍聖"><div><h2>完整練習賽輸咗</h2><p>比分 你 ${a.score} : ${b.score} 陪練蓋倫。記住：征服＋據守交替得分，單位唔好亂送，最後一分靠據守或者雙戰場。再打一場啦。</p></div></div><div class="acts"><button class="primary" onclick="answer('full')">再打完整練習賽</button><button onclick="answer('list')">返教學列表</button></div>`)
+   ask(`<div class="tutdone"><img src="${legendImg(LEGENDS.masteryi)}" alt="易大師・無極劍聖"><div><h2>練習賽落敗</h2><p>比分 你 ${a.score} : ${b.score} 陪練蓋倫。請善用征服與據守得分。保留防守單位，下一回合便有機會再得一分。</p></div></div><div class="acts"><button class="primary" onclick="answer('full')">重新挑戰練習賽</button><button onclick="answer('list')">返回教學列表</button></div>`)
    .then(v=>{if(!tutorial)return;tutorial.failing=false;
-    if(v==="full")tutFullGame();else tutExit()});return}
+    if(v==="full")tutRetry();else tutExit()});return}
   return}
  if(typeof online!=="undefined"&&online&&online.role==="host"&&online.inMatch){
   online.inMatch=false;sendSnapshot(true);
   onlineSend({t:"gameover",winner:w,reason:reason||"",score:[a.score,b.score]});
-  ask(`<h2>${w===0?"你贏咗！🎉":esc(online.oppName||"對手")+"贏咗"}</h2><p>最終比分 你 ${a.score} : ${b.score} ${esc(online.oppName||"對手")}（${esc(reason||"")}）</p><div class="acts"><button class="primary" onclick="answer('again')">再來一局（同房）</button><button onclick="answer('lobby')">返線上大廳</button></div>`)
+  ask(`<h2>${w===0?"你獲勝！🎉":esc(online.oppName||"對手")+"獲勝"}</h2><p>最終比分 你 ${a.score} : ${b.score} ${esc(online.oppName||"對手")}（${esc(reason||"")}）</p><div class="acts"><button class="primary" onclick="answer('again')">再來一局（同房）</button><button onclick="answer('lobby')">返回連線大廳</button></div>`)
    .then(v=>{if(v==="again")startOnlineMatch();else{view="online";render()}});
   return}
  if(typeof online!=="undefined"&&online&&online.role==="guest")return; /* 客人等房主 gameover 訊息 */
- ask(`<h2>${w===0?"你贏咗！🎉":"AI 贏咗"}</h2><p>最終比分 你 ${a.score} : ${b.score} AI（先到${G.victory}分）</p><div class="acts"><button class="primary" onclick="answer('again')">再來一局</button><button onclick="answer('home')">返主頁</button></div>`).then(v=>{if(v==="again")startGame();else{view="home";render()}})}
+ ask(`<h2>${w===0?"你獲勝！🎉":"AI 獲勝"}</h2><p>最終比分 你 ${a.score} : ${b.score} AI（先到${G.victory}分）</p><div class="acts"><button class="primary" onclick="answer('again')">再來一局</button><button onclick="answer('home')">返回主頁</button></div>`).then(v=>{if(v==="again")startGame();else{view="home";render()}})}
 function channel(p,n,exhausted){let c=0;for(let i=0;i<n&&p.runeDeck.length;i++){p.runes.push({domain:p.runeDeck.pop(),ready:!exhausted});c++}return c}
 function readyRunes(p){return p.runes.filter(r=>r.ready).length}
 function powerSources(p,domain){let n=p.gold+(p.powerPool.any||0)+(domain!=="any"?(p.powerPool[domain]||0):Object.values(p.powerPool).reduce((a,b)=>a+b,0)- (p.powerPool.any||0));
@@ -3640,21 +3640,21 @@ function canAffordCard(p,card,opts){const prev=p._payPurpose;p._payPurpose=card.
 async function discardCards(pi,n,reason){const p=P(pi);let done=0;
  while(done<n&&p.hand.length){let idx;
   if(p.isAI){idx=p.hand.indexOf([...p.hand].sort((a,b)=>CARDS[b].energy-CARDS[a].energy)[0])}
-  else{idx=await askP(pi,`<h3>棄牌（${reason}）</h3><p class="mut">撳一張牌棄置（${done+1}/${n}）</p><div class="pickgrid">${p.hand.map((id,i)=>`<button class="pickcard" onclick="answer(${i})"><img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}"><span class="plabel">${esc(CARDS[id].zh)}・${CARDS[id].energy}費</span></button>`).join("")}</div>`)}
+  else{idx=await askP(pi,`<h3>棄牌（${reason}）</h3><p class="mut">輕觸一張牌棄置（${done+1}/${n}）</p><div class="pickgrid">${p.hand.map((id,i)=>`<button class="pickcard" onclick="answer(${i})"><img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}"><span class="plabel">${esc(CARDS[id].zh)}・${CARDS[id].energy}費</span></button>`).join("")}</div>`)}
   if(idx===null||idx===undefined)break;
   const[id]=p.hand.splice(idx,1);p.trash.push(id);done++;p.discardedThisTurn=true;
   log(`${whoOf(p)}棄置「${CARDS[id].zh}」。`);if(id==="ogn182")drawCard(p);
   p.units.filter(u=>hasFx(u,"jinxRebel")).forEach(u=>{u.ready=true;u.temp=(u.temp||0)+1;log(`「${CARDS[u.cardId].zh}」因棄牌活躍，戰力+1。`)});
-  if(id==="flame"&&canPay(p,0,1,"Fury")){let yes=p.isAI?true:await askP(pi,`<h3>咬咬燃燒彈</h3><p>付狂怒符能（回收一張狂怒符文）打出佢？</p><div class="acts"><button class="primary" onclick="answer(true)">打出</button><button onclick="answer(false)">唔打</button></div>`);
+  if(id==="flame"&&canPay(p,0,1,"Fury")){let yes=p.isAI?true:await askP(pi,`<h3>咬咬燃燒彈</h3><p>付狂怒符能（回收一張狂怒符文）打出該單位？</p><div class="acts"><button class="primary" onclick="answer(true)">打出</button><button onclick="answer(false)">不打出</button></div>`);
    if(yes){await pay(p,0,1,"Fury");p.trash.splice(p.trash.indexOf(id),1);p.playedThisTurn++;await playUnit(pi,id,"base",{});await afterPlayCard(pi,CARDS[id])}}}
  return done}
 async function vision(pi){const p=P(pi);if(!p.mainDeck.length)return;await lookTop(pi,1);if(!p.mainDeck.length)return;const top=p.mainDeck[p.mainDeck.length-1];
- let rec=p.isAI?CARDS[top].energy>=6:await askP(pi,`<h3>預見</h3><p>主牌堆頂係「${CARDS[top].zh}」（${CARDS[top].energy}費）。回收佢（放回牌堆底）？</p><div class="acts"><button onclick="answer(true)">回收</button><button class="primary" onclick="answer(false)">留喺頂</button></div>`);
+ let rec=p.isAI?CARDS[top].energy>=6:await askP(pi,`<h3>預見</h3><p>主牌堆頂是「${CARDS[top].zh}」（${CARDS[top].energy}費）。回收該單位（放回牌堆底）？</p><div class="acts"><button onclick="answer(true)">回收</button><button class="primary" onclick="answer(false)">留在頂</button></div>`);
  if(rec){p.mainDeck.pop();p.mainDeck.unshift(top);log(`${whoOf(p)}預見後回收牌堆頂。`);await onRecycle(pi)}}
 async function onRecycle(pi,n){if(n!==undefined&&n<=0)return;const p=P(pi);const k=p.units.find(u=>hasFx(u,"karma"));if(k){const t=await chooseUnit(pi,x=>x.owner===pi,"卡瑪：增益一名友方單位");if(t)await buffUnit(t)}}
 function bestFriendly(pi){const us=P(pi).units;return us.sort((a,b)=>might(b)-might(a))[0]}
 async function buffUnit(u){if(!u||!unitByUid(u.uid))return false;
- if(u.buffs>0){log(`「${unitName(u)}」已有增益，唔再疊加。`);return false}
+ if(u.buffs>0){log(`「${unitName(u)}」已有增益，不再疊加。`);return false}
  const before=isMighty(u);u.buffs=1;
  log(`「${unitName(u)}」獲得增益（戰力+1）。`);
  if(P(u.owner).buffExtra){u.temp=(u.temp||0)+1;log("團結一致：增益額外+1戰力。")}
@@ -3664,7 +3664,7 @@ async function buffUnit(u){if(!u||!unitByUid(u.uid))return false;
  if(mist&&canPay(P(u.owner),0,1,"Body")&&await askYes(u.owner,"霧落","付身軀符能並休眠霧落，活躍被增益單位？",false)){
   await pay(P(u.owner),0,1,"Body");mist.ready=false;await readyUnit(u.owner,u,true)}return true}
 async function mightyCheck(u,before){if(before||!isMighty(u))return;const p=P(u.owner);
- if(p.legend.id==="fiora"&&p.legendReady){let yes=p.isAI?true:await askP(u.owner,`<h3>菲歐拉傳奇</h3><p>「${unitName(u)}」變為威猛。休眠傳奇，休眠導引1張符文？</p><div class="acts"><button class="primary" onclick="answer(true)">導引</button><button onclick="answer(false)">唔使</button></div>`);
+ if(p.legend.id==="fiora"&&p.legendReady){let yes=p.isAI?true:await askP(u.owner,`<h3>菲歐拉傳奇</h3><p>「${unitName(u)}」變為威猛。休眠傳奇，休眠導引1張符文？</p><div class="acts"><button class="primary" onclick="answer(true)">導引</button><button onclick="answer(false)">不使用</button></div>`);
   if(yes){p.legendReady=false;channel(p,1,true);log("菲歐拉傳奇休眠導引1張符文。")}}
  const w=p.units.find(x=>hasFx(x,"fioraWorthy"));if(w&&canPay(p,0,1,"Order")&&!u.ready&&
   await askYes(u.owner,"菲歐拉・配得榮耀",`付秩序符能令「${unitName(u)}」活躍？`,true)){
@@ -3700,11 +3700,11 @@ async function predict(pi,n){const p=P(pi);if(!p.mainDeck.length)return;
  const top=p.mainDeck.splice(-n).reverse();const rec=[],keep=[];
  for(const id of top){let yes;
   if(p.isAI)yes=CARDS[id].energy>=6;
-  else yes=await askP(pi,`<h3>預知 ${n}</h3><p>牌堆頂附近有「${CARDS[id].zh}」（${CARDS[id].energy}費）。回收佢（放牌堆底）定留喺頂？</p><div class="acts"><button onclick="answer(true)">回收</button><button class="primary" onclick="answer(false)">留喺頂</button></div>`);
+  else yes=await askP(pi,`<h3>預知 ${n}</h3><p>牌堆頂附近有「${CARDS[id].zh}」（${CARDS[id].energy}費）。回收該單位（放牌堆底）定留在頂？</p><div class="acts"><button onclick="answer(true)">回收</button><button class="primary" onclick="answer(false)">留在頂</button></div>`);
   (yes?rec:keep).push(id)}
  keep.reverse().forEach(id=>p.mainDeck.push(id));
  rec.forEach(id=>p.mainDeck.unshift(id));
- log(`${whoOf(p)}預知 ${n}${rec.length?"，回收 "+rec.length+" 張":"，全部留喺頂"}。`);
+ log(`${whoOf(p)}預知 ${n}${rec.length?"，回收 "+rec.length+" 張":"，全部留在頂"}。`);
  if(rec.length)await onRecycle(pi)}
 function spawnCopy(pi,src,loc,ready){const u={uid:uidSeq++,cardId:src.cardId,token:"reflection",tokenName:"映像・"+unitName(src),
  tokenMight:might(src),owner:pi,loc,ready:!!ready,damage:0,buffs:0,temp:0,equip:0,stunned:false,temporary:true,extraTags:src.extraTags};
@@ -3800,7 +3800,7 @@ function cleanupBattlefieldControl(i){
  for(const pi of [0,1])if(bf.controller!==pi){
   const p=P(pi),ids=hiddenIds(p,i);
   if(ids.length){p.trash.push(...ids);delete p.hidden[i];if(p.hiddenSince)delete p.hiddenSince[i];
-   log(`${whoOf(p)}喺${BFS[bf.id].zh}嘅${ids.length}張暗藏牌因失去控制權進入棄牌區。`)}
+   log(`${whoOf(p)}在${BFS[bf.id].zh}的${ids.length}張暗藏牌因失去控制權進入棄牌區。`)}
  }
 }
 function stageEntryShowdown(pi,bf){
@@ -3852,8 +3852,8 @@ async function resolveImperialDamage(uid,sources,inCombat=false){
 async function dealDamage(u,amt,srcPi,isSpellAbility,opts){opts=opts||{};
  if(amt<=0||!unitByUid(u.uid))return false;
  if(isSpellAbility&&P(u.owner).unyielding){log("不滅之靈防止法術/異能傷害。");return false}
- if(u.preventDamage){u.preventDamage=false;log(`「${unitName(u)}」防止咗傷害。`);return false}
- if(u.cardId==="ogn189"&&(u.movesThisTurn||0)>=2){log("凱隱本回合已移動兩次，唔受傷害。");return false}
+ if(u.preventDamage){u.preventDamage=false;log(`「${unitName(u)}」防止了傷害。`);return false}
+ if(u.cardId==="ogn189"&&(u.movesThisTurn||0)>=2){log("凱隱本回合已移動兩次，不受傷害。");return false}
  if(isSpellAbility)amt+=bonusDamage(srcPi,opts.fromSpell);
  if(u.doubleDamageTaken)amt*=2;
  if(isSpellAbility&&typeof u.loc==="number"&&G.bfs[u.loc].id==="void")amt+=1;
@@ -3874,7 +3874,7 @@ async function healAll(){allUnits().forEach(u=>u.damage=0)}
 async function resolveMultiHit(pi,count,amount,label){
  const targets=[];
  for(let i=0;i<count;i++){
-  const t=await chooseUnit(pi,u=>true,`${label}（${i+1}/${count}）：對一名單位造成${amount}點傷害（可揀同一單位）`,{spell:true});
+  const t=await chooseUnit(pi,u=>true,`${label}（${i+1}/${count}）：對一名單位造成${amount}點傷害（可選擇同一單位）`,{spell:true});
   if(!t)break;
   targets.push(t);
  }
@@ -3905,13 +3905,13 @@ async function chooseUnit(pi,filter,title,opts){opts=opts||{};
  let chosen=null;
  if(P(pi).isAI)chosen=list.find(u=>u.uid===(opts.preferred??spellPreferredUid))||[...list].sort((a,b)=>might(b)-might(a))[0];
   else{targetMode=new Set(list.map(u=>u.uid));render();
-const optionalPick=!!opts.optional||!!opts.finishLabel||/取消唔/.test(title);
+const optionalPick=!!opts.optional||!!opts.finishLabel||/取消則不/.test(title);
   const canCancel=!optionalPick&&!!cancelableCtx(pi);
   const inAction=actionCancelStack.length&&actionCancelStack[actionCancelStack.length-1].pi===pi;
   const cancelBtn=opts.finishLabel?`<button onclick="answer(null)">${opts.finishLabel}</button>`
-   :canCancel?`<button onclick="answer(null)">取消（退還卡牌同費用）</button>`
+   :canCancel?`<button onclick="answer(null)">取消（退還卡牌及費用）</button>`
    :optionalPick||!inAction?`<button onclick="answer(null)">取消</button>`:"";
-const uid=await askP(pi,`<h3>${title}</h3><p class="mut">金光係合法目標，撳一張卡選擇${canCancel?"；取消會退還卡牌同費用":""}</p><div class="pickgrid">${list.map(u=>`<button class="pickcard targetcard" onclick="answer(${u.uid})">${u.token&&TOKEN_INFO[u.token]?`<img src="${tokenImg(u.token)}" alt="${esc(unitName(u))}衍生物卡圖">`:`<img src="${cardImg(CARDS[u.cardId])}" alt="${esc(unitName(u))}">`}<span class="plabel">${esc(unitName(u))}<br>${u.owner===pi?"我方":"敵方"}・戰力${currentMight(u)}${typeof u.loc==="number"&&!combatCtx(u)&&might(u,"def")>might(u)?"・防守+"+(might(u,"def")-might(u)):""}${u.damage?"・傷"+u.damage:""}<br>${u.loc==="base"?"基地":BFS[G.bfs[u.loc].id].zh}${u.owner!==pi&&deflectAmt(u)?"・偏折"+deflectAmt(u):""}</span></button>`).join("")}</div><div class="acts">${cancelBtn}</div>`);
+const uid=await askP(pi,`<h3>${title}</h3><p class="mut">請選擇一個合法目標${canCancel?"；取消後會退還卡牌及費用":""}</p><div class="pickgrid">${list.map(u=>`<button class="pickcard targetcard" onclick="answer(${u.uid})">${u.token&&TOKEN_INFO[u.token]?`<img src="${tokenImg(u.token)}" alt="${esc(unitName(u))}衍生物卡圖">`:`<img src="${cardImg(CARDS[u.cardId])}" alt="${esc(unitName(u))}">`}<span class="plabel">${esc(unitName(u))}<br>${u.owner===pi?"我方":"敵方"}・戰力${currentMight(u)}${typeof u.loc==="number"&&!combatCtx(u)&&might(u,"def")>might(u)?"・防守+"+(might(u,"def")-might(u)):""}${u.damage?"・傷"+u.damage:""}<br>${u.loc==="base"?"基地":BFS[G.bfs[u.loc].id].zh}${u.owner!==pi&&deflectAmt(u)?"・偏折"+deflectAmt(u):""}</span></button>`).join("")}</div><div class="acts">${cancelBtn}</div>`);
   targetMode=null;render();
   if((uid===null||uid===undefined)&&canCancel)throwCancelCast(pi);
 chosen=uid&&list.some(u=>u.uid===uid)?unitByUid(uid):null}
@@ -3919,7 +3919,7 @@ chosen=uid&&list.some(u=>u.uid===uid)?unitByUid(uid):null}
  /* 偏折：敵方選擇須付符能 */
  if(chosen.owner!==pi&&(opts.spell||opts.ability!==false)){
   const d=deflectAmt(chosen)+(chosen.tempDeflect||0);
-  if(d>0){if(!canPay(P(pi),0,d,"any")){log(`偏折${d}：符能不足，唔能夠選擇「${unitName(chosen)}」。`);return null}
+  if(d>0){if(!canPay(P(pi),0,d,"any")){log(`偏折${d}：符能不足，無法選擇「${unitName(chosen)}」。`);return null}
    await pay(P(pi),0,d,"any");log(`偏折：付${d}任意符能選擇「${unitName(chosen)}」。`)}}
  /* 選擇觸發 */
  if(chosen.owner===pi){
@@ -3982,7 +3982,7 @@ async function onPlayUnit(pi,u,opts){opts=opts||{};const p=P(pi),card=CARDS[u.ca
  if(fx.includes("legionRecruit2")&&legionTriggered(p)){log(`軍團觸發：「${card.zh}」在此處打出兩名侍從。`);spawnToken(pi,"recruit",u.loc);spawnToken(pi,"recruit",u.loc)}
  if(fx.includes("legionLoot")&&legionTriggered(p)){log(`軍團觸發：「${card.zh}」棄2張，然後抽2張。`);await discardCards(pi,2,card.zh);drawCard(p);drawCard(p)}
  if(fx.includes("spriteToken"))spawnToken(pi,"sprite",u.loc,true);
- if(fx.includes("buffOther")){const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid,"揀友方單位增益");if(t)await buffUnit(t)}
+ if(fx.includes("buffOther")){const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid,"選擇友方單位增益");if(t)await buffUnit(t)}
  if(fx.includes("buffTwo")){for(let i=0;i<2;i++){const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid&&x.buffs===0,"增益友方單位");if(t)await buffUnit(t);else break}}
  if(fx.includes("readyOther")){const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid&&!x.ready,"讓友方單位活躍");if(t)await readyUnit(pi,t,true)}
  if(fx.includes("readyMech")){const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid&&isMech(x)&&!x.ready,"泡泡機器人：讓另一名友方機甲活躍");if(t)await readyUnit(pi,t,true)}
@@ -3993,12 +3993,12 @@ async function onPlayUnit(pi,u,opts){opts=opts||{};const p=P(pi),card=CARDS[u.ca
   if(units.length){let id=p.isAI?units[units.length-1]:await askP(pi,`<h3>墓園侍從</h3><p>將棄牌區一名單位返回手牌</p><div class="acts">${[...new Set(units)].map(x=>`<button onclick="answer('${x}')">${CARDS[x].zh}</button>`).join("")}</div>`);
    if(id){p.trash.splice(p.trash.indexOf(id),1);p.hand.push(id);log(`「${CARDS[id].zh}」返回手牌。`)}}}
  if(fx.includes("bounceOther")){const t=await chooseUnit(pi,x=>x.uid!==u.uid&&typeof x.loc==="number","將戰場另一名單位返回手牌");if(t)await bounceUnit(t)}
- if(fx.includes("clockwork")&&canPay(p,0,1,"Calm")){let yes=p.isAI?p.hand.length<4:await askP(pi,`<h3>發條管理員</h3><p>額外付止靜符能抽1張？</p><div class="acts"><button class="primary" onclick="answer(true)">抽</button><button onclick="answer(false)">唔抽</button></div>`);
+ if(fx.includes("clockwork")&&canPay(p,0,1,"Calm")){let yes=p.isAI?p.hand.length<4:await askP(pi,`<h3>發條管理員</h3><p>額外支付 1 點止靜符能，抽一張牌嗎？</p><div class="acts"><button class="primary" onclick="answer(true)">抽牌</button><button onclick="answer(false)">不抽牌</button></div>`);
   if(yes){await pay(p,0,1,"Calm");drawCard(p)}}
  if(fx.includes("poroHerder")&&p.units.some(x=>x.uid!==u.uid&&CARDS[x.cardId]&&CARDS[x.cardId].tags.includes("Poro"))){await buffUnit(u);drawCard(p)}
  if(fx.includes("wildclaw")&&p.units.some(x=>x.buffs>0)&&
-  await askYes(pi,"狂爪薩滿","消耗一個增益，增益狂爪薩滿並讓佢活躍？",true)){
-  const src=await chooseUnit(pi,x=>x.owner===pi&&x.buffs>0,"狂爪薩滿：消耗邊個單位嘅增益？");
+  await askYes(pi,"狂爪薩滿","消耗一個增益，增益狂爪薩滿並讓該單位活躍？",true)){
+  const src=await chooseUnit(pi,x=>x.owner===pi&&x.buffs>0,"狂爪薩滿：消耗哪個單位的增益？");
   if(src){await spendBuff(src);await buffUnit(u);u.ready=true}}
  if(fx.includes("channelExh"))channel(p,1,true);
  if(fx.includes("sett"))await buffUnit(u);
@@ -4010,7 +4010,7 @@ async function onPlayUnit(pi,u,opts){opts=opts||{};const p=P(pi),card=CARDS[u.ca
   G.bfs[u.loc].starUsedTurn=true;
   const others=bfUnits(u.loc,pi).filter(x=>x.uid!==u.uid);
   if(others.length&&await askYes(pi,"燦星之泉","將你在此處另一名單位移動回基地？",false)){
-   const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===u.loc&&x.uid!==u.uid,"燦星之泉：揀單位回基地");
+   const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===u.loc&&x.uid!==u.uid,"燦星之泉：選擇單位回基地");
    if(t)await moveUnitTo(pi,t,"base",{noShowdown:true})}}
  if(typeof u.loc==="number"&&G.bfs[u.loc].id==="unlbf218"&&canPay(p,1,0,"any")&&
   await askYes(pi,"哨兵崗哨","付1能量增益此單位？",true)){await pay(p,1,0,"any");await buffUnit(u)}
@@ -4030,7 +4030,7 @@ async function onPlayUnit(pi,u,opts){opts=opts||{};const p=P(pi),card=CARDS[u.ca
  if(opts.paidExtra&&card.id==="unl028")u.temp=(u.temp||0)+2;
  await execOps(pi,fxOps(card,"play"),u);
  if(legionTriggered(p))await execOps(pi,fxOps(card,"playL"),u);
- if(isLegionCard(card)&&!legionTriggered(p))log(`「${card.zh}」軍團未觸發：本回合未打過其他卡牌（先打另一張牌再打佢先有軍團效果，暗藏唔計）。`);
+ if(isLegionCard(card)&&!legionTriggered(p))log(`「${card.zh}」軍團未觸發：本回合未打過其他卡牌（先打另一張牌再打該單位先有軍團效果，暗藏不視為）。`);
  if(FULL_PLAY[card.id])await FULL_PLAY[card.id](pi,u,opts);
  if(fx.includes("weaponmaster"))await weaponmasterPrompt(pi,u);
  if(p.legend.id==="volibear"&&p.legendReady&&isMighty(u)){p.legendReady=false;channel(p,1,true);log("弗力貝爾傳奇：打出威猛單位，休眠導引1張符文。")}}
@@ -4067,7 +4067,7 @@ async function execOp(pi,op,self,opts){const p=P(pi);const[kind,a,b]=op.split(":
    kind==="moveEnemyBase"?"傾城：移動一名敵方單位":"移動一名單位",{spell:true});
   if(t){const dests=["base",...bfIdxs()].filter(d=>d!==t.loc);
    let dest=P(pi).isAI?(t.loc==="base"?(charmPlan&&t===charmPlan.target?charmPlan.dest:dests.find(d=>typeof d==="number")):"base")
-    :await askP(pi,`<h3>${kind==="moveEnemyBase"?"傾城":"移動單位"}</h3><p>將「${unitName(t)}」移動到邊？</p><div class="acts">${dests.map(d=>`<button onclick="answer('${d}')">${d==="base"?(t.owner===pi?"基地":"其基地"):BFS[G.bfs[d].id].zh}</button>`).join("")}${cancelableCtx(pi)?'<button onclick="answer(null)">取消（退還卡牌同費用）</button>':""}</div>`);
+    :await askP(pi,`<h3>${kind==="moveEnemyBase"?"傾城":"移動單位"}</h3><p>將「${unitName(t)}」移動到邊？</p><div class="acts">${dests.map(d=>`<button onclick="answer('${d}')">${d==="base"?(t.owner===pi?"基地":"其基地"):BFS[G.bfs[d].id].zh}</button>`).join("")}${cancelableCtx(pi)?'<button onclick="answer(null)">取消（退還卡牌及費用）</button>':""}</div>`);
    if(dest===null||dest===undefined)throwCancelCast(pi);
    else await moveUnitTo(pi,t,dest==="base"?"base":Number(dest))}}
  else if(kind==="channel")channel(p,+a,true);
@@ -4079,14 +4079,14 @@ async function execOp(pi,op,self,opts){const p=P(pi);const[kind,a,b]=op.split(":
  else if(kind==="giveShieldTank"){const t=await pick(u=>u.owner===pi,"令友方單位具有堅守"+a+"與坦克");if(t){t.shieldBonus=(t.shieldBonus||0)+ +a;t.tempTank=true}}
  else if(kind==="ekkoRecycleReadyRunes"&&self){/* OGN-110 艾克・回溯亡語：回收艾克係費用，活躍所有符文係結算效果 */
   const i=p.trash.lastIndexOf(self.cardId);
-  if(self.deathZone==="banished"||i<0)log("艾克・回溯亡語：艾克唔喺棄牌區，無法付回收費用，符文唔活躍。");
-  else if(await askYes(pi,"艾克・回溯（亡語）","付回收艾克作費用，結算時活躍你所有符文？（唔付＝艾克留喺棄牌區，符文唔活躍）")){
+  if(self.deathZone==="banished"||i<0)log("艾克・回溯亡語：艾克不在棄牌區，無法付回收費用，符文不活躍。");
+  else if(await askYes(pi,"艾克・回溯（亡語）","付回收艾克作費用，結算時活躍你所有符文？（不支付＝艾克留在棄牌區，符文不活躍）")){
    p.trash.splice(i,1);p.mainDeck.unshift(self.cardId);
    log("艾克・回溯亡語：回收艾克到主牌堆底作費用。");
    await onRecycle(pi);
    p.runes.forEach(r=>r.ready=true);
    log("艾克・回溯亡語結算：你所有符文活躍。")}
-  else log("艾克・回溯亡語：選擇唔付回收費用，艾克留喺棄牌區，符文唔活躍。")}
+  else log("艾克・回溯亡語：選擇不支付回收費用，艾克留在棄牌區，符文不活躍。")}
  else if(kind==="xp")gainXP(pi,+a);
  else if(kind==="predict")await predict(pi,+a);
  else if(kind==="birdHere"||kind==="birdBase"){const loc=kind==="birdBase"?"base":(self?self.loc:await tokenLocAsk(pi,"戰鷹衍生物"));
@@ -4101,7 +4101,7 @@ async function execOp(pi,op,self,opts){const p=P(pi);const[kind,a,b]=op.split(":
  else if(kind==="mana"){p.energyPool=(p.energyPool||0)+ +a;p.powerPool.any=(p.powerPool.any||0)+1;
   log(`${whoOf(p)}產生${a}能量同任意符能。`)}
  else if(kind==="levelDraw"){if(p.xp>=+a)drawCard(p)}
- else if(kind==="counterAny"||kind==="counterSmall")log("反制法術須喺對手法術打出時使用。");
+ else if(kind==="counterAny"||kind==="counterSmall")log("反制法術須在對手法術打出時使用。");
 }
 async function stunUnit(u,srcPi){if(!u||!unitByUid(u.uid)||u.stunned)return false;u.stunned=true;log(`「${unitName(u)}」被暈眩，本回合戰鬥傷害為0。`);
  if(P(srcPi).legend.id==="leona"&&u.owner!==srcPi){const t=await chooseUnit(srcPi,x=>x.owner===srcPi,"雷歐娜傳奇：增益一名友方單位");if(t)await buffUnit(t)}
@@ -4133,7 +4133,7 @@ const EQUIP_COST={sfd009:[0,"Fury"],sfd016:[0,"Fury"],longSword:[0,"Fury"],sfd03
  unl019:[1,"Fury"],unl039:[0,"Calm"],unl096:[0,"Body"],unl158:[0,"any"],unl188:[3,"any"]};
 async function askYes(pi,title,body,aiDefault){const p=P(pi);
  if(p.isAI)return aiDefault!==false;
- const v=await askP(pi,`<h3>${title}</h3><p>${body||""}</p><div class="acts"><button class="primary" onclick="answer(true)">係／使用</button><button onclick="answer(false)">唔使</button></div>`);
+ const v=await askP(pi,`<h3>${title}</h3><p>${body||""}</p><div class="acts"><button class="primary" onclick="answer(true)">確認使用</button><button onclick="answer(false)">不使用</button></div>`);
  return !!v}
 /* 展示對手手牌：除咗寫入紀錄，仲要彈窗俾玩家真係睇到啲牌，
    唔好淨係喺紀錄度出現一行字（玩家會以為效果冇觸發）。 */
@@ -4142,10 +4142,10 @@ async function revealOpponentHand(pi,title,includeHidden){const o=P(opp(pi));
  log(`對手手牌：${o.hand.map(id=>CARDS[id]?CARDS[id].zh:id).join("、")||"（無）"}${includeHidden?`；暗藏：${hidden.map(x=>CARDS[x.id]?CARDS[x.id].zh:x.id).join("、")||"（無）"}`:""}`);
  if(P(pi).isAI)return;
  const cell=(id,label)=>CARDS[id]?`<div class="pickcard"><img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}"><span class="plabel">${label}<br>${esc(CARDS[id].zh)}</span></div>`:"";
- await askP(pi,`<h3>${title}</h3><p class="mut">對手展示手牌${includeHidden?"，本回合你亦可以查看其正面朝下嘅卡牌":""}。</p>${o.hand.length||hidden.length?`<div class="pickgrid">${o.hand.map(id=>cell(id,"手牌")).join("")}${hidden.map(x=>cell(x.id,"暗藏")).join("")}</div>`:'<p>對手無手牌。</p>'}<div class="acts"><button class="primary" onclick="answer(true)">知道</button></div>`)}
+ await askP(pi,`<h3>${title}</h3><p class="mut">對手展示手牌${includeHidden?"，本回合你亦可以查看其正面朝下的卡牌":""}。</p>${o.hand.length||hidden.length?`<div class="pickgrid">${o.hand.map(id=>cell(id,"手牌")).join("")}${hidden.map(x=>cell(x.id,"暗藏")).join("")}</div>`:'<p>對手無手牌。</p>'}<div class="acts"><button class="primary" onclick="answer(true)">知道</button></div>`)}
 async function chooseCardId(pi,ids,title,allowNone){if(!ids.length)return null;const p=P(pi);
  if(p.isAI)return [...ids].sort((a,b)=>(CARDS[b]?CARDS[b].energy:0)-(CARDS[a]?CARDS[a].energy:0))[0];
- return await askP(pi,`<h3>${title}</h3><div class="pickgrid">${ids.map(id=>`<button class="pickcard" onclick="answer('${id}')"><img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}"><span class="plabel">${esc(CARDS[id].zh)}<br>${CARDS[id].energy}費${CARDS[id].power?"+"+CARDS[id].power+"符能":""}${CARDS[id].type==="unit"?"・戰力"+CARDS[id].might:""}</span></button>`).join("")}</div>${allowNone?'<div class="acts"><button onclick="answer(null)">唔揀</button></div>':""}`)}
+ return await askP(pi,`<h3>${title}</h3><div class="pickgrid">${ids.map(id=>`<button class="pickcard" onclick="answer('${id}')"><img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}"><span class="plabel">${esc(CARDS[id].zh)}<br>${CARDS[id].energy}費${CARDS[id].power?"+"+CARDS[id].power+"符能":""}${CARDS[id].type==="unit"?"・戰力"+CARDS[id].might:""}</span></button>`).join("")}</div>${allowNone?'<div class="acts"><button onclick="answer(null)">不選擇</button></div>':""}`)}
 async function chooseGear(pi,filter,title){const list=[];[0,1].forEach(q=>P(q).gear.forEach(g=>{if(filter(g,q))list.push({g,q})}));
  if(!list.length)return null;
  if(P(pi).isAI)return list[0];
@@ -4178,13 +4178,13 @@ async function lookTop(pi,n,what){const p=P(pi);
  /* 虛空幼體：展示前先睇頂，可回收 */
  if(p.units.some(u=>u.cardId==="sfd018")&&p.mainDeck.length){
   const top=p.mainDeck[p.mainDeck.length-1];
-  const rec=await askYes(pi,"虛空幼體",`牌堆頂係「${CARDS[top].zh}」，回收佢先再展示？`,CARDS[top].energy>=6);
+  const rec=await askYes(pi,"虛空幼體",`牌堆頂是「${CARDS[top].zh}」，是否先回收此牌，再展示下一張牌？`,CARDS[top].energy>=6);
   if(rec){p.mainDeck.pop();p.mainDeck.unshift(top);await onRecycle(pi)}}
  const ids=p.mainDeck.slice(-n).reverse();
  ids.forEach(id=>{if(id==="sfd175"){p.energyPool+=2;log("地底泰坦被展示，產生2能量。")}});
  /* 諾克頓：睇牌時見到可付符能打出 */
  if(ids.includes("ogn194")&&canPay(p,0,1,"any")){
-  const yes=await askYes(pi,"諾克頓・恐怖",`你睇牌時見到諾克頓，付任意符能打出佢？`,true);
+  const yes=await askYes(pi,"諾克頓・恐怖",`你查看牌時見到諾克頓，付任意符能打出該單位？`,true);
   if(yes){const i=p.mainDeck.lastIndexOf("ogn194");p.mainDeck.splice(i,1);p.hand.push("ogn194");
    await playCardFromHand(pi,"ogn194",{freeEnergy:true,powerOverride:1,powerDomainOverride:"any",fromZone:"deck"});
    return p.mainDeck.slice(-n).reverse()}}
@@ -4223,7 +4223,7 @@ async function revealPlayTop(pi,n,opts){opts=opts||{};const p=P(pi);
   return canPay(p,e,minPowerCost(p,c,opts),powerDomain(c))});
  let pick=null;
  if(playable.length&&await askYes(pi,opts.title||"展示打出",`可以打出：${playable.map(id=>CARDS[id].zh).join("、")}。打出其中一張？`,true))
-  pick=await chooseCardId(pi,playable,"揀要打出嘅牌",true);
+  pick=await chooseCardId(pi,playable,"選擇要打出的牌",true);
  const rest=ids.filter(id=>id!==pick);
  rest.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
  if(opts.drawRest)rest.forEach(id=>p.hand.push(id));else recycleToBottom(pi,rest);
@@ -4279,7 +4279,7 @@ const FULL_PLAY={
  ogn060:async()=>{},
  ogn063:async pi=>{const t=await chooseUnit(pi,u=>u.owner===pi,"靈魂庇護所：增益友方單位");if(t)await buffUnit(t)},
  ogn067:async(pi,u)=>{if(typeof u.loc!=="number")return;
-  const t=await chooseUnit(pi,x=>x.owner!==pi&&!sameLocation(x,u),"布里茨：可移動一名敵方單位到此處（取消唔移）");
+  const t=await chooseUnit(pi,x=>x.owner!==pi&&!sameLocation(x,u),"布里茨：可移動一名敵方單位到此處（取消則不移動）");
   if(t)await moveUnitTo(pi,t,u.loc)},
  ogn077:async()=>{},ogn098:async()=>{},ogn099:async()=>{},ogn101:async()=>{},
  ogn082:async pi=>{const t=await chooseUnit(pi,u=>P(pi).isAI?u.owner===pi:true,"白焰守護者：令一名單位戰力+8");if(t)await tempMight(pi,t,8)},
@@ -4296,12 +4296,12 @@ const FULL_PLAY={
  ogn191:async pi=>{const t=await chooseUnit(pi,u=>typeof u.loc==="number","瘋狂掠奪者：移動一名單位回基地");if(t)await moveUnitTo(pi,t,"base")},
  ogn192:async pi=>{const o=P(opp(pi));if(!o.hand.length)return;
   log(`AI/對手手牌公開：${o.hand.map(id=>CARDS[id].zh).join("、")}`);
-  const id=await chooseCardId(pi,[...new Set(o.hand)],"心智撕裂者：揀對手一張手牌棄置");
+  const id=await chooseCardId(pi,[...new Set(o.hand)],"心智撕裂者：選擇對手一張手牌棄置");
   if(id){o.hand.splice(o.hand.indexOf(id),1);o.trash.push(id);o.discardedThisTurn=true;log(`對手棄置「${CARDS[id].zh}」。`);
    if(id==="ogn182")drawCard(o)}} ,
  ogn193:async()=>{},ogn194:async()=>{},ogn195:async()=>{},
  ogn196:async pi=>{await playUnitFromTrash(pi,null,{freeEnergy:true,optional:true,title:"噬魂者：可由棄牌區打出單位（免能量）"})},
- ogn199:async(pi,u)=>{const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid,"潮汐轉換者：可與友方單位交換位置（取消唔換）");
+ ogn199:async(pi,u)=>{const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid,"潮汐轉換者：可與友方單位交換位置（取消則不交換）");
   if(t){const a=u.loc;u.loc=t.loc;t.loc=a;log(`「${unitName(u)}」與「${unitName(t)}」交換位置。`);updateControl();
    if(typeof u.loc==="number"&&bfUnits(u.loc,opp(pi)).length)await showdown(pi,u.loc);
    else await flushPendingConquers()}} ,
@@ -4310,11 +4310,11 @@ const FULL_PLAY={
  ogn222:async()=>{},
  ogn223:async(pi,u)=>{await buffUnit(u);
   if(typeof u.loc==="number")for(const t of bfUnits(u.loc,pi).filter(x=>x.uid!==u.uid))await buffUnit(t)},
- ogn225:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi,"索拉里首領：揀敵方單位（暈眩則消滅，否則暈眩）");
+ ogn225:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi,"索拉里首領：選擇敵方單位（暈眩則消滅，否則暈眩）");
   if(t){if(t.stunned)await killUnit(t,"索拉里首領");else await stunUnit(t,pi)}},
  ogn226:async pi=>{await playUnitFromTrash(pi,c=>c.energy<=3&&c.power<=1,{freeEnergy:true,freePower:true,optional:true,title:"幽靈主母：可打出棄牌區3費內單位（免費用）"})},
  ogn227:async()=>{},ogn228:async()=>{},
- ogn230:async pi=>{let n=0;for(const u of P(pi).units){while(u.buffs>0&&(P(pi).isAI||await askYes(pi,"阿爾布斯・費羅斯",`消耗「${unitName(u)}」嘅增益，休眠導引1符文？`))){await spendBuff(u);n++}}
+ ogn230:async pi=>{let n=0;for(const u of P(pi).units){while(u.buffs>0&&(P(pi).isAI||await askYes(pi,"阿爾布斯・費羅斯",`消耗「${unitName(u)}」的增益，休眠導引1符文？`))){await spendBuff(u);n++}}
   if(n){channel(P(pi),n,true);log(`阿爾布斯消耗${n}個增益，休眠導引${n}符文。`)}},
  ogn231:async()=>{},ogn234:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi,"駕馭之龍：消滅一名敵方單位");if(t)await killUnit(t,"駕馭之龍")},
  ogn236:async()=>{},ogn240:async()=>{},ogn242:async()=>{},
@@ -4324,9 +4324,9 @@ const FULL_PLAY={
  sfd013:async(pi,u,opts)=>{if(opts&&opts.paidExtra){const t=await chooseUnit(pi,x=>typeof x.loc==="number","爆破軍團學員：對戰場單位造成2傷");if(t)await dealDamage(t,2,pi,true)}},
  sfd014:async()=>{},sfd015:async()=>{},sfd016:async()=>{},sfd018:async()=>{},sfd019:async()=>{},sfd020:async()=>{},
  sfd024:async()=>{},sfd025:async()=>{},sfd027:async()=>{},sfd028:async()=>{},sfd029:async()=>{},sfd030:async()=>{},
- sfd032:async pi=>{const x=await chooseGear(pi,()=>true,"解除武裝耙：可消滅一件裝備（取消唔消）");if(x)await killGear(x.q,x.g,"解除武裝耙")},
+ sfd032:async pi=>{const x=await chooseGear(pi,()=>true,"解除武裝耙：可消滅一件裝備（取消則不消滅）");if(x)await killGear(x.q,x.g,"解除武裝耙")},
  sfd035:async()=>{},sfd036:async()=>{},sfd038:async()=>{},
- sfd039:async pi=>{const mine=await askYes(pi,"皇家隨從","活躍你嘅傳奇？（否＝休眠對手傳奇）",!P(pi).legendReady);
+ sfd039:async pi=>{const mine=await askYes(pi,"皇家隨從","活躍你的傳奇？（否＝休眠對手傳奇）",!P(pi).legendReady);
   if(mine)P(pi).legendReady=true;else P(opp(pi)).legendReady=false;log("皇家隨從：傳奇狀態改變。")},
  sfd041:async()=>{},sfd042:async()=>{},
  sfd044:async()=>{},sfd046:async pi=>{drawCard(P(pi))},sfd047:async()=>{},sfd048:async()=>{},sfd049:async()=>{},
@@ -4343,7 +4343,7 @@ const FULL_PLAY={
  sfd067:async(pi,u,opts)=>{if(opts&&opts.paidExtra){const t=await chooseUnit(pi,x=>true,"霜毛幼獸：令一名單位戰力-2");if(t)await tempMight(pi,t,-2)}},
  sfd068:async()=>{},sfd073:async()=>{},
  sfd072:async(pi,u)=>{if(gearCount(pi)>=2)await readyUnit(pi,u,true)},
- sfd074:async pi=>{const x=await chooseGear(pi,g=>CARDS[g.cardId].energy<=1,"扒手：可消滅1費或以下裝備（取消唔消）");
+ sfd074:async pi=>{const x=await chooseGear(pi,g=>CARDS[g.cardId].energy<=1,"扒手：可消滅1費或以下裝備（取消則不消滅）");
   if(x&&await killGear(x.q,x.g,"扒手"))addGold(pi,1)},
  sfd075:async()=>{},sfd078:async()=>{},
  sfd079:async(pi,u,opts)=>{if(opts&&opts.paidExtra){const open=[0,1].filter(i=>!bfUnits(i).length);
@@ -4361,7 +4361,7 @@ const FULL_PLAY={
   if(yes){addGold(other,1);addGold(pi,1)}else log(`${whoOf(rival)}拒絕老千的金幣。`);
  },
  sfd082:async()=>{},sfd083:async()=>{},
- sfd084:async pi=>{const x=await chooseGear(pi,(g,q)=>q===pi,"杰西：可消滅友方裝備，之後本回合打出7費內裝備免能量（取消唔消）");
+ sfd084:async pi=>{const x=await chooseGear(pi,(g,q)=>q===pi,"杰西：可消滅友方裝備，之後本回合打出7費內裝備免能量（取消則不消滅）");
   if(x&&await killGear(pi,x.g,"杰西")){P(pi).gearFreeEnergy=true;log("杰西：本回合可免能量打裝備。")}},
  sfd085:async()=>{},sfd086:async()=>{},sfd088:async()=>{},sfd090:async()=>{},
  sfd091:async(pi,u)=>{const draw=await askYes(pi,"布魯船長","抽1張？（否＝增益自己）",P(pi).hand.length<4);
@@ -4386,7 +4386,7 @@ const FULL_PLAY={
   const b=await chooseUnit(pi,x=>x.owner!==pi,"深淵巨獸：將一名敵方單位返回手牌");
   if(b)await bounceUnit(b)},
  sfd134:async()=>{},sfd137:async()=>{},
- sfd138:async(pi,u)=>{const t=await chooseUnit(pi,x=>x.uid!==u.uid&&typeof x.loc==="number"&&might(x)<=3,"風語者：可將戰場3戰力或以下單位返回手牌（取消唔回）");
+ sfd138:async(pi,u)=>{const t=await chooseUnit(pi,x=>x.uid!==u.uid&&typeof x.loc==="number"&&might(x)<=3,"風語者：可將戰場3戰力或以下單位返回手牌（取消則不回手）");
   if(t)await bounceUnit(t)},
  sfd139:async(pi,u,opts)=>{if(opts&&opts.fromHidden&&opts.gear){const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===opts.bf,"夜幕邊緣：裝備到此處友方單位");
    if(t)await attachGear(pi,opts.gear,t,true)}},
@@ -4420,7 +4420,7 @@ async function teemoStrategist(pi,u){if(typeof u.loc!=="number")return;const p=P
  recycleToBottom(pi,ids);await onRecycle(pi,ids.length);
  for(let i=0;i<n;i++){const t=await chooseUnit(pi,x=>x.owner!==pi&&sameLocation(x,u),"提摩：對此處敵方單位造成1傷");
   if(t)await dealDamage(t,1,pi,true);else break}}
-async function ornnLook(pi){const p=P(pi);const ids=await lookTop(pi,4);log(`鄂爾・鐵匠：睇牌堆頂${ids.length}張（${ids.map(id=>CARDS[id].zh).join("、")}）。`);
+async function ornnLook(pi){const p=P(pi);const ids=await lookTop(pi,4);log(`鄂爾・鐵匠：查看牌堆頂${ids.length}張（${ids.map(id=>CARDS[id].zh).join("、")}）。`);
  const gears=ids.filter(id=>CARDS[id].type==="gear");
  let pick=null;
  if(gears.length)pick=await chooseCardId(pi,gears,"鄂爾：可展示並抽取其中一件裝備",true);
@@ -4433,24 +4433,24 @@ const FULL_SPELL={
   if(!ids.length)return;const id=ids[0];log(`盲目怒火展示對手牌堆頂「${CARDS[id].zh}」。`);
   const i=o.mainDeck.lastIndexOf(id);o.mainDeck.splice(i,1);o.banished.push(id);
   await playFromZone(pi,id,{freeEnergy:true,freePower:true,fromZone:"banish"})},
- ogn033:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi,"勒索：揀敵方單位",{spell:true});if(!t)return;
-  const draw=await askYes(opp(pi),"勒索",`讓對手抽2張，定係「${unitName(t)}」受6傷？（係＝抽2）`,might(t)<=6);
+ ogn033:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi,"勒索：選擇敵方單位",{spell:true});if(!t)return;
+  const draw=await askYes(opp(pi),"勒索",`讓對手抽2張，還是「${unitName(t)}」受6傷？（是＝抽2）`,might(t)<=6);
   if(draw){drawCard(P(pi));drawCard(P(pi))}else await dealDamage(t,6,pi,true,{fromSpell:true})},
  ogn053:async pi=>{const t=await chooseUnit(pi,u=>u.owner===pi,"團結一致：增益友方單位",{spell:true});
   if(t)await buffUnit(t);P(pi).buffExtra=true;log("本回合增益額外+1戰力。")},
  ogn062:async pi=>{const p=P(pi);const ids=await lookTop(pi,5);
   const units=ids.filter(id=>CARDS[id].type==="unit");
   let pick=null;
-  if(units.length&&await askYes(pi,"增援",`睇到：${ids.map(id=>CARDS[id].zh).join("、")}。放逐並打出其中一名單位（費用-5）？`))
-   pick=await chooseCardId(pi,units,"揀單位打出",true);
+  if(units.length&&await askYes(pi,"增援",`看到：${ids.map(id=>CARDS[id].zh).join("、")}。放逐並打出其中一名單位（費用-5）？`))
+   pick=await chooseCardId(pi,units,"選擇單位打出",true);
   ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
   recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length);
   if(pick){p.banished.push(pick);await playFromZone(pi,pick,{reduction:5,fromZone:"banish"})}},
  ogn069:async pi=>{const t=await chooseUnit(pi,u=>u.owner===pi,"背水一戰：友方單位戰力翻倍並瞬息",{spell:true});
   if(t){await tempMight(pi,t,might(t));t.temporary=true}},
- ogn071:async pi=>{const cards=await askYes(opp(pi),"派對禮物","揀「牌」（雙方抽1）定「符文」（雙方休眠導引1）？係＝牌",P(opp(pi)).hand.length<4);
+ ogn071:async pi=>{const cards=await askYes(opp(pi),"派對禮物","選擇「牌」（雙方抽1）定「符文」（雙方休眠導引1）？是＝牌",P(opp(pi)).hand.length<4);
   if(cards){drawCard(P(pi));drawCard(P(opp(pi)))}else{channel(P(pi),1,true);channel(P(opp(pi)),1,true)}},
- ogn080:async()=>{log("神秘逆轉須喺對手法術打出時反制窗口使用。")},
+ ogn080:async()=>{log("神秘逆轉須在對手法術打出時反制窗口使用。")},
  ogn102:async pi=>{const t=await chooseUnit(pi,u=>u.owner===pi,"傳送門救援：放逐友方單位再打出到基地",{spell:true});
   if(!t)return;const id=t.cardId,wasToken=t.token;
   P(pi).units.splice(P(pi).units.indexOf(t),1);
@@ -4461,12 +4461,12 @@ const FULL_SPELL={
   await playFromZone(pi,id,{freeEnergy:true,freePower:true,loc:"base",fromZone:"banish"})},
  ogn104:async pi=>{const t=await chooseUnit(pi,u=>u.owner===pi,"撤退：友方單位返回手牌",{spell:true});
   if(t){const owner=t.owner;if(await bounceUnit(t))channel(P(owner),1,true)}},
- ogn108:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi,"趨同突變：揀要提升戰力嘅友方單位",{spell:true});
-  const b=await chooseUnit(pi,u=>u.owner===pi&&(!a||u.uid!==a.uid),"趨同突變：揀參照戰力嘅另一友方單位",{spell:true});
+ ogn108:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi,"趨同突變：選擇要提升戰力的友方單位",{spell:true});
+  const b=await chooseUnit(pi,u=>u.owner===pi&&(!a||u.uid!==a.uid),"趨同突變：選擇參照戰力的另一友方單位",{spell:true});
   if(a&&b&&might(b)>might(a))await tempMight(pi,a,might(b)-might(a))},
  ogn115:async pi=>{const picks={};
   for(const q of[pi,opp(pi)]){const p=P(q);const ids=await lookTop(q,5);
-   const pick=await chooseCardId(q,ids,"美好未來：揀1張之後打出（免能量）");
+   const pick=await chooseCardId(q,ids,"美好未來：選擇1張之後打出（免能量）");
    picks[q]=pick;
    ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
    recycleToBottom(q,ids.filter(id=>id!==pick));await onRecycle(q,ids.filter(id=>id!==pick).length)}
@@ -4479,11 +4479,11 @@ const FULL_SPELL={
   for(const t of targets)await dealDamage(t,2,pi,true,{fromSpell:true})},
  ogn138:async pi=>{const n=channel(P(pi),2,true);if(n<2)drawCard(P(pi));log(`永恆催化劑：休眠導引${n}符文。`)},
  ogn144:async pi=>{drawCard(P(pi));drawCard(P(pi))},
- ogn153:async pi=>{for(const t of[...P(pi).units]){if(t.buffs>0&&(P(pi).isAI||await askYes(pi,"壓倒性行動",`消耗「${unitName(t)}」增益令佢活躍？`))){await spendBuff(t);await readyUnit(pi,t,true)}}
+ ogn153:async pi=>{for(const t of[...P(pi).units]){if(t.buffs>0&&(P(pi).isAI||await askYes(pi,"壓倒性行動",`消耗「${unitName(t)}」增益令該單位活躍？`))){await spendBuff(t);await readyUnit(pi,t,true)}}
   for(const t of P(pi).units)await buffUnit(t)},
  ogn156:async pi=>{const o=P(opp(pi));const ids=[...new Set(o.hand.filter(id=>CARDS[id].type!=="unit"))];
   log(`破壞：對手手牌公開：${o.hand.map(id=>CARDS[id].zh).join("、")}`);
-  const id=await chooseCardId(pi,ids,"破壞：揀對手一張非單位手牌回收");
+  const id=await chooseCardId(pi,ids,"破壞：選擇對手一張非單位手牌回收");
   if(id){o.hand.splice(o.hand.indexOf(id),1);o.mainDeck.unshift(id);await onRecycle(opp(pi))}},
  ogn170:async pi=>{const ids=[...new Set(P(pi).trash.filter(id=>CARDS[id]&&CARDS[id].type==="unit"))];
   const id=await chooseCardId(pi,ids,"病態歸還：棄牌區單位返回手牌");
@@ -4492,12 +4492,12 @@ const FULL_SPELL={
   const dests=t.loc==="base"?[0,1]:["base",1-t.loc];
   let dest=P(pi).isAI?dests[0]:await askP(pi,`<h3>乘風而行</h3><div class="acts">${dests.map(d=>`<button onclick="answer('${d}')">${d==="base"?"基地":BFS[G.bfs[d].id].zh}</button>`).join("")}</div>`);
   if(await moveUnitTo(pi,t,dest==="base"?"base":Number(dest)))await readyUnit(pi,t,true)
-  else log("乘風而行：單位無移動到，唔活躍。")},
+  else log("乘風而行：單位無移動到，不活躍。")},
  ogn180:async pi=>{const useGear=await askYes(pi,"消逝記憶","令一件裝備瞬息？（否＝戰場單位）",false);
-  if(useGear){const x=await chooseGear(pi,()=>true,"消逝記憶：揀裝備");if(x)x.g.temporary=true}
+  if(useGear){const x=await chooseGear(pi,()=>true,"消逝記憶：選擇裝備");if(x)x.g.temporary=true}
   else{const t=await chooseUnit(pi,u=>typeof u.loc==="number","消逝記憶：令戰場單位瞬息",{spell:true});if(t)t.temporary=true}},
  ogn187:async pi=>{for(const q of[opp(pi),pi]){
-   const t=await chooseUnit(q,u=>true,"旋風：可將一名單位返回擁有者手牌（取消唔回）",{spell:true});
+   const t=await chooseUnit(q,u=>true,"旋風：可將一名單位返回擁有者手牌（取消則不回手）",{spell:true});
    if(t)await bounceUnit(t)}},
  ogn198:async pi=>{await playUnitFromTrash(pi,null,{freeEnergy:true,title:"亡者大軍：由棄牌區打出單位（免能量）"})},
  ogn201:async pi=>{for(const q of[0,1]){const p=P(q);const n=p.hand.length;
@@ -4509,25 +4509,25 @@ const FULL_SPELL={
  ogn207:async pi=>{const t=await chooseUnit(pi,u=>true,"榮耀召喚：令一名單位戰力+3",{spell:true});if(t)await tempMight(pi,t,3)},
  ogn233:async pi=>{for(const t of[...P(pi).units])await tempMight(pi,t,5)},
  ogn237:async pi=>{const chosen=new Set();
-  const t=await chooseUnit(opp(pi),u=>u.owner!==pi&&!chosen.has(u.uid),"國王敕令：對手揀一名你唔控制嘅單位消滅",{spell:true});
+  const t=await chooseUnit(opp(pi),u=>u.owner!==pi&&!chosen.has(u.uid),"國王敕令：對手選擇一名你不控制的單位消滅",{spell:true});
   if(t)await killUnit(t,"國王敕令")},
  ogn244:async pi=>{for(const q of[0,1]){const p=P(q);
-   while(p.units.length>2){const t=await chooseUnit(q,u=>u.owner===q,"神聖審判：揀要回收嘅單位（保留2名）");
+   while(p.units.length>2){const t=await chooseUnit(q,u=>u.owner===q,"神聖審判：選擇要回收的單位（保留2名）");
     if(!t)break;p.units.splice(p.units.indexOf(t),1);
     p.gear.forEach(g=>{if(g.attached===t.uid)detachGear(g)});
     if(!t.token)p.mainDeck.unshift(t.cardId)}
-   while(p.gear.length>2){const x=await chooseGear(q,(g,qq)=>qq===q,"神聖審判：揀要回收嘅裝備（保留2件）");
+   while(p.gear.length>2){const x=await chooseGear(q,(g,qq)=>qq===q,"神聖審判：選擇要回收的裝備（保留2件）");
     if(!x)break;detachGear(x.g);p.gear.splice(p.gear.indexOf(x.g),1);p.mainDeck.unshift(x.g.cardId)}
    while(p.runes.length>2){const r=p.runes.pop();p.runeDeck.unshift(r.domain)}
    while(p.hand.length>2){const id=p.hand.pop();p.mainDeck.unshift(id)}}
   updateControl();log("神聖審判：雙方各保留2單位/2裝備/2符文/2手牌，其餘回收。")},
  ogn248:async pi=>{await resolveMultiHit(pi,6,2,"艾卡西亞暴雨")},
- ogn250:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi&&u.loc==="base","風暴使者：揀基地友方單位",{spell:true});if(!a)return;
+ ogn250:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi&&u.loc==="base","風暴使者：選擇基地友方單位",{spell:true});if(!a)return;
   let bf=P(pi).isAI?0:await askP(pi,`<h3>風暴使者</h3><p>選擇戰場</p><div class="acts"><button onclick="answer(0)">${BFS[G.bfs[0].id].zh}</button><button onclick="answer(1)">${BFS[G.bfs[1].id].zh}</button></div>`);
   bf=Number(bf);const amt=might(a);
   for(const t of[...bfUnits(bf,opp(pi))])await dealDamage(t,amt,pi,true,{fromSpell:true});
   if(unitByUid(a.uid))await moveUnitTo(pi,a,bf)},
- ogn254:async pi=>{const t=await chooseUnit(pi,u=>true,"諾克薩斯斷頭台：揀一名單位",{spell:true});if(!t)return;
+ ogn254:async pi=>{const t=await chooseUnit(pi,u=>true,"諾克薩斯斷頭台：選擇一名單位",{spell:true});if(!t)return;
   if(legionTriggered(P(pi))){log("軍團觸發：諾克薩斯斷頭台即時消滅目標。");await killUnit(t,"諾克薩斯斷頭台（軍團）")}
   else{t.guillotine=true;log(`「${unitName(t)}」本回合下次受傷即被消滅（軍團未觸發：本回合未打過其他卡牌）。`)}},
  ogn256:async(pi,opts)=>{const picked=(opts?.repeat?null:opts?.scopedTargets?.[0])??await selectScopedTargets(pi,"foxfire",opts);
@@ -4538,7 +4538,7 @@ const FULL_SPELL={
   if(b)await dealDamage(b,might(a),pi,true,{fromSpell:true})},
  ogn262:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi&&typeof u.loc==="number","天頂之刃：暈眩戰場敵方單位",{spell:true});if(!t)return;
   const bf=t.loc;await stunUnit(t,pi);
-  const a=await chooseUnit(pi,u=>u.owner===pi&&u.loc!==bf,"天頂之刃：可移動友方單位到該戰場（取消唔移）",{spell:true});
+  const a=await chooseUnit(pi,u=>u.owner===pi&&u.loc!==bf,"天頂之刃：可移動友方單位到該戰場（取消則不移動）",{spell:true});
   if(a)await moveUnitTo(pi,a,bf)},
  ogn264:async pi=>{const ids=P(pi).trash.filter(id=>CARDS[id]&&CARDS[id].timing.includes("hidden"));
   for(let i=0;i<2&&ids.length;i++){const id=await chooseCardId(pi,[...new Set(ids)],"游擊戰：暗藏牌返回手牌",true);
@@ -4546,7 +4546,7 @@ const FULL_SPELL={
    ids.splice(ids.indexOf(id),1)}
   P(pi).hideFree=true;log("本回合暗藏免費用。")},
  ogn268:async pi=>{const max=powerSources(P(pi),"any");
-  let n=P(pi).isAI?Math.min(max,3):await askP(pi,`<h3>槍林彈雨</h3><p>付幾多任意符能？（最多${max}，對所有戰場敵方單位造成等量傷害）</p><div class="acts">${Array.from({length:max+1},(_,i)=>`<button onclick="answer(${i})">${i}</button>`).join("")}</div>`);
+  let n=P(pi).isAI?Math.min(max,3):await askP(pi,`<h3>槍林彈雨</h3><p>付多少任意符能？（最多${max}，對所有戰場敵方單位造成等量傷害）</p><div class="acts">${Array.from({length:max+1},(_,i)=>`<button onclick="answer(${i})">${i}</button>`).join("")}</div>`);
   n=Number(n||0);if(n>0)await pay(P(pi),0,n,"any");
   if(n>0)for(const t of[...allUnits().filter(u=>u.owner!==pi&&typeof u.loc==="number")])
    await dealDamage(t,n,pi,true,{fromSpell:true})},
@@ -4554,11 +4554,11 @@ const FULL_SPELL={
   await buffUnit(a);
   let bf=P(pi).isAI?0:await askP(pi,`<h3>表演終結者</h3><div class="acts"><button onclick="answer(0)">${BFS[G.bfs[0].id].zh}</button><button onclick="answer(1)">${BFS[G.bfs[1].id].zh}</button></div>`);
   await moveUnitTo(pi,a,Number(bf))},
- sfd001:async pi=>{const t=await chooseUnit(pi,u=>u.owner===pi&&typeof u.loc==="number","以寡敵眾：揀戰場友方單位",{spell:true});
+ sfd001:async pi=>{const t=await chooseUnit(pi,u=>u.owner===pi&&typeof u.loc==="number","以寡敵眾：選擇戰場友方單位",{spell:true});
   if(t)await tempMight(pi,t,2*bfUnits(t.loc,opp(pi)).length)},
  sfd004:async pi=>{P(pi).unitsEnterReady=true;addGold(pi,1);log("本回合友方單位活躍進場。")},
  sfd005:async pi=>{const x=await chooseGear(pi,()=>true,"引爆：消滅一件裝備");if(x&&await killGear(x.q,x.g,"引爆")){drawCard(P(x.q));drawCard(P(x.q))}},
- sfd011:async pi=>{const x=await chooseGear(pi,g=>isEquipment(CARDS[g.cardId]),"角度射擊：揀一件裝備");
+ sfd011:async pi=>{const x=await chooseGear(pi,g=>isEquipment(CARDS[g.cardId]),"角度射擊：選擇一件裝備");
   if(x){const g=x.g;
    if(g.attached){detachGear(g);log(`「${CARDS[g.cardId].zh}」被卸下。`)}
    else{const t=await chooseUnit(pi,u=>u.owner===x.q,"角度射擊：裝備到同控制者單位",{spell:true});
@@ -4569,7 +4569,7 @@ const FULL_SPELL={
    await dealDamage(t,attacking?4:2,pi,true,{fromSpell:true})}},
  sfd023:async pi=>{const a=await chooseUnit(pi,u=>typeof u.loc==="number","穿透之光：對戰場單位造成2傷",{spell:true});
   if(a)await dealDamage(a,2,pi,true,{fromSpell:true});
-  const b=await chooseUnit(pi,u=>!a||u.uid!==a.uid,"穿透之光：可對另一單位造成2傷（取消唔打）",{spell:true});
+  const b=await chooseUnit(pi,u=>!a||u.uid!==a.uid,"穿透之光：可對另一單位造成2傷（取消則不使用）",{spell:true});
   if(b)await dealDamage(b,2,pi,true,{fromSpell:true});
   await maybeRepeat(pi,CARDS.sfd023,2,1,"Fury")},
  sfd040:async pi=>{const t=await chooseUnit(pi,u=>G.combat?u.owner===G.combat.attacker&&u.loc===G.combat.bf:u.owner!==pi&&typeof u.loc==="number","重擊！：暈眩進攻單位",{spell:true});
@@ -4577,25 +4577,25 @@ const FULL_SPELL={
   await maybeRepeat(pi,CARDS.sfd040,2,0,"any")},
  sfd043:async(pi,opts)=>{const picked=(opts?.repeat?null:opts?.scopedTargets?.[0])??await selectScopedTargets(pi,"recall",opts);
   await resolveScopedTargets(pi,"recall",picked)},
- sfd045:async()=>{log("休想須喺對手法術打出時反制窗口使用。")},
+ sfd045:async()=>{log("休想須在對手法術打出時反制窗口使用。")},
  sfd077:async pi=>{const gearMode=await askYes(pi,"火箭彈幕","消滅一件裝備？（否＝對基地單位造成4傷）",false);
   if(gearMode){const x=await chooseGear(pi,()=>true,"火箭彈幕：消滅裝備");if(x)await killGear(x.q,x.g,"火箭彈幕")}
   else{const t=await chooseUnit(pi,u=>u.loc==="base","火箭彈幕：對基地單位造成4傷",{spell:true});
    if(t)await dealDamage(t,4,pi,true,{fromSpell:true})}
   await maybeRepeat(pi,CARDS.sfd077,4,1,"Mind")},
  sfd106:async pi=>{const n=P(pi).units.filter(isMighty).length;for(let i=0;i<n;i++)drawCard(P(pi));log(`力量展示：威猛${n}名，抽${n}張。`)},
- sfd107:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi&&P(pi).gear.some(g=>g.attached===u.uid),"擊落：揀已裝備友方單位",{spell:true});if(!a)return;
+ sfd107:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi&&P(pi).gear.some(g=>g.attached===u.uid),"擊落：選擇已裝備友方單位",{spell:true});if(!a)return;
   const b=await chooseUnit(pi,u=>u.owner!==pi,"擊落：對敵方單位造成等同戰力傷害",{spell:true});
   if(b)await dealDamage(b,might(a),pi,true,{fromSpell:true});
   const g=P(pi).gear.find(g=>g.attached===a.uid);if(g)detachGear(g)},
  sfd111:async pi=>{const ids=P(pi).hand.filter(id=>CARDS[id].type==="unit");
   const controlled=bfIdxs().filter(i=>G.bfs[i].controller===pi);
   if(!ids.length||!controlled.length)return;
-  const id=await chooseCardId(pi,ids,"嚟幫手：可打出單位到你控制戰場（費用-3）",true);
+  const id=await chooseCardId(pi,ids,"前來支援：可打出單位到你控制戰場（費用-3）",true);
   if(id){P(pi).hand.splice(P(pi).hand.indexOf(id),1);
    await playFromZone(pi,id,{reduction:3,loc:controlled[0],fromZone:"hand"})}},
- sfd114:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi,"進軍命令：揀友方單位",{spell:true});
-  const b=await chooseUnit(pi,u=>u.owner!==pi&&typeof u.loc==="number","進軍命令：揀戰場敵方單位",{spell:true});
+ sfd114:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi,"進軍命令：選擇友方單位",{spell:true});
+  const b=await chooseUnit(pi,u=>u.owner!==pi&&typeof u.loc==="number","進軍命令：選擇戰場敵方單位",{spell:true});
   if(a&&b){const ma=might(a),mb=might(b);
    await dealDamage(b,ma,pi,true,{fromSpell:true});
    if(unitByUid(a.uid))await dealDamage(a,mb,opp(pi),true,{fromSpell:true})}
@@ -4614,9 +4614,9 @@ const FULL_SPELL={
   await moveUnitTo(pi,t,dest==="base"?"base":Number(dest));
   await maybeRepeat(pi,CARDS.sfd129,2,0,"any")},
  sfd135:async pi=>{const x=await chooseGear(pi,()=>true,"工廠召回：裝備返回擁有者手牌");if(x)await bounceGear(x.q,x.g)},
- sfd136:async()=>{log("強硬交易須喺對手法術打出時反制窗口使用。")},
- sfd145:async pi=>{const a=await chooseUnit(pi,u=>typeof u.loc==="number","交換位置：揀第一名單位",{spell:true});if(!a)return;
-  const b=await chooseUnit(pi,u=>sameLocation(u,a)&&u.uid!==a.uid,"交換位置：揀同戰場第二名單位",{spell:true});if(!b)return;
+ sfd136:async()=>{log("強硬交易須在對手法術打出時反制窗口使用。")},
+ sfd145:async pi=>{const a=await chooseUnit(pi,u=>typeof u.loc==="number","交換位置：選擇第一名單位",{spell:true});if(!a)return;
+  const b=await chooseUnit(pi,u=>sameLocation(u,a)&&u.uid!==a.uid,"交換位置：選擇同戰場第二名單位",{spell:true});if(!b)return;
   const ma=might(a),mb=might(b);a.temp=(a.temp||0)+(mb-ma);b.temp=(b.temp||0)+(ma-mb);
   log(`「${unitName(a)}」與「${unitName(b)}」交換戰力。`)},
  sfd147:async pi=>{for(const u of[...allUnits()])await bounceUnit(u);
@@ -4625,19 +4625,19 @@ const FULL_SPELL={
  sfd154:async pi=>{const u=spawnToken(pi,"sand",G.combat?G.combat.bf:"base");
   if(canPay(P(pi),0,1,"Order")&&await askYes(pi,"衛兵！","付秩序符能令沙兵活躍？")){await pay(P(pi),0,1,"Order");u.ready=true}},
  sfd162:async pi=>{const t=await chooseUnit(pi,u=>typeof u.loc==="number"&&might(u)<=2,"血錢：消滅戰場2戰力或以下單位",{spell:true});
-  if(!t){log("血錢：無合法目標（戰場上無2戰力或以下、可以選擇嘅單位），無單位被消滅，所以唔打出金幣。");return}
+  if(!t){log("血錢：無合法目標（戰場上無2戰力或以下、可以選擇的單位），無單位被消滅，所以不打出出金幣。");return}
   if(!unitByUid(t.uid)||typeof t.loc!=="number"||might(t)>2){
-   log(`血錢：目標「${unitName(t)}」結算時已唔再係合法目標（離開戰場或戰力超過2），無單位被消滅，所以唔打出金幣。`);return}
+   log(`血錢：目標「${unitName(t)}」結算時已不再是合法目標（離開戰場或戰力超過2），無單位被消滅，所以不打出出金幣。`);return}
   const enemy=t.owner!==pi;
   const killed=await killUnit(t,"血錢",{killerPi:pi,bySpell:true});
   if(killed)addGold(pi,enemy?1:2);
-  else log(`血錢：「${unitName(t)}」無被消滅（死亡被防止或被替代效果救回），所以唔打出金幣。`)},
+  else log(`血錢：「${unitName(t)}」未被消滅（死亡被防止或被替代效果救回），所以不打出出金幣。`)},
  sfd163:async pi=>{const weak=P(pi).isAI?[...P(pi).units].sort((x,y)=>might(x)-might(y))[0]:null;
   const a=await chooseUnit(pi,u=>u.owner===pi,"死亡之握：消滅友方單位",{spell:true,preferred:weak?.uid});
   if(a){const amt=might(a);const killed=await killUnit(a,"死亡之握");
    if(killed){const b=await chooseUnit(pi,u=>u.owner===pi&&u.uid!==a.uid,"死亡之握：另一友方單位戰力+"+amt,{spell:true});
     if(b)await tempMight(pi,b,amt)}
-   else log(`死亡之握：「${unitName(a)}」無被消滅（死亡被防止或被替代），所以無單位獲得戰力。`)}
+   else log(`死亡之握：「${unitName(a)}」未被消滅（死亡被防止或被替代），所以無單位獲得戰力。`)}
   drawCard(P(pi))},
  sfd164:async pi=>{const t=await chooseUnit(pi,u=>typeof u.loc==="number","拖入深淵：消滅戰場單位",{spell:true});
   if(t)await killUnit(t,"拖入深淵")},
@@ -4646,11 +4646,11 @@ const FULL_SPELL={
   const dests=a.loc==="base"?[0,1]:["base",1-a.loc];
   let dest=P(pi).isAI?dests[0]:await askP(pi,`<h3>無情追擊</h3><div class="acts">${dests.map(d=>`<button onclick="answer('${d}')">${d==="base"?"基地":BFS[G.bfs[d].id].zh}</button>`).join("")}</div>`);
   const moved=await moveUnitTo(pi,a,dest==="base"?"base":Number(dest));
-  const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"無情追擊：可裝備一件裝備到佢（取消唔裝）");
+  const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"無情追擊：可裝備一件裝備到該單位（取消不裝）");
   if(x&&unitByUid(a.uid))await attachGear(pi,x.g,a,true);
   if(moved&&unitByUid(a.uid))a.pursuit=true},
  sfd188:async pi=>{await revealPlayTop(pi,2,{reduction:2,drawRest:true,title:"虛空衝刺"})},
- sfd194:async pi=>{const t=await chooseUnit(pi,u=>true,"反擊風暴：揀單位，下次受傷防止",{spell:true});
+ sfd194:async pi=>{const t=await chooseUnit(pi,u=>true,"反擊風暴：選擇單位，下次受傷防止",{spell:true});
   if(t){t.preventDamage=true;log(`「${unitName(t)}」下次受傷會被防止。`)}
   drawCard(P(pi))},
  sfd196:async pi=>{const a=await chooseUnit(pi,u=>true,"不屈祕舞：令一名單位戰力+2",{spell:true});
@@ -4672,7 +4672,7 @@ const FULL_SPELL={
    else{const locs=[...new Set([origLoc,"base",...controlled])];
     let loc=origLoc;
     if(locs.length>1&&!P(pi).isAI){
-     const v=await askP(pi,`<h3>奧術躍遷</h3><p class="mut">擁有者免費打出「${CARDS[id].zh}」到邊度？</p><div class="acts">${locs.map(l=>`<button onclick="answer('${l}')">${l==="base"?"基地":BFS[G.bfs[l].id].zh}</button>`).join("")}</div>`);
+     const v=await askP(pi,`<h3>奧術躍遷</h3><p class="mut">擁有者免費打出「${CARDS[id].zh}」到何處？</p><div class="acts">${locs.map(l=>`<button onclick="answer('${l}')">${l==="base"?"基地":BFS[G.bfs[l].id].zh}</button>`).join("")}</div>`);
      loc=v==="base"?"base":Number(v);if(!locs.includes(loc))loc=origLoc}
     P(pi).playedThisTurn++;
     await playUnit(pi,id,loc,{});
@@ -4700,7 +4700,7 @@ const FULL_SPELL={
   if(unitByUid(a.uid))await dealDamage(a,mb,opp(pi),true,{fromSpell:true})},
  ogs011:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi&&typeof u.loc==="number","閃現：將友方單位從戰場移動到基地（最多兩名）",{spell:true});
   if(!a)return;const bf=a.loc;await moveUnitTo(pi,a,"base",{noShowdown:true});
-  const b=await chooseUnit(pi,u=>u.owner===pi&&u.loc===bf,"閃現：可再移動同一戰場另一名友方單位（取消唔移）",{spell:true});
+  const b=await chooseUnit(pi,u=>u.owner===pi&&u.loc===bf,"閃現：可再移動同一戰場另一名友方單位（取消則不移動）",{spell:true});
   if(b)await moveUnitTo(pi,b,"base",{noShowdown:true});
   updateControl();await flushPendingConquers()},
  ogs012:async pi=>{const t=await chooseUnit(pi,u=>typeof u.loc==="number","爆能衝擊：摧毀戰場一名單位",{spell:true});
@@ -4808,13 +4808,13 @@ async function leblancLegendCopy(pi,bf){const p=P(pi);
  if(!others.length)return;
  if(!await askYes(pi,"勒布朗傳奇","棄置一張手牌並休眠傳奇，在此處打出活躍映像複製另一名單位？",true))return;
  if(await discardCards(pi,1,"勒布朗傳奇")<1){
-  log("勒布朗傳奇：無棄到牌，唔打出映像，傳奇唔休眠。");return}
+  log("勒布朗傳奇：未棄牌，不打出出映像，傳奇不休眠。");return}
  p.legendReady=false;
  const t=await chooseUnit(pi,x=>x.loc===bf,"勒布朗傳奇：選擇此處另一名單位複製");
  if(t)spawnCopy(pi,t,bf,true)}
 async function ivernBrush(pi,bf){const p=P(pi);const b=G.bfs[bf];
  if(b.brush||!p.legendReady)return;
- if(!await askYes(pi,"埃爾文傳奇","休眠傳奇，將此戰場換成草叢？（動物同埃爾文單位喺草叢戰力+1）",false))return;
+ if(!await askYes(pi,"埃爾文傳奇","休眠傳奇，將此戰場換成草叢？（動物同埃爾文單位在草叢戰力+1）",false))return;
  p.legendReady=false;b.origId=b.id;b.id="brushbf";b.brush=true;
  log(`埃爾文傳奇：${BFS[b.origId].zh}換成草叢。`)}
 async function lastRites(pi){const p=P(pi);
@@ -4862,7 +4862,7 @@ async function deathTriggers(u,opts){opts=opts||{};const pi=u.owner,p=P(pi),loc=
  const altar=p.gear.find(g=>g.cardId==="sfd169"&&g.ready);
  if(altar&&await askYes(pi,"記憶祭壇","休眠祭壇抽1，再將手牌放牌堆頂/底？",p.hand.length<5)){
   altar.ready=false;drawCard(p);
-  if(p.hand.length){const id=await chooseCardId(pi,[...new Set(p.hand)],"揀手牌放回牌堆");
+  if(p.hand.length){const id=await chooseCardId(pi,[...new Set(p.hand)],"選擇手牌放回牌堆");
    if(id){p.hand.splice(p.hand.indexOf(id),1);
     const top=await askYes(pi,"記憶祭壇","放牌堆頂？（否＝底）",false);
     if(top)p.mainDeck.push(id);else p.mainDeck.unshift(id)}}}
@@ -4883,10 +4883,10 @@ async function moveTriggers(pi,units,dest,from){const p=P(pi);
   if(typeof dest==="number"&&G.bfs[dest].id==="ognbf277"){}
   if(typeof uFrom==="number"&&G.bfs[uFrom].id==="ognbf277")await tempMight(pi,u,1);
   switch(u.cardId){
-   case "ogn162":if(u.movesThisTurn===1){const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid&&!x.ready,"好運姐・船長：可活躍另一休眠單位/裝備（取消唔用）");
+   case "ogn162":if(u.movesThisTurn===1){const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid&&!x.ready,"好運姐・船長：可活躍另一休眠單位/裝備（取消則不使用）");
      if(t)await readyUnit(pi,t,true);
      else if(p.gear.some(g=>!g.ready)&&await askYes(pi,"好運姐・船長","活躍一件休眠裝備？")){
-      const x=await chooseGear(pi,(g,q)=>q===pi&&!g.ready,"好運姐・船長：活躍邊件裝備？");
+      const x=await chooseGear(pi,(g,q)=>q===pi&&!g.ready,"好運姐・船長：活躍哪件裝備？");
       if(x)x.g.ready=true}}break;
    case "ogn205":if(u.movesThisTurn===3)gainPoint(pi,"犽宿第三次移動");break;
    case "ogn222":if(typeof dest==="number")spawnToken(pi,"recruit",dest);break;
@@ -4902,7 +4902,7 @@ async function moveTriggers(pi,units,dest,from){const p=P(pi);
       const d=deflectAmt(u);if(d)t.tempDeflect=d}}break;
    case "sfd123":if(typeof dest==="number")await discardCards(pi,1,"腐敗執法者");break;
    case "sfd125":if(typeof dest==="number"&&canPay(p,0,1,"Chaos")&&await askYes(pi,"妖精搬運工","付渾沌符能移動另一單位到此戰場？")){
-     await pay(p,0,1,"Chaos");const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid&&x.loc!==dest,"妖精搬運工：揀單位移動");
+     await pay(p,0,1,"Chaos");const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid&&x.loc!==dest,"妖精搬運工：選擇單位移動");
      if(t)await moveUnitTo(pi,t,dest)}break;
    case "sfd130":addGold(pi,1);break;
    case "sfd137":if(typeof uFrom==="number")await tempMight(pi,u,2);break;
@@ -4912,10 +4912,10 @@ async function moveTriggers(pi,units,dest,from){const p=P(pi);
   if(u.cardId==="unl127"&&typeof dest==="number")gainXP(pi,2);
   if(u.cardId==="unl082")spawnToken(pi,"sprite",uFrom,false);
   if(u.cardId==="unl112"&&typeof dest==="number"){
-   const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc!==dest,"誘人仙靈：可將一名敵方單位移動到此戰場（取消唔用）");
+   const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc!==dest,"誘人仙靈：可將一名敵方單位移動到此戰場（取消則不使用）");
    if(t)await moveUnitTo(pi,t,dest,{noShowdown:true})}
   if(u.cardId==="unl105"&&typeof dest==="number"){
-   const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===dest&&might(x)<might(u),"氣勢逼人的挑戰者：可將此處戰力較低的敵方單位移動到另一處戰場（取消唔用）");
+   const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===dest&&might(x)<might(u),"氣勢逼人的挑戰者：可將此處戰力較低的敵方單位移動到另一處戰場（取消則不使用）");
    if(t){const d2=await chooseBFIdx(pi,"移動到哪處戰場",i=>i!==dest);
     if(d2!==null)await moveUnitTo(pi,t,d2,{noShowdown:true})}}
   if(u.cardId==="unl080"){drawCard(p);const handBefore=[...p.hand];
@@ -4944,18 +4944,18 @@ async function attackDefendTriggers(attacker,bf){const defender=opp(attacker);
   if(await askYes(defender,"忠誠幼犬",`移動忠誠幼犬到${BFS[G.bfs[bf].id].zh}防守？`)){u.loc=bf;log("忠誠幼犬移動到戰場防守。")}}
  for(const u of[...bfUnits(bf,defender).filter(x=>x.cardId==="sfd128")]){
   if(await askYes(defender,"過熱粉絲","消滅自己，移動一名進攻單位回基地？",false)){
-   const t=await chooseUnit(defender,x=>x.owner===attacker&&x.loc===bf,"過熱粉絲：揀進攻單位");
+   const t=await chooseUnit(defender,x=>x.owner===attacker&&x.loc===bf,"過熱粉絲：選擇進攻單位");
    const killed=await killUnit(u,"過熱粉絲");
    if(killed&&t)await moveUnitTo(defender,t,"base",{noShowdown:true});
-   else if(!killed)log("過熱粉絲：無被消滅（死亡被防止或被替代），唔移動進攻單位。")}}
+   else if(!killed)log("過熱粉絲：未被消滅（死亡被防止或被替代），不移動進攻單位。")}}
  const sides=[[attacker,"atk"],[defender,"def"]];
  for(const[pi,ctx]of sides){
   const mine=bfUnits(bf,pi),theirs=bfUnits(bf,opp(pi));
   if(!mine.length)continue;
   if(mine.length===1&&P(pi).gear.some(g=>g.cardId==="ogn060"))await tempMight(pi,mine[0],1);
-  if(ctx==="def"&&G.bfs[bf].id==="ognbf279"){const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===bf,"堅固陣地：揀單位獲得堅守2");
+  if(ctx==="def"&&G.bfs[bf].id==="ognbf279"){const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===bf,"堅固陣地：選擇單位獲得堅守2");
    if(t)t.shieldBonus=(t.shieldBonus||0)+2}
-  if(ctx==="def"&&G.bfs[bf].id==="ognbf285"){const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===bf,"掠奪者船頭：可移動友方單位回基地（取消唔移）");
+  if(ctx==="def"&&G.bfs[bf].id==="ognbf285"){const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===bf,"掠奪者船頭：可移動友方單位回基地（取消則不移動）");
    if(t)await moveUnitTo(pi,t,"base",{noShowdown:true})}
   for(const u of[...bfUnits(bf,pi)]){
    if(!unitByUid(u.uid))continue;
@@ -4993,12 +4993,12 @@ async function attackDefendTriggers(attacker,bf){const defender=opp(attacker);
    if(u.cardId==="unl137"&&ctx==="atk"&&canPay(P(pi),1,0,"any")&&
     await askYes(pi,"陰險普羅","付1能量將此處敵方單位移動回基地？",true)){
     await pay(P(pi),1,0,"any");
-    const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===bf,"陰險普羅：揀敵方單位回基地");
+    const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===bf,"陰險普羅：選擇敵方單位回基地");
     if(t)await moveUnitTo(pi,t,"base",{noShowdown:true})}
    if(u.cardId==="unl119"&&ctx==="atk"&&P(pi).xp>=3&&
     await askYes(pi,"卡力斯・進化獵手","付3經驗對此處敵方單位造成等同戰力傷害？",true)){
     P(pi).xp-=3;
-    const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===bf,"卡力斯：揀敵方單位");
+    const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===bf,"卡力斯：選擇敵方單位");
     if(t)await dealDamage(t,might(u,"atk"),pi,true)}
    switch(u.cardId){
     case "ogn041":if(ctx==="atk"){let pool=5;
@@ -5009,7 +5009,7 @@ async function attackDefendTriggers(attacker,bf){const defender=opp(attacker);
     case "ogn107":if(ctx==="atk"&&canPay(P(pi),0,1,"Mind")){
       const hid=P(pi).hand.filter(id=>CARDS[id].timing.includes("hidden"));
       if(hid.length&&await askYes(pi,"艾娃・成就者","付心智符能免費打出暗藏牌到此處？")){
-       await pay(P(pi),0,1,"Mind");const id=await chooseCardId(pi,hid,"揀暗藏牌打出");
+       await pay(P(pi),0,1,"Mind");const id=await chooseCardId(pi,hid,"選擇暗藏牌打出");
        if(id){P(pi).hand.splice(P(pi).hand.indexOf(id),1);
         await playFromZone(pi,id,{freeEnergy:true,freePower:true,loc:bf,fromZone:"hand"})}}}break;
     case "ogn119":{const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===bf,"阿璃・好奇：令此處敵方單位戰力-2");
@@ -5030,7 +5030,7 @@ async function attackDefendTriggers(attacker,bf){const defender=opp(attacker);
       await pay(P(pi),0,1,"Fury");await tempMight(pi,u,2)}break;
     case "sfd024":if(ctx==="atk"){const ids=P(pi).hand.filter(id=>isEquipment(CARDS[id])&&CARDS[id].energy<=2);
       if(ids.length&&await askYes(pi,"芮兒・磁力","免費打出2費內裝備並裝備到芮兒？")){
-       const id=await chooseCardId(pi,ids,"揀裝備打出");
+       const id=await chooseCardId(pi,ids,"選擇裝備打出");
        if(id){P(pi).hand.splice(P(pi).hand.indexOf(id),1);
         const g={cardId:id,attached:null,might:CARDS[id].equip||0,ready:true};
         P(pi).gear.push(g);P(pi).playedThisTurn++;P(pi).playedEquipmentThisTurn=true;
@@ -5064,7 +5064,7 @@ async function attachGear(pi,g,u,free){const p=P(pi),card=CARDS[g.cardId];
   if(g.cardId==="sfd178"){const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid,"破敗王者之刃：消滅友方單位作裝備費用");
    if(!t)return false;
    if(!await killUnit(t,"破敗王者之刃費用")){
-    log(`破敗王者之刃：「${unitName(t)}」無被消滅（死亡被防止或被替代），裝備費用未付，唔裝備。`);return false}}
+    log(`破敗王者之刃：「${unitName(t)}」未被消滅（死亡被防止或被替代），裝備費用未付，不裝備。`);return false}}
   await pay(p,ecost,pw,cost[1]);
   if(g.cardId==="unl158"){p.xp-=1;log("傳家寶裝備費用：付1經驗。")}
   if(g.cardId==="sfd150"){p.trash.splice(0,2);log("最後儀式裝備費用：回收棄牌區2張。");await onRecycle(pi,2)}}
@@ -5076,7 +5076,7 @@ async function attachGear(pi,g,u,free){const p=P(pi),card=CARDS[g.cardId];
  await mightyCheck(u,before);
  if(u.cardId==="sfd049"){u.apheliosModes=u.apheliosModes||[];
   const modes=[["ready2","活躍2符文"],["channel","休眠導引1符文"],["buff","增益友方單位"]].filter(([k])=>!u.apheliosModes.includes(k));
-  if(modes.length){let pick=P(pi).isAI?modes[0][0]:await askP(pi,`<h3>亞菲利歐・卓越</h3><p>揀未揀過嘅模式</p><div class="acts">${modes.map(([k,label])=>`<button onclick="answer('${k}')">${label}</button>`).join("")}</div>`);
+  if(modes.length){let pick=P(pi).isAI?modes[0][0]:await askP(pi,`<h3>亞菲利歐・卓越</h3><p>選擇未選擇過的模式</p><div class="acts">${modes.map(([k,label])=>`<button onclick="answer('${k}')">${label}</button>`).join("")}</div>`);
    u.apheliosModes.push(pick);
    if(pick==="ready2"){let c=0;p.runes.forEach(r=>{if(!r.ready&&c<2){r.ready=true;c++}})}
    else if(pick==="channel")channel(p,1,true);
@@ -5092,8 +5092,8 @@ const FULL_ACT={
   run:async pi=>{P(pi).nextUnitReady=true;log("太陽圓盤：下一單位活躍進場。")}},
  ogn023:{label:"棄1+休眠：保護友方單位",can:(pi,g)=>g.ready&&P(pi).hand.length>0,
   run:async pi=>{if(await discardCards(pi,1,"無牌照軍械庫")<1){
-    log("無牌照軍械庫：無棄到牌，唔保護任何單位。");return}
-   const t=await chooseUnit(pi,u=>u.owner===pi,"無牌照軍械庫：揀友方單位");
+    log("無牌照軍械庫：未棄牌，不保護任何單位。");return}
+   const t=await chooseUnit(pi,u=>u.owner===pi,"無牌照軍械庫：選擇友方單位");
    if(t){t.armoryGuard=true;log(`「${unitName(t)}」本回合死亡時可付狂怒符能召回代替。`)}}},
  ogn032:{label:"休眠：下一法術+1傷害",can:(pi,g)=>g.ready,
   run:async pi=>{P(pi).nextSpellBonus=(P(pi).nextSpellBonus||0)+1;log("鴉生典籍：下一法術額外1傷。")}},
@@ -5108,19 +5108,19 @@ const FULL_ACT={
  ogn113:{label:"消滅友方單位/裝備+休眠：產生2符能",unit:true,can:(pi,u)=>u.ready&&(P(pi).units.length>1||P(pi).gear.length>0),
   run:async(pi,u)=>{const useGear=P(pi).gear.length&&await askYes(pi,"馬爾札哈","消滅一件裝備？（否＝友方單位）",false);
    if(useGear){const x=await chooseGear(pi,(g,q)=>q===pi,"馬爾札哈：消滅友方裝備");if(!x)return;
-    if(!await killGear(pi,x.g,"馬爾札哈")){log("馬爾札哈：裝備無被消滅，唔產生符能。");return}}
+    if(!await killGear(pi,x.g,"馬爾札哈")){log("馬爾札哈：裝備未被消滅，不產生符能。");return}}
    else{const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid,"馬爾札哈：消滅友方單位");if(!t)return;
-    if(!await killUnit(t,"馬爾札哈")){log(`馬爾札哈：「${unitName(t)}」無被消滅（死亡被防止或被替代），唔產生符能。`);return}}
+    if(!await killUnit(t,"馬爾札哈")){log(`馬爾札哈：「${unitName(t)}」未被消滅（死亡被防止或被替代），不產生符能。`);return}}
    u.ready=false;P(pi).powerPool.any=(P(pi).powerPool.any||0)+2;log("馬爾札哈產生2任意符能。")}},
  ogn124:{label:"休眠：增益休眠友方單位",can:(pi,g)=>g.ready&&P(pi).units.some(u=>!u.ready),
   run:async pi=>{const t=await chooseUnit(pi,u=>u.owner===pi&&!u.ready,"競技場酒吧：增益休眠友方單位");if(t)await buffUnit(t)}},
  ogn181:{label:"休眠：友方單位/裝備/暗藏回手",can:(pi,g)=>g.ready,
   run:async(pi,g)=>{const mode=P(pi).isAI?"unit":await askP(pi,`<h3>奇蹟包裹</h3><div class="acts"><button onclick="answer('unit')">單位回手</button><button onclick="answer('gear')">裝備回手</button><button onclick="answer('hidden')">暗藏回手</button></div>`);
-   if(mode==="gear"){const x=await chooseGear(pi,(gg,q)=>q===pi&&gg!==g,"奇蹟包裹：揀裝備");if(x)await bounceGear(pi,x.g)}
+   if(mode==="gear"){const x=await chooseGear(pi,(gg,q)=>q===pi&&gg!==g,"奇蹟包裹：選擇裝備");if(x)await bounceGear(pi,x.g)}
    else if(mode==="hidden"){const hs=allHidden(P(pi));
     if(hs.length){const h=hs[0];removeHidden(P(pi),h.bf,h.id);
      P(pi).hand.push(h.id);log("暗藏牌返回手牌。")}}
-   else{const t=await chooseUnit(pi,u=>u.owner===pi,"奇蹟包裹：揀單位");if(t)await bounceUnit(t)}}},
+   else{const t=await chooseUnit(pi,u=>u.owner===pi,"奇蹟包裹：選擇單位");if(t)await bounceUnit(t)}}},
  ogn184:{label:"1能量+休眠：戰場單位回基地",can:(pi,g)=>g.ready&&canPay(P(pi),1,0,"any"),
   run:async pi=>{await pay(P(pi),1,0,"any");
    const t=await chooseUnit(pi,u=>u.owner===pi&&typeof u.loc==="number","海妖號：移動戰場友方單位回基地");
@@ -5139,7 +5139,7 @@ const FULL_ACT={
   run:async pi=>{await pay(P(pi),1,1,"Order");
    const t=await chooseUnit(pi,u=>u.owner===pi,"誘餌鉤：消滅友方單位");if(!t)return;
    const cap=might(t)+1;const killed=await killUnit(t,"誘餌鉤");
-   if(!killed){log(`誘餌鉤：「${unitName(t)}」無被消滅（死亡被防止或被替代），唔展示牌堆頂、唔打出單位。`);return}
+   if(!killed){log(`誘餌鉤：「${unitName(t)}」未被消滅（死亡被防止或被替代），不展示牌堆頂、不打出出單位。`);return}
    const p=P(pi);const ids=await lookTop(pi,5);
    const units=ids.filter(id=>CARDS[id].type==="unit"&&CARDS[id].might<=cap);
    let pick=null;
@@ -5156,19 +5156,19 @@ const FULL_ACT={
   run:async(pi,g)=>{await pay(P(pi),1,1,"Calm");await killGear(pi,g,"普羅點心");drawCard(P(pi))}},
  sfd050:{label:"止靜符能：與友方單位交換位置",unit:true,can:(pi,u)=>canPay(P(pi),0,1,"Calm")&&!u.azirUsedTurn,
   run:async(pi,u)=>{await pay(P(pi),0,1,"Calm");u.azirUsedTurn=true;
-   const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid,"阿祈爾・飛昇者：揀友方單位交換位置");if(!t)return;
+   const t=await chooseUnit(pi,x=>x.owner===pi&&x.uid!==u.uid,"阿祈爾・飛昇者：選擇友方單位交換位置");if(!t)return;
    const a=u.loc;u.loc=t.loc;t.loc=a;log(`阿祈爾與「${unitName(t)}」交換位置。`);updateControl();
    const g=P(pi).gear.find(g=>g.attached===t.uid);
-   if(g&&await askYes(pi,"阿祈爾","將佢一件裝備轉到阿祈爾？"))await attachGear(pi,g,u,true);
+   if(g&&await askYes(pi,"阿祈爾","將該單位一件裝備轉到阿祈爾？"))await attachGear(pi,g,u,true);
    if(typeof u.loc==="number"&&bfUnits(u.loc,opp(pi)).length)await showdown(pi,u.loc);
    else await flushPendingConquers()}},
  sfd078:{label:"任意符能+休眠：下一法術獲得重複",can:(pi,g)=>g.ready&&canPay(P(pi),0,1,"any"),
-  run:async pi=>{await pay(P(pi),0,1,"any");P(pi).tempRepeatNext=true;log("時間傳送門：下一法術獲得重複（等同費用）。")}},
+  run:async pi=>{await pay(P(pi),0,1,"any");P(pi).tempRepeatNext=true;log("時間傳送門：下一法術獲得重複（等及費用）。")}},
  sfd082:{label:"心智符能：移動回基地",unit:true,can:pi=>canPay(P(pi),0,1,"Mind"),
   run:async(pi,u)=>{await pay(P(pi),0,1,"Mind");await moveUnitTo(pi,u,"base")}},
  sfd083:{label:"休眠：付符能產生能量",can:(pi,g)=>g.ready,
   run:async pi=>{const max=powerSources(P(pi),"any");
-   let n=P(pi).isAI?0:Number(await askP(pi,`<h3>海克斯異常</h3><p>付幾多任意符能換能量？</p><div class="acts">${Array.from({length:max+1},(_,i)=>`<button onclick="answer(${i})">${i}</button>`).join("")}</div>`));
+   let n=P(pi).isAI?0:Number(await askP(pi,`<h3>海克斯異常</h3><p>付多少任意符能換能量？</p><div class="acts">${Array.from({length:max+1},(_,i)=>`<button onclick="answer(${i})">${i}</button>`).join("")}</div>`));
    if(n>0){await pay(P(pi),0,n,"any");P(pi).energyPool+=n}}},
  sfd088:{label:"異能：抽牌／得分",unit:true,can:(pi,u)=>typeof u.loc==="number",
   run:async(pi,u)=>{const scoreMode=canPay(P(pi),4,4,"Mind")&&u.ready&&
@@ -5184,7 +5184,7 @@ const FULL_ACT={
  sfd111:{label:"",can:()=>false,run:async()=>{}},
  sfd117:{label:"休眠：付能量產生符能",can:(pi,g)=>g.ready,
   run:async pi=>{const max=readyRunes(P(pi))+(P(pi).energyPool||0);
-   let n=P(pi).isAI?0:Number(await askP(pi,`<h3>遠古巨石陣</h3><p>付幾多能量換任意符能？</p><div class="acts">${Array.from({length:max+1},(_,i)=>`<button onclick="answer(${i})">${i}</button>`).join("")}</div>`));
+   let n=P(pi).isAI?0:Number(await askP(pi,`<h3>遠古巨石陣</h3><p>付多少能量換任意符能？</p><div class="acts">${Array.from({length:max+1},(_,i)=>`<button onclick="answer(${i})">${i}</button>`).join("")}</div>`));
    if(n>0){await pay(P(pi),n,0,"any");P(pi).powerPool.any=(P(pi).powerPool.any||0)+n}}},
  sfd168:{label:"休眠：三名侍從衍生物",can:(pi,g)=>g.ready,
   run:async pi=>{for(let i=0;i<3;i++){let loc="base";
@@ -5226,7 +5226,7 @@ Object.assign(FULL_PLAY,{
   if(t)await dealDamage(t,2,pi,true)},
  unl012:async(pi,u)=>{for(const t of P(pi).units.filter(x=>x.loc===u.loc&&x.uid!==u.uid))t.assaultBonus=(t.assaultBonus||0)+1;
   log("布羅梅因領主：你在此處的其他單位本回合獲得強攻。")},
- unl021:async(pi,u)=>{const t=await chooseUnit(pi,x=>x.owner===pi&&typeof x.loc==="number","陰森藥劑師：可將戰場上一名友方單位返回手牌（取消唔用）");
+ unl021:async(pi,u)=>{const t=await chooseUnit(pi,x=>x.owner===pi&&typeof x.loc==="number","陰森藥劑師：可將戰場上一名友方單位返回手牌（取消則不使用）");
   if(t)await bounceUnit(t)},
  unl023:async(pi,u,opts)=>{if(opts&&opts.fromHidden){const t=await chooseUnit(pi,x=>x.owner!==pi,"卡特蓮娜：對敵方單位造成2傷");
    if(t)await dealDamage(t,2,pi,true)}},
@@ -5261,8 +5261,8 @@ Object.assign(FULL_PLAY,{
   log("垂釣巨獸：所有戰力≤2單位回手。")},
  unl135:async pi=>{const o=P(opp(pi));
   await revealOpponentHand(pi,"不眠調查員 — 對手展示手牌",false);
-  if(P(pi).xp>=2&&o.hand.length&&await askYes(pi,"不眠調查員","付2經驗，棄置對手一張手牌，佢抽1張？",true)){
-   P(pi).xp-=2;const id=await chooseCardId(pi,[...new Set(o.hand)],"揀對手要棄置嘅牌");
+  if(P(pi).xp>=2&&o.hand.length&&await askYes(pi,"不眠調查員","付2經驗，棄置對手一張手牌，該單位抽1張？",true)){
+   P(pi).xp-=2;const id=await chooseCardId(pi,[...new Set(o.hand)],"選擇對手要棄置的牌");
    if(id){o.hand.splice(o.hand.indexOf(id),1);o.trash.push(id);drawCard(o);
     log(`棄置對手「${CARDS[id].zh}」，對手抽1。`)}}},
  unl137:async()=>{},
@@ -5281,7 +5281,7 @@ Object.assign(FULL_PLAY,{
   const id=await chooseCardId(pi,ids,"星獒：將棄牌區一名動物屬性單位返回手牌");
   if(id){p.trash.splice(p.trash.indexOf(id),1);p.hand.push(id);log(`「${CARDS[id].zh}」返回手牌。`)}},
  unl169:async pi=>{const o=P(opp(pi));if(!o.hand.length)return;
-  const id=await chooseCardId(pi,[...new Set(o.hand)],"艾希：放逐對手一張手牌（佢據守時歸還）");
+  const id=await chooseCardId(pi,[...new Set(o.hand)],"艾希：放逐對手一張手牌（該單位據守時歸還）");
   if(id){o.hand.splice(o.hand.indexOf(id),1);o.banished.push(id);o.asheBanished=id;
    log(`艾希放逐對手「${CARDS[id].zh}」。`)}},
  unl170:async()=>{},
@@ -5292,7 +5292,7 @@ Object.assign(FULL_PLAY,{
  unl179:async()=>{},
  unl194:async()=>{},
  unl196:async()=>{},
- unl133:async pi=>{const t=await chooseUnit(pi,x=>x.owner!==pi,"噴射球果：可移動一名敵方單位（取消唔移）");
+ unl133:async pi=>{const t=await chooseUnit(pi,x=>x.owner!==pi,"噴射球果：可移動一名敵方單位（取消則不移動）");
   if(!t)return;const dests=["base",...bfIdxs()].filter(d=>d!==t.loc);
   let dest=P(pi).isAI?"base":await askP(pi,`<h3>噴射球果</h3><p>將「${unitName(t)}」移動到邊？</p><div class="acts">${dests.map(d=>`<button onclick="answer('${d}')">${d==="base"?"其基地":BFS[G.bfs[d].id].zh}</button>`).join("")}</div>`);
   if(dest===undefined||dest===null)return;
@@ -5352,10 +5352,10 @@ Object.assign(FULL_SPELL,{
   let total=might(first);const moved=[first];
   while(total<8){const rest=foes.filter(x=>!moved.includes(x)&&might(x)<=8-total);
    if(!rest.length)break;
-   const t=await chooseUnit(pi,x=>rest.includes(x),`再揀敵方單位（總戰力 ${total}/8，取消完成）`,{spell:true});
+   const t=await chooseUnit(pi,x=>rest.includes(x),`再選擇敵方單位（總戰力 ${total}/8，取消完成）`,{spell:true});
    if(!t)break;moved.push(t);total+=might(t)}
   const dests=["base",0,1,2].filter(d=>d==="base"||G.bfs[d]);
-  let dest=P(pi).isAI?"base":await askP(pi,`<h3>觸手鞭笞</h3><p>將揀咗嘅單位移動到邊？</p><div class="acts"><button onclick="answer('base')">佢哋基地</button>${[0,1,2].filter(i=>G.bfs[i]).map(i=>`<button onclick="answer(${i})">${BFS[G.bfs[i].id].zh}</button>`).join("")}</div>`);
+  let dest=P(pi).isAI?"base":await askP(pi,`<h3>觸手鞭笞</h3><p>將已選擇的單位移動到邊？</p><div class="acts"><button onclick="answer('base')">對方基地</button>${[0,1,2].filter(i=>G.bfs[i]).map(i=>`<button onclick="answer(${i})">${BFS[G.bfs[i].id].zh}</button>`).join("")}</div>`);
   if(dest===undefined||dest===null)dest="base";
   const dloc=dest==="base"?"base":Number(dest);
   for(const u of moved){const from=u.loc;if(from===dloc)continue;u.loc=dloc;await moveTriggers(u.owner,[u],dloc,from)}
@@ -5369,7 +5369,7 @@ Object.assign(FULL_SPELL,{
   if(t)await tempMight(pi,t,-10)},
  unl070:async pi=>{const x=await chooseGear(pi,(g,q)=>true,"化為塵土：令一件裝備獲得瞬息");
   if(x){x.g.temporary=true;log(`「${CARDS[x.g.cardId].zh}」獲得瞬息。`)}},
- unl072:async pi=>{const bf=await chooseBFIdx(pi,"月牙打擊：揀戰場",i=>bfUnits(i,opp(pi)).length>0);
+ unl072:async pi=>{const bf=await chooseBFIdx(pi,"月牙打擊：選擇戰場",i=>bfUnits(i,opp(pi)).length>0);
   if(bf===null)return;
   const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===bf,"月牙打擊：對該戰場敵方單位造成4傷",{spell:true});
   if(!t)return;
@@ -5405,17 +5405,17 @@ Object.assign(FULL_SPELL,{
     log(`「${CARDS[id].zh}」被回收到其擁有者主牌堆底。`)}
    await onRecycle(opp(pi),recycled)}
   else drawCard(P(pi))},
- unl106:async()=>{log("擊退係反制法術，須喺對手法術打出時使用。")},
- unl107:async pi=>{const t=await chooseUnit(pi,x=>x.owner===pi,"對峙：揀友方單位",{spell:true});
+ unl106:async()=>{log("擊退是反制法術，須在對手法術打出時使用。")},
+ unl107:async pi=>{const t=await chooseUnit(pi,x=>x.owner===pi,"對峙：選擇友方單位",{spell:true});
   if(!t)return;
-  const bf=await chooseBFIdx(pi,"對峙：揀戰場");
+  const bf=await chooseBFIdx(pi,"對峙：選擇戰場");
   if(bf===null)return;
   for(const e of[...bfUnits(bf,opp(pi))])if(might(e)<might(t))
    await moveUnitTo(pi,e,"base",{noShowdown:true});
   gainXP(pi,1)},
- unl110:async pi=>{const a=await chooseUnit(pi,x=>true,"巨獸衝突：揀第一名單位",{spell:true});
+ unl110:async pi=>{const a=await chooseUnit(pi,x=>true,"巨獸衝突：選擇第一名單位",{spell:true});
   if(!a)return;
-  const b=await chooseUnit(pi,x=>x.uid!==a.uid,"巨獸衝突：揀第二名單位互相傷害",{spell:true});
+  const b=await chooseUnit(pi,x=>x.uid!==a.uid,"巨獸衝突：選擇第二名單位互相傷害",{spell:true});
   if(!b)return;
   const ma=might(a),mb=might(b);
   await dealDamage(b,ma,a.owner,true,{fromSpell:true});
@@ -5423,12 +5423,12 @@ Object.assign(FULL_SPELL,{
  unl124:async pi=>{const t=await chooseUnit(pi,x=>x.owner!==pi&&typeof x.loc==="number","孤立：將戰場敵方單位移動回基地",{spell:true});
   if(!t)return;const bf=t.loc;const moved=await moveUnitTo(pi,t,"base",{noShowdown:true});
   if(moved&&bfUnits(bf,opp(pi)).length===1)drawCard(P(pi));
-  else if(!moved)log("隔絕：單位無移動回基地，唔抽牌。")},
+  else if(!moved)log("隔絕：單位無移動回基地，不抽牌。")},
  unl128:async pi=>{const a=await chooseUnit(pi,x=>x.owner===pi,"星際戀人：友方單位回手",{spell:true});
   if(a)await bounceUnit(a);
   const b=await chooseUnit(pi,x=>x.owner!==pi,"星際戀人：敵方單位回手",{spell:true});
   if(b)await bounceUnit(b)},
- unl131:async()=>{log("棄置係反制法術，須喺對手法術打出時使用。")},
+ unl131:async()=>{log("棄置是反制法術，須在對手法術打出時使用。")},
  unl134:async pi=>{let again=true;
   while(again){const t=await chooseUnit(pi,x=>G.combat&&x.owner===G.combat.attacker&&x.owner!==pi&&x.loc===G.combat.bf,"存在焦慮：暈眩一名正在進攻的敵方單位（已暈眩則返回手牌）",{spell:true});
    if(t){if(t.stunned)await bounceUnit(t);else await stunUnit(t,pi)}
@@ -5447,7 +5447,7 @@ Object.assign(FULL_SPELL,{
   drawCard(P(pi));drawCard(P(pi))},
  unl173:async pi=>{drawCard(P(pi));drawCard(P(pi));channel(P(pi),1,true);
   log("犧牲：抽兩張牌，導引一枚休眠的符文。")},
- unl175:async pi=>{const t=await chooseUnit(pi,x=>x.owner===pi,"戰術撤退：揀友方單位",{spell:true});
+ unl175:async pi=>{const t=await chooseUnit(pi,x=>x.owner===pi,"戰術撤退：選擇友方單位",{spell:true});
   if(t){t.tactical=true;log(`「${unitName(t)}」本回合死亡會治療休眠召回代替。`)}},
  unl180:async pi=>{for(const t of[...allUnits()])await killUnit(t,"破敗王劍");
   log("破敗王劍消滅所有單位。")},
@@ -5468,7 +5468,7 @@ Object.assign(FULL_SPELL,{
    if(!avail.length)break;
    let m;
    if(p.isAI)m=avail.find(x=>x.k==="bf")||avail[0];
-   else{const k=await askP(pi,`<h3>華麗謝幕</h3><p class="mut">${first?"揀一個模式":"可付重複費用再揀未用模式"}</p><div class="acts">${avail.map(x=>`<button onclick="answer('${x.k}')">${x.label}${first?"":`（重複 ${x.e}能量${x.pw?"+"+x.pw+"符能":""}）`}</button>`).join("")}${first?"":'<button onclick="answer(null)">唔再重複</button>'}</div>`);
+   else{const k=await askP(pi,`<h3>華麗謝幕</h3><p class="mut">${first?"選擇一個模式":"可付重複費用再選擇未用模式"}</p><div class="acts">${avail.map(x=>`<button onclick="answer('${x.k}')">${x.label}${first?"":`（重複 ${x.e}能量${x.pw?"+"+x.pw+"符能":""}）`}</button>`).join("")}${first?"":'<button onclick="answer(null)">不再重複</button>'}</div>`);
     if(!k)break;m=modes.find(x=>x.k===k)}
    if(!first){const[ee,pp]=ezOptionalCost(pi,m.e,m.pw);await pay(p,ee,pp,m.dom)}
    used.add(m.k);first=false;await m.run()}},
@@ -5480,7 +5480,7 @@ Object.assign(FULL_SPELL,{
   P(owner).units.splice(P(owner).units.indexOf(t),1);
   P(owner).gear.forEach(g=>{if(g.attached===t.uid)detachGear(g)});
   updateControl();
-  const bf=await chooseBFIdx(owner,"血性獵殺：擁有者免費打出到邊個戰場");
+  const bf=await chooseBFIdx(owner,"血性獵殺：擁有者免費打出到哪個戰場");
   P(owner).playedThisTurn++;
   await playUnit(owner,id,bf===null?"base":bf,{});
   await afterPlayCard(owner,CARDS[id]);
@@ -5489,9 +5489,9 @@ Object.assign(FULL_SPELL,{
  unl186:async(pi,opts)=>{const t=await chooseUnit(pi,x=>typeof x.loc==="number","汪洋死域：摧毀戰場上的一名單位",{spell:true});
   if(t){const m=might(t);const killed=await killUnit(t,"汪洋死域");
    if(killed&&m<=3)P(pi)._deathBelowReplay=true;
-   else if(!killed)log(`汪洋死域：「${unitName(t)}」無被消滅（死亡被防止或被替代），唔可以付費再打出。`)}},
- unl190:async()=>{log("柔沉夢謠係反制法術，須喺對手法術打出時使用。")},
- unl192:async pi=>{const t=await chooseUnit(pi,x=>x.owner===pi,"先聲奪人：揀友方單位",{spell:true});
+   else if(!killed)log(`汪洋死域：「${unitName(t)}」未被消滅（死亡被防止或被替代），不可付費再打出。`)}},
+ unl190:async()=>{log("柔沉夢謠是反制法術，須在對手法術打出時使用。")},
+ unl192:async pi=>{const t=await chooseUnit(pi,x=>x.owner===pi,"先聲奪人：選擇友方單位",{spell:true});
   if(!t)return;let left=might(t);const amounts=[];
   while(left>0){
    const filter=x=>x.owner!==pi&&typeof x.loc==="number"&&!amounts.some(a=>a.uid===x.uid)&&!protectedFromChoice(pi,x);
@@ -5499,18 +5499,18 @@ Object.assign(FULL_SPELL,{
    const f=await chooseUnit(pi,filter,`先聲奪人：分配傷害（剩 ${left}）`,{spell:true,finishLabel:"完成分配"});
    if(!f)break;
    const another=allUnits().some(x=>x.uid!==f.uid&&filter(x));
-   const dmg=!another?left:P(pi).isAI?Math.min(left,might(f)):Number(await askP(pi,`<h3>先聲奪人</h3><p>對「${unitName(f)}」造成幾多傷害？（剩 ${left}）</p><div class="acts">${Array.from({length:left},(_,i)=>i+1).map(n=>`<button onclick="answer(${n})">${n}</button>`).join("")}</div>`));
+   const dmg=!another?left:P(pi).isAI?Math.min(left,might(f)):Number(await askP(pi,`<h3>先聲奪人</h3><p>對「${unitName(f)}」造成多少傷害？（剩 ${left}）</p><div class="acts">${Array.from({length:left},(_,i)=>i+1).map(n=>`<button onclick="answer(${n})">${n}</button>`).join("")}</div>`));
    const d=Math.max(1,Math.min(left,dmg||1));left-=d;amounts.push({uid:f.uid,dmg:d})
   }
   if(left>0&&amounts.length)amounts[amounts.length-1].dmg+=left;
   for(const a of amounts){const f=unitByUid(a.uid);if(!f||typeof f.loc!=="number"||f.owner===pi)continue;
    await dealDamage(f,a.dmg,pi,true,{fromSpell:true});if(!unitByUid(f.uid))gainXP(pi,1)}},
- unl198:async pi=>{const bf=await chooseBFIdx(pi,"月隕：揀有你單位嘅戰場",i=>bfUnits(i,pi).length>0);
+ unl198:async pi=>{const bf=await chooseBFIdx(pi,"月隕：選擇有你單位的戰場",i=>bfUnits(i,pi).length>0);
   if(bf===null)return;
-  const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc!==bf,"月隕：可將一名敵方單位移動到此戰場（取消唔移）",{spell:true});
+  const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc!==bf,"月隕：可將一名敵方單位移動到此戰場（取消則不移動）",{spell:true});
   if(t)await moveUnitTo(pi,t,bf,{noShowdown:true});
   for(const e of[...bfUnits(bf,opp(pi))])await tempMight(pi,e,-2)},
- unl200:async pi=>{const t=await chooseUnit(pi,x=>true,"鏡像：揀單位複製",{spell:true});
+ unl200:async pi=>{const t=await chooseUnit(pi,x=>true,"鏡像：選擇單位複製",{spell:true});
   if(t)spawnCopy(pi,t,"base",true)},
  unl202:async pi=>{const a=await chooseUnit(pi,x=>x.owner===pi,"虛空突襲：移動一名友方單位",{spell:true});
   if(!a)return;
@@ -5522,7 +5522,7 @@ Object.assign(FULL_SPELL,{
   if(typeof a.loc==="number"&&b&&b.loc===a.loc&&G.bfs[a.loc].controller!==pi)
    await showdown(pi,a.loc);
   else await flushPendingConquers()},
- unl204:async pi=>{const t=await chooseUnit(pi,x=>x.owner!==pi&&typeof x.loc==="number","守護者裁決：揀戰場敵方單位",{spell:true});
+ unl204:async pi=>{const t=await chooseUnit(pi,x=>x.owner!==pi&&typeof x.loc==="number","守護者裁決：選擇戰場敵方單位",{spell:true});
   if(!t||t.token)return;const owner=t.owner,id=t.cardId;
   P(owner).units.splice(P(owner).units.indexOf(t),1);
   P(owner).gear.forEach(g=>{if(g.attached===t.uid)detachGear(g)});
@@ -5536,7 +5536,7 @@ Object.assign(FULL_SPELL,{
   if(bf===null)return;
   const units=[...new Set(o.hand.filter(id=>CARDS[id].type==="unit"))];
   if(!units.length)return;
-  const id=await chooseCardId(pi,units,"可選擇對手一名單位，讓其無視費用打出到該戰場（取消唔用）",true);
+  const id=await chooseCardId(pi,units,"可選擇對手一名單位，讓其無視費用打出到該戰場（取消則不使用）",true);
   if(id){o.hand.splice(o.hand.indexOf(id),1);o.playedThisTurn++;
    const u=await playUnit(opp(pi),id,bf,{});await stunUnit(u,pi);
    await afterPlayCard(opp(pi),CARDS[id])}},
@@ -5581,7 +5581,7 @@ Object.assign(FULL_ACT,{
  unl074:{label:"（被動）每回合抽第二張牌時單位+2",can:()=>false,run:async()=>{}},
  unl088:{label:"棄1+休眠：打出戰鷹衍生物",can:(pi,g)=>g.ready&&P(pi).hand.length>0,
   run:async(pi,g)=>{if(await discardCards(pi,1,"溝渠宮殿")<1){
-    log("溝渠宮殿：無棄到牌，唔打出戰鷹。");return}
+    log("溝渠宮殿：未棄牌，不打出出戰鷹。");return}
    g.ready=false;spawnToken(pi,"bird","base")}},
  unl093:{label:"休眠：產生1能量",unit:true,can:(pi,u)=>u.ready,
   run:async(pi,u)=>{u.ready=false;P(pi).energyPool++;log("龍魂學徒產生1能量。")}},
@@ -5607,7 +5607,7 @@ Object.assign(FULL_ACT,{
   run:async(pi,u)=>{const opts=[0,1,2].filter(i=>G.bfs[i]&&G.bfs[i].controller===opp(pi)&&
     might(u)>bfUnits(i,opp(pi)).reduce((s,x)=>s+might(x),0));
    if(!opts.length)return;await pay(P(pi),0,1,"Chaos");
-   const bf=opts.length===1?opts[0]:await chooseBFIdx(pi,"馬杜利：移動到邊個戰場",i=>opts.includes(i));
+   const bf=opts.length===1?opts[0]:await chooseBFIdx(pi,"馬杜利：移動到哪個戰場",i=>opts.includes(i));
    if(bf!==null)await moveUnitTo(pi,u,bf)}},
  unl148:{label:"休眠：打出以此方式放逐的單位（支付費用）",can:(pi,g)=>g.ready&&(g.banishedUnits||[]).length>0,
   run:async(pi,g)=>{const ids=[...new Set(g.banishedUnits)];
@@ -5615,7 +5615,7 @@ Object.assign(FULL_ACT,{
    if(!id){g.ready=true;return}
    const c=CARDS[id];
    if(!canPay(P(pi),cardCost(P(pi),c),cardPowerCost(P(pi),c),powerDomain(c))){
-    g.ready=true;log("受詛咒的石棺：費用不足，單位留喺放逐區。");return}
+    g.ready=true;log("受詛咒的石棺：費用不足，單位留在放逐區。");return}
    g.banishedUnits.splice(g.banishedUnits.indexOf(id),1);
    const bi=P(pi).banished.indexOf(id);if(bi>=0)P(pi).banished.splice(bi,1);
    await playFromZone(pi,id,{fromZone:"banish"})}},
@@ -5642,7 +5642,7 @@ async function battlefieldConquer(pi,bf){const p=P(pi),id=G.bfs[bf].id;
     await onRecycle(pi,recycled);break}
   case "sfdbf207":if(canPay(p,1,0,"any")&&bfUnits(bf,pi).length&&
     await askYes(pi,"神皇座台","付1能量將此處單位回手，打出沙兵？",false)){
-    await pay(p,1,0,"any");const t=await chooseUnit(pi,u=>u.owner===pi&&u.loc===bf,"神皇座台：揀單位回手");
+    await pay(p,1,0,"any");const t=await chooseUnit(pi,u=>u.owner===pi&&u.loc===bf,"神皇座台：選擇單位回手");
     if(t&&await bounceUnit(t))spawnToken(pi,"sand",bf)}break;
   case "sfdbf210":if(canPay(p,1,0,"any")&&!p.legendReady&&await askYes(pi,"傳奇殿堂","付1能量活躍傳奇？")){
     await pay(p,1,0,"any");p.legendReady=true}break;
@@ -5667,7 +5667,7 @@ async function battlefieldHold(pi,bf){const p=P(pi),id=G.bfs[bf].id;
   case "sfdbf214":if(canPay(p,0,4,"any")&&await askYes(pi,"能量核心","付4任意符能得分？",p.score>=6)){
     await pay(p,0,4,"any");gainPoint(pi,"能量核心",bf)}break;
   case "sfdbf219":channel(P(0),1,true);channel(P(1),1,true);log("摺紙魔樹：雙方休眠導引1符文。");break;
-  case "unlbf207":{const t=await chooseUnit(pi,u=>u.loc===bf,"業餘排練廳：可將戰場上一名單位移動到其基地（取消唔用）");
+  case "unlbf207":{const t=await chooseUnit(pi,u=>u.loc===bf,"業餘排練廳：可將戰場上一名單位移動到其基地（取消則不使用）");
     if(t)await moveUnitTo(pi,t,"base",{noShowdown:true});break}
   case "unlbf216":p.tempRepeatNext=true;
     log("皮城學院據守：你本回合下一個法術獲得重複（等同其基礎費用）。");break;
@@ -5696,7 +5696,7 @@ async function selectScopedTargets(pi,kind,opts={}){
  if(!keys.length)return [];
  let key;
  if(ai)key=keys.sort((a,b)=>Math.min(3,unitsAtLocation(b).filter(allowed).length)-Math.min(3,unitsAtLocation(a).filter(allowed).length))[0];
- else key=await askP(pi,`<h3>${name}：選擇位置</h3><p>${fox?"選擇同一戰場，目標總戰力最多4。":recall?"選擇同一戰場，再選要召回嘅友方單位。":"選擇獨立基地或戰場，再選最多3名單位。"}</p><div class="acts">${keys.map(k=>`<button onclick="answer(${typeof k==="number"?k:"'"+k+"'"})">${esc(locationLabel(pi,k))}</button>`).join("")}<button onclick="answer(null)">不選目標</button></div>`);
+ else key=await askP(pi,`<h3>${name}：選擇位置</h3><p>${fox?"選擇同一戰場，目標總戰力最多4。":recall?"選擇同一戰場，再選要召回的友方單位。":"選擇獨立基地或戰場，再選最多3名單位。"}</p><div class="acts">${keys.map(k=>`<button onclick="answer(${typeof k==="number"?k:"'"+k+"'"})">${esc(locationLabel(pi,k))}</button>`).join("")}<button onclick="answer(null)">不選目標</button></div>`);
  if(!keys.includes(key))return [];
  const ids=[];let total=0;
  while(fox||recall||ids.length<3){
@@ -5727,7 +5727,7 @@ async function resolveScopedTargets(pi,kind,ids){
  let targets=subsets[0];
  if(subsets.length>1){
   if(P(pi).isAI)targets=[...subsets].sort((a,b)=>b.length-a.length)[0];
-  else{const idx=await askP(pi,`<h3>${name}：目標位置／戰力已改變</h3><p>只可結算其中一組仍然合法嘅原有目標。</p><div class="acts">${subsets.map((a,i)=>`<button onclick="answer(${i})">${esc(locationLabel(pi,locationKey(a[0])))} · ${a.map(u=>esc(unitName(u))).join("、")}</button>`).join("")}</div>`);targets=subsets[idx]||subsets[0]}
+  else{const idx=await askP(pi,`<h3>${name}：目標位置／戰力已改變</h3><p>只可結算其中一組仍然合法的原有目標。</p><div class="acts">${subsets.map((a,i)=>`<button onclick="answer(${i})">${esc(locationLabel(pi,locationKey(a[0])))} · ${a.map(u=>esc(unitName(u))).join("、")}</button>`).join("")}</div>`);targets=subsets[idx]||subsets[0]}
  }
  for(const u of targets){if(!unitByUid(u.uid))continue;if(fox)await killUnit(u,"魅火");else if(recall)await moveUnitTo(pi,u,"base",{noShowdown:true});else await dealDamage(u,1,pi,true,{fromSpell:true})}
 }
@@ -5856,11 +5856,11 @@ async function reactionWindowInner(pi,card,target){const oi=opp(pi),o=P(oi);
   if(difficulty!=="easy"&&card.energy>=2){
    choice=counters.find(afford);
    if(!choice){const h=hiddenCounters[0];if(h){choice=h.id;fromHidden=h}}}
-   if(!choice){log(`${whoOf(o)}傳遞焦點（唔打反應），「${card.zh}」照常結算。`);return false}
+   if(!choice){log(`${whoOf(o)}傳遞焦點（不使用反應牌），「${card.zh}」照常結算。`);return false}
 log(`${whoOf(o)}持有焦點，打出反制牌。`);
 await animSleep(420);
 return await resolveCounter(pi,card,choice,fromHidden)}
- const inTutorial=typeof tutorial!=="undefined"&&!!tutorial;
+ const inTutorial=typeof tutorial!=="undefined"&&!!tutorial&&tutorial.aiMode!=="full";
  const tried=new Set();
  while(true){
   const counters=o.hand.filter(id=>isCounterSpell(id,card,oi)&&afford(id));
@@ -5875,21 +5875,21 @@ return await resolveCounter(pi,card,choice,fromHidden)}
    <img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}">
    <span class="plabel">${label}<br>${esc(CARDS[id].zh)}・${cardCost(o,CARDS[id])}費${cardPowerCost(o,CARDS[id])?"+"+cardPowerCost(o,CARDS[id])+"符能":""}</span></button>`;
    const choice=await askP(oi,`<div class="focusprompt">
-<div class="fp-head"><span class="fp-who">焦點喺你手</span><h3>反應窗口 — 打唔打？</h3></div>
-<p>${whoOf(P(pi))}打出「${card.zh}」${target&&unitByUid(target.uid)?`，目標：「${esc(unitName(target))}」（${target.owner===oi?"你嘅單位":"對方單位"}・${target.loc==="base"?"基地":BFS[G.bfs[target.loc].id].zh}・戰力${currentMight(target)}）`:""}：${esc(card.text)}</p>
-<p class="mut" style="line-height:1.6">焦點傳到你手：你可以喺佢結算之前打出一張反應法術，或者撳「傳遞焦點」唔打、俾佢照常結算。傳遞咗就唔會再問呢個窗口。</p>
+<div class="fp-head"><span class="fp-who">你持有焦點</span><h3>反應窗口 — 是否回應？</h3></div>
+<p>${whoOf(P(pi))}打出「${card.zh}」${target&&unitByUid(target.uid)?`，目標：「${esc(unitName(target))}」（${target.owner===oi?"你的單位":"對方單位"}・${target.loc==="base"?"基地":BFS[G.bfs[target.loc].id].zh}・戰力${currentMight(target)}）`:""}：${esc(card.text)}</p>
+<p class="mut" style="line-height:1.6">${tutorial&&tutLevel().id==="counter"?"請選擇「抗爭」反制「袖劍」，保護堅毅普羅。":"你可以在結算前打出反應法術。若傳遞焦點，該法術將照常結算。"}</p>
   <div class="pickgrid">
   ${counters.map(id=>pickBtn("counter:"+id,id,"反制")).join("")}
   ${countersCant.map(id=>{const c=CARDS[id],dom=powerDomain(c);
    const why=readyRunes(o)+(o.energyPool||0)<cardCost(o,c)?"能量不足（要活躍符文）":
     `缺${dom==="any"?"任意":(DOM[dom]||dom)}符能`;
-   return `<button class="pickcard" disabled style="opacity:.45"><img src="${cardImg(c)}" alt="${esc(c.zh)}"><span class="plabel">反制（${why}，打唔到）<br>${esc(c.zh)}・${cardCost(o,c)}費${cardPowerCost(o,c)?"+"+cardPowerCost(o,c)+"符能":""}</span></button>`}).join("")}
+   return `<button class="pickcard" disabled style="opacity:.45"><img src="${cardImg(c)}" alt="${esc(c.zh)}"><span class="plabel">反制（${why}，無法打出）<br>${esc(c.zh)}・${cardCost(o,c)}費${cardPowerCost(o,c)?"+"+cardPowerCost(o,c)+"符能":""}</span></button>`}).join("")}
   ${hiddenCounters.map(h=>pickBtn("counterHidden:"+h.bf+":"+h.id,h.id,"翻開暗藏反制")).join("")}
   ${reactions.map(id=>pickBtn("react:"+id,id,"打出反應")).join("")}
   ${hiddenReactions.map(h=>pickBtn("reactHidden:"+h.bf+":"+h.id,h.id,"翻開暗藏反應")).join("")}
   </div>
-   <div class="acts"><button class="gold passfocus" onclick="answer(null)">傳遞焦點（唔打反應）</button></div></div>`);
-if(!choice){log(`${whoOf(o)}傳遞焦點（唔打反應），「${card.zh}」照常結算。`);return false}
+   <div class="acts"><button class="gold passfocus" onclick="answer(null)">傳遞焦點（不使用反應牌）</button></div></div>`);
+if(!choice){log(`${whoOf(o)}傳遞焦點（不使用反應牌），「${card.zh}」照常結算。`);return false}
 const parts=String(choice).split(":");
   if(parts[0]==="counter"&&CARDS[parts[1]])
    return await resolveCounter(pi,card,parts[1],null);
@@ -5912,11 +5912,11 @@ async function resolveCounter(pi,card,choice,fromHidden){const oi=opp(pi),o=P(oi
  let unl106Target=null,riposteTarget=null;
  if(cc.fx.includes("riposte")){
   riposteTarget=await chooseUnit(oi,x=>x.owner===oi,
-   `反擊：選擇友方單位，本回合戰力+${card.energy}（被反制法術嘅能量費用）`,{spell:true});
-  if(!riposteTarget){log("反擊：無選擇友方單位，唔反制，法術照常結算。未收任何費用。");return false}}
+   `反擊：選擇友方單位，本回合戰力+${card.energy}（被反制法術的能量費用）`,{spell:true});
+  if(!riposteTarget){log("反擊：無選擇友方單位，不反制，法術照常結算。未收任何費用。");return false}}
  if(choice==="unl106"){
   unl106Target=await chooseUnit(oi,x=>x.owner===oi&&typeof x.loc==="number","擊退：選擇戰場上一名友方單位");
-  if(!unl106Target){log("擊退：無選擇友方單位，唔反制，法術照常結算。未收任何費用。");return false}}
+  if(!unl106Target){log("擊退：無選擇友方單位，不反制，法術照常結算。未收任何費用。");return false}}
  if(fromHidden){removeHidden(o,fromHidden.bf,choice);
   log(`${whoOf(o)}翻開暗藏「${cc.zh}」反制（免費）。`)}
  else{o.hand.splice(o.hand.indexOf(choice),1);await pay(o,cardCost(o,cc),cardPowerCost(o,cc),powerDomain(cc));
@@ -5927,7 +5927,7 @@ async function resolveCounter(pi,card,choice,fromHidden){const oi=opp(pi),o=P(oi
  o.playedThisTurn++;o.trash.push(choice);
  if(cc.fx.includes("riposte")&&riposteTarget)await tempMight(oi,riposteTarget,card.energy)
  if(choice==="sfd136"){
-  if(canPay(P(pi),2,0,"any")&&await askYes(pi,"強硬交易","付2能量令法術唔被反制？")){
+  if(canPay(P(pi),2,0,"any")&&await askYes(pi,"強硬交易","付2能量令法術不被反制？")){
    await pay(P(pi),2,0,"any");await afterPlayCard(oi,cc);
    await maybeRepeat(oi,cc,2,0,"any");return false}
   await maybeRepeat(oi,cc,2,0,"any")}
@@ -5955,7 +5955,7 @@ function temporarySuppressed(u){
  return typeof u.loc==="number"&&
   P(u.owner).units.some(x=>x.loc===u.loc&&hasFx(x,"leblancEverywhere"))}
 async function temporaryChainWindow(pi,tempUnits,tempGear,opts={}){
- if(typeof tutorial!=="undefined"&&tutorial)return;
+ if(typeof tutorial!=="undefined"&&tutorial&&tutorial.aiMode!=="full")return;
  const names=[...tempUnits.map(u=>"「"+unitName(u)+"」"),
   ...tempGear.map(g=>"裝備「"+CARDS[g.cardId].zh+"」")].join("、");
   const tried={0:new Set(),1:new Set()},priorFocus=G.focus;
@@ -5972,14 +5972,14 @@ const p=P(cur);
    <img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}">
    <span class="plabel">${label}<br>${esc(CARDS[id].zh)}・${cardCost(p,CARDS[id])}費${cardPowerCost(p,CARDS[id])?"+"+cardPowerCost(p,CARDS[id])+"符能":""}</span></button>`;
    const choice=await askP(cur,`<div class="focusprompt">
-<div class="fp-head"><span class="fp-who">焦點喺你手</span><h3>${label} — 打唔打反應？</h3></div>
-<p class="mut" style="line-height:1.7">${opts.description||`${whoOf(P(pi))}起始階段，${names}嘅【瞬息】觸發，計分之前將被消滅。`} 焦點喺你手：你可以打出反應法術，或者傳遞焦點；雙方都傳遞先結算。</p>
+<div class="fp-head"><span class="fp-who">你持有焦點</span><h3>${label} — 是否打出反應牌？</h3></div>
+<p class="mut" style="line-height:1.7">${opts.description||`${whoOf(P(pi))}起始階段，${names}的【瞬息】觸發，計分之前將被消滅。`} 你持有焦點：你可以打出反應法術，或傳遞焦點；雙方都傳遞後才結算。</p>
   <div class="pickgrid">
   ${reactions.map(id=>pickBtn("react:"+id,id,"打出反應")).join("")}
   ${hiddenReactions.map(h=>pickBtn("reactHidden:"+h.bf+":"+h.id,h.id,"翻開暗藏反應")).join("")}
   </div>
-   <div class="acts"><button class="gold passfocus" onclick="answer(null)">傳遞焦點（唔打反應）</button></div></div>`);
-if(!choice){log(`${whoOf(p)}傳遞焦點（唔打反應）。`);passes++;passedBy=cur;fxFocusPass(cur,opp(cur));await animSleep(300);cur=opp(cur);continue}
+   <div class="acts"><button class="gold passfocus" onclick="answer(null)">傳遞焦點（不使用反應牌）</button></div></div>`);
+if(!choice){log(`${whoOf(p)}傳遞焦點（不使用反應牌）。`);passes++;passedBy=cur;fxFocusPass(cur,opp(cur));await animSleep(300);cur=opp(cur);continue}
   const parts=String(choice).split(":");
   if(parts[0]==="react"&&CARDS[parts[1]]){
    const ok=await playCardFromHand(cur,parts[1],{reactionWindow:true});
@@ -6019,7 +6019,7 @@ async function afterPlayCard(pi,card,spentE){const p=P(pi);
  await flushPendingTriggers();
  if(card.type==="spell"){
   for(let i=0;i<G.bfs.length;i++)if(G.bfs[i].id==="unlbf205"&&bfUnits(i,pi).length){
-   const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===i,"蒼藍大廳：令此處友方單位戰力+1（取消唔用）");
+   const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===i,"蒼藍大廳：令此處友方單位戰力+1（取消則不使用）");
    if(t)await tempMight(pi,t,1)}
   if((spentE!==undefined?spentE:card.energy)>=4)for(let i=0;i<G.bfs.length;i++)
    if(G.bfs[i].id==="unlbf211"&&G.bfs[i].controller===pi)await predict(pi,1)}
@@ -6042,15 +6042,15 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
    await askYes(pi,"重複","棄1張牌重複此法術效果？",true)){
    if(await discardCards(pi,1,"重複費用")>=1)
     await resolveSpell(pi,Object.assign({},card,{fx:card.fx.filter(f=>!f.startsWith("repeatDiscard"))}),{repeat:true});
-   else log("重複費用：無棄到牌，唔重複法術效果。")}
+   else log("重複費用：未棄牌，不重複法術效果。")}
   return}
  const T=async(filter,title)=>chooseUnit(pi,filter,title,{spell:true,preferred:opts.target?.uid});
  if(fx.includes("dmgBF3")||fx.includes("dmgBF3gold")){const t=await T(u=>typeof u.loc==="number","對戰場單位造成3點傷害");
   if(t){await dealDamage(t,3,pi,true,{fromSpell:true});if(fx.includes("dmgBF3gold"))addGold(pi,1)}
-  else if(fx.includes("dmgBF3gold"))log("痛苦代價：無合法目標，唔打出金幣。")}
+  else if(fx.includes("dmgBF3gold"))log("痛苦代價：無合法目標，不打出出金幣。")}
  else if(fx.includes("dmgBF4draw")){const t=await T(u=>typeof u.loc==="number","對戰場單位造成4點傷害");
   if(t){await dealDamage(t,4,pi,true);drawCard(p)}
-  else log("虛空探索者：無合法目標，唔抽牌。")}
+  else log("虛空探索者：無合法目標，不抽牌。")}
  else if(fx.includes("dmgBF3killDraw")){const t=await T(u=>typeof u.loc==="number","對戰場單位造成3點傷害");if(t){const before=!!unitByUid(t.uid);await dealDamage(t,3,pi,true);if(before&&!unitByUid(t.uid))drawCard(p)}}
  else if(fx.includes("dmgAny5")){const t=await T(u=>true,"對一名單位造成5點傷害");if(t)await dealDamage(t,5,pi,true)}
  else if(fx.includes("getExcited")){const trashBefore=p.trash.length;
@@ -6058,7 +6058,7 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
   const discarded=done>=1?p.trash[p.trash.length-1]:null;
   const t=await T(u=>typeof u.loc==="number","造成等同棄牌費用的傷害");
   if(t&&discarded&&p.trash.length>trashBefore)await dealDamage(t,CARDS[discarded].energy,pi,true);
-  else if(!discarded)log("嗨起來！：無棄到牌，唔造成傷害。")}
+  else if(!discarded)log("嗨起來！：未棄牌，不造成傷害。")}
  else if(fx.includes("fallingStar"))await resolveMultiHit(pi,2,3,"降世星辰");
  else if(fx.includes("singularity")){const chosen=new Set(),targets=[];
   for(let i=0;i<2;i++){const t=await chooseUnit(pi,u=>!chosen.has(u.uid),`宇宙奇點（${i+1}/2）：對最多兩名不同單位各造成6點傷害（可取消）`,{spell:true});
@@ -6080,12 +6080,12 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
  else if(fx.includes("killBFdraw2")){const t=await T(u=>typeof u.loc==="number","消滅戰場一名單位");
   if(t){const owner=t.owner;const killed=await killUnit(t,"袖劍");
    if(killed){drawCard(P(owner));drawCard(P(owner))}
-   else log(`袖劍：「${unitName(t)}」無被消滅（死亡被防止或被替代），其控制者唔抽牌。`)}
-  else log("袖劍：無合法目標，無單位被消滅，唔抽牌。")}
+   else log(`袖劍：「${unitName(t)}」未被消滅（死亡被防止或被替代），其控制者不抽牌。`)}
+  else log("袖劍：無合法目標，無單位被消滅，不抽牌。")}
  else if(fx.includes("killAny")){const t=await T(u=>true,"消滅一名單位");if(t)await killUnit(t,"復仇")}
  else if(fx.includes("cull")){for(const q of[pi,opp(pi)]){const t=await chooseUnit(q,u=>u.owner===q,q===pi?"剷除弱者：消滅你一名單位":"AI 消滅自己一名單位");
    if(t)await killUnit(t,"剷除弱者")}}
- else if(fx.includes("challenge")){const a=await chooseUnit(pi,u=>u.owner===pi,"挑戰：揀友方單位");const b=await chooseUnit(pi,u=>u.owner!==pi,"挑戰：揀敵方單位");
+ else if(fx.includes("challenge")){const a=await chooseUnit(pi,u=>u.owner===pi,"挑戰：選擇友方單位");const b=await chooseUnit(pi,u=>u.owner!==pi,"挑戰：選擇敵方單位");
   if(a&&b){const ma=might(a),mb=might(b);await dealDamage(b,ma,pi,true);await dealDamage(a,mb,opp(pi),true)}}
  else if(fx.includes("dragonRage")){const t=await T(u=>u.owner!==pi&&typeof u.loc==="number","神龍擺尾：移動敵方單位");
   if(t&&await moveUnitTo(pi,t,"base",{noShowdown:true})){
@@ -6099,7 +6099,7 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
   for(const picked of batches)await resolveScopedTargets(pi,"bellows",picked)}
  else if(fx.includes("dangerZone")){p.units.filter(isMech).forEach(u=>u.temp+=1);log("危險地帶：機甲本回合戰力+1。");await maybeRepeat(pi,card,1,1,"any")}
  else if(fx.includes("stacked")){const top=p.mainDeck.slice(-3);if(top.length){let pick=p.isAI?top.sort((a,b)=>CARDS[a].energy-CARDS[b].energy)[0]:
-   await askP(pi,`<h3>卡牌騙術</h3><p>揀1張入手，其餘回收</p><div class="acts">${top.map(id=>`<button onclick="answer('${id}')">${CARDS[id].zh}</button>`).join("")}</div>`);
+   await askP(pi,`<h3>卡牌騙術</h3><p>選擇1張入手，其餘回收</p><div class="acts">${top.map(id=>`<button onclick="answer('${id}')">${CARDS[id].zh}</button>`).join("")}</div>`);
   top.forEach(id=>p.mainDeck.splice(p.mainDeck.lastIndexOf(id),1));
   if(pick){p.hand.push(pick);log(`卡牌騙術：入手「${CARDS[pick].zh}」。`)}
   const rec=top.filter(id=>id!==pick);rec.forEach(id=>p.mainDeck.unshift(id));await onRecycle(pi,rec.length)}}
@@ -6107,7 +6107,7 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
  else if(fx.includes("spriteTokenSpell")){
   const locs=["base",...bfIdxs().filter(i=>G.bfs[i].controller===pi)];
   let loc=p.isAI?(locs[1]!==undefined?locs[1]:"base")
-   :locs.length>1?await askP(pi,`<h3>精靈召喚</h3><p>精靈衍生物打到邊度？</p><div class="acts">${locs.map(l=>`<button onclick="answer('${l}')">${l==="base"?"基地":BFS[G.bfs[l].id].zh}</button>`).join("")}</div>`):"base";
+   :locs.length>1?await askP(pi,`<h3>精靈召喚</h3><p>精靈衍生物打到何處？</p><div class="acts">${locs.map(l=>`<button onclick="answer('${l}')">${l==="base"?"基地":BFS[G.bfs[l].id].zh}</button>`).join("")}</div>`):"base";
   spawnToken(pi,"sprite",loc==="base"?"base":Number(loc),true)}
  else if(fx.includes("production")){spawnToken(pi,"mech","base");drawCard(p)}
  else if(fx.includes("imperial")){p.imperial=(Number(p.imperial)||0)+1;log("帝王聖旨生效：本回合任何單位實際受到傷害時，觸發消滅該單位。")}
@@ -6115,7 +6115,7 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
   const a=await chooseUnit(pi,x=>x.owner===pi&&typeof x.loc==="number"&&bfUnits(x.loc,opp(pi)).length,"碎顱猛擊：暈眩同一戰場一名友方單位",{spell:true});
   if(a){const b=await chooseUnit(pi,x=>x.owner!==pi&&x.loc===a.loc,"碎顱猛擊：暈眩同一戰場一名敵方單位",{spell:true});
    if(b){await stunUnit(a,pi);await stunUnit(b,pi)}}}
- else if(fx.includes("salvage")){const x=await chooseGear(pi,()=>true,"打撈：可消滅一件裝備（取消唔消）");
+ else if(fx.includes("salvage")){const x=await chooseGear(pi,()=>true,"打撈：可消滅一件裝備（取消則不消滅）");
   if(x)await killGear(x.q,x.g,"打撈");drawCard(p)}
  else if(fx.includes("eachKillGear")){for(const q of[0,1]){const x=await chooseGear(q,(g,qq)=>qq===q,"每位玩家消滅一件裝備");
    if(x)await killGear(q,x.g,"卡牌效果")}}
@@ -6132,7 +6132,7 @@ async function maybeRepeat(pi,card,energy,power,domain){const p=P(pi);
  if([0,1].some(i=>G.bfs[i].id==="sfdbf211"&&G.bfs[i].controller===pi))energy=Math.max(0,energy-1);
  [energy,power]=ezOptionalCost(pi,energy,power);
  if(!canPay(p,energy,power,domain))return;
- let yes=p.isAI?(difficulty==="hard"&&Math.random()<0.5):await askP(pi,`<h3>重複</h3><p>付 ${energy} 能量${power?" + "+power+" 符能":""} 重複「${card.zh}」效果？</p><div class="acts"><button class="primary" onclick="answer(true)">重複</button><button onclick="answer(false)">唔重複</button></div>`);
+ let yes=p.isAI?(difficulty==="hard"&&Math.random()<0.5):await askP(pi,`<h3>重複</h3><p>付 ${energy} 能量${power?" + "+power+" 符能":""} 重複「${card.zh}」效果？</p><div class="acts"><button class="primary" onclick="answer(true)">重複</button><button onclick="answer(false)">不重複</button></div>`);
  if(yes){await pay(p,energy,power,domain);const c2=Object.assign({},card,{fx:card.fx.filter(f=>!f.startsWith("repeat"))});await resolveSpell(pi,c2,{repeat:true})}}
 /* ===== 移動 / 對決 / 戰鬥 / 得分 ===== */
 async function moveUnits(pi,units,dest){const p=P(pi);
@@ -6147,6 +6147,7 @@ async function moveUnits(pi,units,dest){const p=P(pi);
  if(dest==="base"&&units.some(u=>typeof u.loc==="number"&&G.bfs[u.loc].id==="ognbf295")){
   log("威洛魔巢穴：單位不能由此移動回基地。");return false}
   const froms=new Map(units.map(u=>[u.uid,u.loc]));
+ if(pi===0&&tutorial&&dest===0&&units.length===2&&["combat","bothpass"].includes(tutLevel().id))tutorial.flags.pair=true;
  const entryStage=stageEntryShowdown(pi,dest);
  try{
 const fromRects=new Map(units.map(u=>[u.uid,fxRect(unitEl(u.uid))]));
@@ -6164,7 +6165,9 @@ await animSleep(320); /* 等飛行落地先結算移動觸發／開對決，逐�
   const pFrom=u.loc;u.ready=false;u.loc=dest;await moveTriggers(pi,[u],dest,pFrom)}}
  render();
  await finishEntryShowdown(entryStage);
- render();return true}finally{releaseEntryShowdown(entryStage)}}
+ render();return true }finally{
+  if(tutorial&&dest===0&&["bothpass","showdown","hiddenflip"].includes(tutLevel().id))tutorial.flags.battleResolved=true;
+  releaseEntryShowdown(entryStage)}}
 async function showdown(attacker,bf){
  if(G.combat)return; /* Do not nest another showdown inside a reaction or combat. */
  if(!bfUnits(bf,attacker).length||G.over){updateControl();await flushPendingConquers();return}
@@ -6172,7 +6175,7 @@ async function showdown(attacker,bf){
     !(G.pendingConquer||[]).some(x=>x.pi===attacker&&x.bf===bf))return;
  G.combat={bf,attacker,defender:opp(attacker)};
 const bfName=BFS[G.bfs[bf].id].zh;
-log(`<b>法術對決開始</b>於${bfName}：${whoOf(P(attacker))}先持有<b>焦點</b>。持有焦點一方可以打出行動／反應／暗藏牌，或者<b>傳遞焦點</b>俾對方；雙方連續傳遞就結束對決、結算戰場。`);
+log(`<b>法術對決開始</b>於${bfName}：${whoOf(P(attacker))}先持有<b>焦點</b>。持有焦點一方可以打出行動／反應／暗藏牌，或<b>傳遞焦點</b>給對方；雙方連續傳遞後便結束對決、結算戰場。`);
 fxPhaseBanner("法術對決");
 {const sdA=bfUnits(bf,attacker),sdD=bfUnits(bf,opp(attacker));
 if(sdA.length&&sdD.length)await playCutscene({kind:"showdown",kindLabel:"法術對決",title:bfName,
@@ -6188,10 +6191,10 @@ const acted=await showdownAction(cur,bf,passes);
 if(typeof tutorial!=="undefined"&&tutorial&&cur===0){if(acted)tutorial.flags.playedInShowdown=true;else tutorial.flags.passedFocus=true}
 if(G.over)break;
 if(acted){passes=0;passedBy=null;
-log(`${whoOf(P(cur))}打出牌，焦點傳俾${whoOf(P(opp(cur)))}。`)}
+log(`${whoOf(P(cur))}打出牌，焦點轉移至${whoOf(P(opp(cur)))}。`)}
 else{passes++;passedBy=cur;
 log(passes>=2?`${whoOf(P(cur))}傳遞焦點——雙方都傳遞，法術對決結束，結算戰場。`
-:`${whoOf(P(cur))}傳遞焦點俾${whoOf(P(opp(cur)))}（${whoOf(P(opp(cur)))}再傳遞就結束對決）。`)}
+:`${whoOf(P(cur))}傳遞焦點給${whoOf(P(opp(cur)))}（${whoOf(P(opp(cur)))}再傳遞就結束對決）。`)}
 const next=opp(cur);
 if(passes<2&&!G.over){G.focus={kind:"showdown",bf,holder:next,passes,passedBy,stack:null};render();fxFocusPass(cur,next);await animSleep(520)}
 cur=next;render()}
@@ -6214,23 +6217,36 @@ if(!(c.timing.includes("action")||c.timing.includes("reaction")))return false;
 if(c.fx.some(f=>f.startsWith("counter"))||c.fx.includes("riposte"))return false;
 if(c.type==="spell"&&!reactionTargetOk(pi,id))return false;
 return canAffordCard(p,c)})}
+function tutFocusHint(){
+ const id=tutLevel().id;
+ if(id==="showdown"&&!P(0).trash.includes("enGarde"))return "請先打出「準備應戰」，選擇御水者作為目標。";
+ if(id==="hiddenflip"&&!P(0).trash.includes("block"))return "請翻開暗藏的「格擋」，選擇堅毅普羅作為目標。";
+ if(id==="bothpass"){
+  if(!tutorial.flags.passedFocus)return "請先傳遞焦點，等待蓋倫出牌。";
+  if(!P(0).trash.includes("discipline"))return "請打出「紀律」，選擇嬉鬧幽靈作為目標。";
+ }
+ return id==="fullgame"?null:"請選擇「傳遞焦點」。雙方連續傳遞後便會結算戰場。";
+}
 async function showdownAction(pi,bf,passes){const p=P(pi);
 if(p.isAI)return aiShowdown(pi,bf);
 const cards=playableInShowdown(pi);const hidden=flippableHidden(pi);
 const myT=bfMight(bf,pi),foeT=bfMight(bf,opp(pi));
 const endLabel=bfUnits(bf,0).length&&bfUnits(bf,1).length?"結算戰鬥":"結算戰場";
+const coach=tutorial&&pi===0?tutFocusHint():null;
 const choice=await askP(pi,`<div class="focusprompt">
-<div class="fp-head"><span class="fp-who">焦點喺你手</span><h3>法術對決 — ${BFS[G.bfs[bf].id].zh}</h3></div>
+<div class="fp-head"><span class="fp-who">你持有焦點</span><h3>法術對決 — ${BFS[G.bfs[bf].id].zh}</h3></div>
 <div class="sdtotals"><span class="sdchip me${myT>foeT?" win":""}">你總戰力<b>${myT}</b></span><span class="sdvs">VS</span><span class="sdchip foe${foeT>myT?" win":""}">${whoOf(P(opp(pi)))}總戰力<b>${foeT}</b></span></div>
-<p class="mut" style="line-height:1.65">輪到你持有焦點：${cards.length||hidden.length?"撳一張牌打出（行動／反應／暗藏），打完焦點會傳俾對方；":"你而家無可打嘅行動／反應牌。"}或者撳「傳遞焦點」唔打。${passes?"對方啱啱傳遞咗焦點——你再傳遞，法術對決就結束並"+endLabel+"。":"雙方連續傳遞先會結束對決、"+endLabel+"。"}反應牌唔會自動打出。</p>
+<p class="mut" style="line-height:1.65">${coach||((cards.length||hidden.length?"選擇一張牌打出，或傳遞焦點。":"目前沒有可打出的牌，請傳遞焦點。")+(passes?"對方已傳遞焦點。再次傳遞便會結束對決並"+endLabel+"。":"雙方連續傳遞焦點後，對決結束。"))}</p>
 ${cards.length||hidden.length?`<div class="pickgrid">${cards.map(id=>`<button class="pickcard targetcard" onclick="answer('${id}')"><img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}"><span class="plabel">${esc(CARDS[id].zh)}・${cardCost(p,CARDS[id])}費</span></button>`).join("")}
 ${hidden.map(h=>`<button class="pickcard targetcard" onclick="answer('hidden:${h.bf}:${h.id}')"><img src="${cardImg(CARDS[h.id])}" alt="暗藏牌"><span class="plabel">翻開暗藏「${esc(CARDS[h.id].zh)}」<br>${BFS[G.bfs[h.bf].id].zh}・免費</span></button>`).join("")}</div>`:""}
-<div class="acts"><button class="gold passfocus" onclick="answer('pass')">傳遞焦點${passes?"（結束對決・"+endLabel+"）":"俾"+whoOf(P(opp(pi)))}</button></div></div>`);
+<div class="acts"><button class="gold passfocus" onclick="answer('pass')">傳遞焦點${passes?"（結束對決・"+endLabel+"）":"給"+whoOf(P(opp(pi)))}</button></div></div>`);
 if(!choice||choice==="pass")return false;
 if(String(choice).startsWith("hidden:")){const[,b,id]=String(choice).split(":");await playHidden(pi,Number(b),id);return true}
 if(!cards.includes(choice))return false;
 const before=p.playedThisTurn;
+const reply=pi===0&&tutorial&&tutLevel().id==="bothpass"&&choice==="discipline"&&tutorial.flags.passedFocus&&P(1).trash.includes("enGarde");
 const ok=await playCardFromHand(pi,choice,{showdownBF:bf});
+if(reply&&tutorial&&bfUnits(bf,0).some(u=>u.cardId==="playful"&&u.temp>=2))tutorial.flags.reply=true;
 return !!ok||p.playedThisTurn>before}
 async function playHidden(pi,bf,cardId){
  const card0=CARDS[cardId||hiddenIds(P(pi),bf)[0]];
@@ -6307,7 +6323,7 @@ async function combat(attacker,bf){const defender=opp(attacker);
  for(const[uid,amt]of[...Object.entries(assignA),...Object.entries(assignD)]){
   const u=unitByUid(Number(uid));if(!u||amt<=0)continue;
   if(u.preventDamage){u.preventDamage=false;prevented.add(u.uid);log(`「${unitName(u)}」防止戰鬥傷害。`);continue}
-  if(u.cardId==="ogn189"&&(u.movesThisTurn||0)>=2){prevented.add(u.uid);log("凱隱唔受戰鬥傷害。");continue}
+  if(u.cardId==="ogn189"&&(u.movesThisTurn||0)>=2){prevented.add(u.uid);log("凱隱不受戰鬥傷害。");continue}
   const dealt=amt*(u.doubleDamageTaken?2:1);
   u.damage+=dealt;
   log(`「${unitName(u)}」受到 ${dealt} 點戰鬥傷害（累計 ${u.damage}/${might(u,u.owner===attacker?"atk":"def")}）。`);
@@ -6359,7 +6375,7 @@ async function combat(attacker,bf){const defender=opp(attacker);
  if(aLeft.length&&!dLeft.length)await winCheck(attacker,aLeft);
  if(dLeft.length)await winCheck(defender,dLeft);
  if(!aLeft.length&&dLeft.length)log(recalledForDecree?"防守方守住戰場。":"進攻方全滅，防守方守住戰場。");
- else if(!aLeft.length&&!dLeft.length)log(recalledForDecree?"戰場在結算後無單位留守，回復中立，冇人征服得分。":"雙方同歸於盡，戰場在結算後回復中立，冇人征服得分。");
+ else if(!aLeft.length&&!dLeft.length)log(recalledForDecree?"戰場在結算後無單位留守，回復中立，雙方均未獲得征服分數。":"雙方同歸於盡，戰場在結算後回復中立，雙方均未獲得征服分數。");
  updateControl();await flushPendingConquers({force:true})}
 async function assignDamage(pi,targets,total,ctx){const result={};if(total<=0)return result;
  const lethal=u=>Math.max(1,might(u,ctx==="atk"?"def":"atk")-u.damage);
@@ -6422,9 +6438,9 @@ async function conquer(pi,bf){const p=P(pi),who=whoOf(p),bfName=BFS[G.bfs[bf].id
  const wasController=G.bfs[bf].controller===pi;
  if(!bfUnits(bf,pi).length)return false; /* 無單位喺戰場唔構成征服 */
  G.bfs[bf].controller=pi;
- if(wasController&&!hadPending){log(`${who}繼續控制${bfName}（本身已控制，唔係新征服，冇征服分）。`);return false}
+ if(wasController&&!hadPending){log(`${who}繼續控制${bfName}（本身已控制，不是新征服，沒有征服分）。`);return false}
  if(p.scoredBF.has(bf)){
-  log(`${who}重新控制${bfName}，但本回合已喺呢度得過分：不再觸發征服或計分。`);
+  log(`${who}重新控制${bfName}，但本回合已在此戰場得分：不再觸發征服或計分。`);
   return false
  }
  p.conqueredThisTurn.add(bf);
@@ -6432,15 +6448,15 @@ async function conquer(pi,bf){const p=P(pi),who=whoOf(p),bfName=BFS[G.bfs[bf].id
  try{
   log(`<b>${who}征服${bfName}！</b>`);
   let csScored=false,csNote="";
-  if(p.scoredBF.has(bf)){csNote="本回合已喺呢度得過分";
-   log(`${who}征服${bfName}，但本回合已經喺${bfName}得過分——同一戰場每回合最多1分，所以今次冇征服分。`)}
+  if(p.scoredBF.has(bf)){csNote="本回合已在此戰場得分";
+   log(`${who}征服${bfName}，但本回合已經在${bfName}得分——同一戰場每回合最多1分，所以本次沒有征服分。`)}
   else{p.scoredBF.add(bf);
    if(p.score===G.victory-1&&p.scoredBF.size<2){csNote="單一戰場不能取得最後一分・抽1張";
-    log(`${who}征服${bfName}，但現有 ${p.score} 分，單一戰場征服不能取得最後一分（須同回合兩個戰場都得分，或靠據守得分），所以今次冇征服分，改為抽1張牌。`);
+    log(`${who}征服${bfName}，但現有 ${p.score} 分，單一戰場征服不能取得最後一分（須同回合兩個戰場都得分，或靠據守得分），所以本次沒有征服分，改為抽1張牌。`);
     drawCard(p)}
    else if(gainPoint(pi,"征服"+bfName,bf))csScored=true;
-   else{csNote="征服成功・今次冇得分";
-    log(`${who}征服${bfName}，但冇得到征服分（原因見上一行）。`)}}
+   else{csNote="征服成功・本次沒有得分";
+    log(`${who}征服${bfName}，但沒有得到征服分（原因見上一行）。`)}}
   await playCutscene({kind:"conquer",kindLabel:"征服成功",title:bfName,
    subtitle:who+"征服戰場",owner:pi,left:bfUnits(bf,pi).map(u=>csFig(u)),right:[],
    duration:2250,scoreDelta:csScored?1:0,
@@ -6460,7 +6476,7 @@ async function conquerTriggers(pi,bf,realConquer){const p=P(pi);
   if(hasFx(u,"conquerGold"))addGold(pi,1);
   if(hasFx(u,"sett"))await buffUnit(u);
   if(hasFx(u,"adaptatron")&&p.gear.length&&await askYes(pi,"適應器","消滅一件裝備，增益適應器？",false)){
-   const x=await chooseGear(pi,(g,q)=>q===pi,"適應器：消滅邊件裝備？（取消唔消）");
+   const x=await chooseGear(pi,(g,q)=>q===pi,"適應器：消滅哪件裝備？（取消則不消滅）");
    if(x&&await killGear(pi,x.g,"適應器"))await buffUnit(u)}}
  await conquerUnitTriggers(pi,bf);
  const bfId=G.bfs[bf].id;
@@ -6471,7 +6487,7 @@ async function conquerTriggers(pi,bf,realConquer){const p=P(pi);
    if(id==="ogn182")drawCard(p)}log("雷區：主牌堆頂2張入棄牌區。")}
  if(bfId==="monastery"&&p.units.some(x=>x.buffs>0)&&
   await askYes(pi,"希安那修道院","消耗增益抽1張？")){
-  const u=await chooseUnit(pi,x=>x.owner===pi&&x.buffs>0,"希安那修道院：消耗邊個單位嘅增益？");
+  const u=await chooseUnit(pi,x=>x.owner===pi&&x.buffs>0,"希安那修道院：消耗哪個單位的增益？");
   if(u){await spendBuff(u);drawCard(p)}}
  if(bfId==="treasure"&&canPay(p,1,0,"any")&&await askYes(pi,"寶藏庫","付1能量打出金幣？")){
   await pay(p,1,0,"any");addGold(pi,1)}
@@ -6483,7 +6499,7 @@ async function conquerTriggers(pi,bf,realConquer){const p=P(pi);
  if(p.trash.includes("superMega")&&p.hand.length&&await askYes(pi,"超威能死亡火箭！","棄1張將火箭從棄牌區返回手牌？")){
   if(await discardCards(pi,1,"回收火箭")>=1){
    p.trash.splice(p.trash.indexOf("superMega"),1);p.hand.push("superMega");log("火箭返回手牌。")}
-  else log("超威能死亡火箭：無棄到牌，火箭留喺棄牌區。")}}
+  else log("超威能死亡火箭：未棄牌，火箭留在棄牌區。")}}
 async function holdTriggers(pi,bf){const p=P(pi);
  for(const u of[...bfUnits(bf,pi)]){if(!unitByUid(u.uid)||u.loc!==bf)continue;
   if(!u.token||u.token==="reflection")await execOps(pi,fxOps(CARDS[u.cardId],"hold"),u);
@@ -6498,7 +6514,7 @@ async function holdTriggers(pi,bf){const p=P(pi);
  await battlefieldHold(pi,bf);
  await brushSwapBack(pi,bf);
  if(p.asheBanished){p.banished.splice(p.banished.indexOf(p.asheBanished),1);
-  p.hand.push(p.asheBanished);log(`艾希放逐嘅「${CARDS[p.asheBanished].zh}」據守後歸還手牌。`);
+  p.hand.push(p.asheBanished);log(`艾希放逐的「${CARDS[p.asheBanished].zh}」據守後歸還手牌。`);
   p.asheBanished=null}
  if(!G._sentinel&&bfUnits(bf,pi).some(u=>hasFx(u,"blueSentinel"))){
   G._sentinel=true;log("藍色哨兵：據守效果額外觸發一次。");
@@ -6531,17 +6547,17 @@ function playLocOptions(pi,card){const p=P(pi);
  locs=locs.filter(l=>l==="base"||G.bfs[l].id!=="sfdbf216");
  if(card.id==="sfd015")locs=bfIdxs().filter(i=>p.conqueredThisTurn.has(i));
  const reason=l=>{
-  if(l==="base")return card.id==="sfd015"?"棲息暗翼龍只能打到本回合征服過嘅戰場":"";
-  if(G.bfs[l].id==="sfdbf216")return"落石小徑：單位不能打到呢個戰場";
-  if(warden)return"敵方蒼穹守衛喺戰場，你嘅單位只能打到基地";
-  if(card.id==="sfd015")return"本回合未征服呢個戰場";
-  if(G.bfs[l].controller===opp(pi))return"AI 控制緊——先移動單位去呢度征服，之後先可以直接打出";
-  return"未控制呢個戰場——單位只能打到基地或你控制嘅戰場，先移動單位去征服"};
+  if(l==="base")return card.id==="sfd015"?"棲息暗翼龍只能打到本回合征服過的戰場":"";
+  if(G.bfs[l].id==="sfdbf216")return"落石小徑：單位不能打到此戰場";
+  if(warden)return"敵方蒼穹守衛在戰場，你的單位只能打到基地";
+  if(card.id==="sfd015")return"本回合未征服此戰場";
+  if(G.bfs[l].controller===opp(pi))return"AI 控制——先移動單位去此處征服，之後才可直接打出";
+  return"未控制此戰場——單位只能打到基地或你控制的戰場，先移動單位去征服"};
  return["base",...bfIdxs()].map(l=>({loc:l,ok:locs.includes(l),
   label:l==="base"?"基地":BFS[G.bfs[l].id].zh,
   sub:l==="base"?"休眠進場，之後移動去戰場征服":
-   G.bfs[l].controller===pi?"你控制緊嘅戰場，直接打出":
-   bfUnits(l,opp(pi)).length?"敵方單位喺度，打出會即刻對決":"空戰場，打出即征服得分",
+   G.bfs[l].controller===pi?"你控制的戰場，直接打出":
+   bfUnits(l,opp(pi)).length?"敵方單位在此，打出會立即對決":"空戰場，打出即征服得分",
   reason:locs.includes(l)?"":reason(l)}))}
 function legalPlayLocs(pi,card){return playLocOptions(pi,card).filter(o=>o.ok).map(o=>o.loc)}
 async function playCardFromHand(pi,cardId,opts){
@@ -6562,37 +6578,37 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
  if(card.type==="spell"&&p.cantPlaySpells&&!opts.fromHidden){
   log("柔沉夢謠效果：本回合不能打出法術。");return false}
  if(["unl106","unl131","unl190"].includes(cardId)&&!opts.counterCast){
-  log(`「${card.zh}」係反制法術，只能喺對手法術打出時使用。`);return false}
+  log(`「${card.zh}」是反制法術，只能在對手法術打出時使用。`);return false}
  if(cardId==="unl166"&&!p.units.some(u=>isAnimalUnit(u))){
-  log("追獵雪狼：必須摧毀一名自己控制的動物屬性單位作額外費用，而家無動物單位，打唔出。");return false}
+  log("追獵雪狼：必須摧毀一名自己控制的動物屬性單位作額外費用，目前無動物單位，無法打出。");return false}
  if(cardId==="unl142"&&!p.units.length){
-  log("殘酷復活：必須摧毀一名友方單位作額外費用，而家無友方單位，打唔出。");return false}
+  log("殘酷復活：必須摧毀一名友方單位作額外費用，目前無友方單位，無法打出。");return false}
  if(cardId==="sfd162"&&!bloodMoneyTargets(pi).length){
-  log("血錢打唔出：戰場上無2戰力或以下、可以選擇嘅單位做目標。未收任何費用。");
-  if(!p.isAI)await askP(pi,`<h3>打唔出「血錢」</h3><p>戰場上無2戰力或以下、可以選擇嘅單位做目標。未收任何費用。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
+  log("血錢無法打出：戰場上無2戰力或以下、可以選擇的單位作為目標。未收任何費用。");
+  if(!p.isAI)await askP(pi,`<h3>無法打出「血錢」</h3><p>戰場上無2戰力或以下、可以選擇的單位作為目標。未收任何費用。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
   return false}
  if(card.type==="spell"&&!opts.counterCast&&!reactionTargetOk(pi,cardId)){
-  log(`「${card.zh}」打唔出：而家無合法目標。未收任何費用。`);
-  if(!p.isAI)await askP(pi,`<h3>打唔出「${card.zh}」</h3><p>而家無合法目標。未收任何費用。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
+  log(`「${card.zh}」無法打出：目前無合法目標。未收任何費用。`);
+  if(!p.isAI)await askP(pi,`<h3>無法打出「${card.zh}」</h3><p>目前無合法目標。未收任何費用。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
   return false}
  if(cardId==="unl173"&&!p.units.some(isMighty)){
-  log("犧牲：必須摧毀一名友方威猛單位作額外費用，而家無威猛單位，打唔出。");return false}
+  log("犧牲：必須摧毀一名友方威猛單位作額外費用，目前無威猛單位，無法打出。");return false}
  /* 無合法打出位置就唔好收費（例如棲息暗翼龍本回合未征服任何戰場） */
  if(card.type==="unit"&&!legalPlayLocs(pi,card).length){
   const why=playLocOptions(pi,card).map(o=>o.reason).filter(Boolean)[0]||"無合法打出位置";
-  log(`「${card.zh}」打唔出：${why}。`);
-  if(!p.isAI)await askP(pi,`<h3>打唔出「${card.zh}」</h3><p>${why}。未收任何費用。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
+  log(`「${card.zh}」無法打出：${why}。`);
+  if(!p.isAI)await askP(pi,`<h3>無法打出「${card.zh}」</h3><p>${why}。未收任何費用。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
   return false}
  if(card.type==="unit"&&opts.loc!==undefined&&cardId!=="unl166"&&!legalPlayLocs(pi,card).includes(opts.loc)){
   /* 效果指定位置唔合法（例如放逐唯一單位後戰場失控、艾娃進攻戰場）：
      改為揀合法位置，唔好令張牌消失。 */
-  log(`「${card.zh}」指定位置不合法，改揀合法打出位置。`);opts=Object.assign({},opts);delete opts.loc}
+  log(`「${card.zh}」指定位置不合法，改選擇合法打出位置。`);opts=Object.assign({},opts);delete opts.loc}
  let energy=opts.energyOverride!==undefined?opts.energyOverride:cardCost(p,card,opts);
  let power=opts.powerOverride!==undefined?opts.powerOverride:cardPowerCost(p,card,opts);
  let domain=opts.powerDomainOverride||powerDomain(card),accel=false,paidExtra=false;
  if(cardId==="unl089"&&p.spentSpell4ThisTurn&&opts.energyOverride===undefined){
   const altOk=canPay(p,0,1,"Mind"),normOk=canPay(p,card.energy,card.power,"Mind");
-  if(altOk&&normOk&&!await askYes(pi,"燼・匠心索命","支付心智符能代替4能量打出？（揀「唔」就付正常4能量）",true)){
+  if(altOk&&normOk&&!await askYes(pi,"燼・匠心索命","支付心智符能代替4能量打出？（選擇「不」就付正常4能量）",true)){
    energy=card.energy;power=card.power}
   else if(!altOk&&normOk){energy=card.energy;power=card.power}}
  const ezDiscount=p.units.some(u=>u.cardId==="sfd149")?1:0;
@@ -6601,7 +6617,7 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
    p.hand.splice(p.hand.indexOf(cardId),1);
    const done=await discardCards(pi,1,"無懼海盜");p.hand.push(cardId);
    if(done>=1)energy=Math.max(0,energy-2);
-   else log("無懼海盜：無棄到牌，費用唔減少。")}}
+   else log("無懼海盜：未棄牌，費用不減少。")}}
  /* 可選額外費用 */
  const optCost={sfd013:[1,"Fury"],sfd067:[0,"Mind"],sfd098:[1,null],sfd109:[0,"Body"],sfd160:[0,null],
   unl052:[0,"Calm"],unl028:[0,"Fury"],unl122:[0,"Chaos"]};
@@ -6626,10 +6642,10 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
    if(power<=0)break;
    if(await askYes(pi,"指揮官雷卓斯",`消滅「${unitName(u)}」作額外費用，減1秩序符能？`,false)){
     if(await killUnit(u,"雷卓斯費用"))power--;
-    else log(`雷卓斯：「${unitName(u)}」無被消滅（死亡被防止或被替代），唔減符能。`)}}}
+    else log(`雷卓斯：「${unitName(u)}」未被消滅（死亡被防止或被替代），不減符能。`)}}}
  if(cardId==="ogn207"&&p.units.some(u=>u.buffs>0)&&
   await askYes(pi,"榮耀召喚","消耗增益作額外費用，免除此法術費用？")){
-  const src=await chooseUnit(pi,u=>u.owner===pi&&u.buffs>0,"榮耀召喚：消耗邊個單位嘅增益？");
+  const src=await chooseUnit(pi,u=>u.owner===pi&&u.buffs>0,"榮耀召喚：消耗哪個單位的增益？");
   if(src){await spendBuff(src);energy=0;power=0}}
  let spendXP=false,xpNeed=0;
  if((cardId==="unl140"&&p.xp>=5)||(cardId==="unl164"&&p.xp>=3)||(cardId==="unl178"&&p.xp>=3)){
@@ -6637,10 +6653,10 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
   if(await askYes(pi,card.zh,`付${need}經驗獲得額外效果${cardId==="unl178"?"（費用減3）":""}？`,true)){
    spendXP=true;xpNeed=need;if(cardId==="unl178")energy=Math.max(0,energy-3)}}
  if(cardId==="unl170"){
-  const t=await chooseUnit(pi,u=>u.owner===pi,"亞塔坎：可消滅友方單位減費用（取消唔減）");
+  const t=await chooseUnit(pi,u=>u.owner===pi,"亞塔坎：可消滅友方單位減費用（取消則不減少）");
   if(t){const tc=CARDS[t.cardId];const killed=await killUnit(t,"亞塔坎費用");
    if(killed&&tc){energy=Math.max(0,energy-tc.energy);power=Math.max(0,power-tc.power)}
-   else if(!killed)log(`亞塔坎：「${unitName(t)}」無被消滅（死亡被防止或被替代），費用唔減少。`)}}
+   else if(!killed)log(`亞塔坎：「${unitName(t)}」未被消滅（死亡被防止或被替代），費用不減少。`)}}
  if(cardId==="unl196"){const n=distinctAnimalTags(pi).size;
   energy=Math.max(0,energy-n);
   if(n)log(`黛西！費用因 ${n} 種動物標籤減少 ${n}。`)}
@@ -6650,7 +6666,7 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
   if(!t)return false;
   p._stalkingBF=typeof t.loc==="number"?t.loc:undefined;
   if(!await killUnit(t,"追獵雪狼額外費用")){
-   log(`追獵雪狼：「${unitName(t)}」無被消滅（死亡被防止或被替代），額外費用未付，打唔出。未收其他費用。`);
+   log(`追獵雪狼：「${unitName(t)}」未被消滅（死亡被防止或被替代），額外費用未付，無法打出。未收其他費用。`);
    p._stalkingBF=undefined;return false}}
  if(card.fx.includes("accel")||(card.type==="unit"&&opts.fromZone&&opts.fromZone!=="hand"&&p.units.some(u=>u.cardId==="sfd029"))){
   const extraEnergy=Math.max(0,1-ezDiscount),totalEnergy=energy+extraEnergy;
@@ -6665,12 +6681,12 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
   const minPw=Math.max(0,power-Math.min(power,krakenBuffsAvailable(p)));
   if(canPay(p,energy,minPw,domain)){
    for(const u of[...p.units]){while(u.buffs>0&&power>0&&
-     await askYes(pi,"海怪獵人（OGN-150）",`消耗「${unitName(u)}」嘅增益作額外費用，總費用減1身軀符能？（現需 ${power} 身軀符能）`,!canPay(p,energy,power,domain))){
+     await askYes(pi,"海怪獵人（OGN-150）",`消耗「${unitName(u)}」的增益作額外費用，總費用減1身軀符能？（現需 ${power} 身軀符能）`,!canPay(p,energy,power,domain))){
     await spendBuff(u);krakenSpent.push(u);power--}}
    if(krakenSpent.length)log(`海怪獵人消耗${krakenSpent.length}個增益作額外費用，總費用減${krakenSpent.length}身軀符能（現需 ${power} 身軀符能）。`)}}
  if(card.fx.includes("wallop")&&p.units.some(u=>u.buffs>0)&&
   await askYes(pi,"原始衝撞","消耗增益忽略此法術費用？",!canPay(p,energy,power,domain))){
-  const src=await chooseUnit(pi,u=>u.owner===pi&&u.buffs>0,"原始衝撞：消耗邊個單位嘅增益？");
+  const src=await chooseUnit(pi,u=>u.owner===pi&&u.buffs>0,"原始衝撞：消耗哪個單位的增益？");
   if(src){await spendBuff(src);energy=0;power=0}}
  if(card.type==="spell"&&p.units.some(u=>u.cardId==="sfd141")){
   const use=opts.target&&opts.target.cardId==="sfd141"?true:
@@ -6684,29 +6700,29 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
   if(!t)return false;
   const tc=CARDS[t.cardId];heedlessCapE=tc?tc.energy:0;heedlessCapP=tc?tc.power:0;
   if(!await killUnit(t,"殘酷復活額外費用")){
-   log(`殘酷復活：「${unitName(t)}」無被消滅（死亡被防止或被替代），額外費用未付，打唔出。未收其他費用。`);return false}}
+   log(`殘酷復活：「${unitName(t)}」未被消滅（死亡被防止或被替代），額外費用未付，無法打出。未收其他費用。`);return false}}
  if(cardId==="unl173"){
   if(!canPay(p,energy,power,domain))return false;
   const t=await chooseUnit(pi,u=>u.owner===pi&&isMighty(u),"犧牲：摧毀一名友方威猛單位作額外費用");
   if(!t)return false;
   if(!await killUnit(t,"犧牲額外費用")){
-   log(`犧牲：「${unitName(t)}」無被消滅（死亡被防止或被替代），額外費用未付，打唔出。未收其他費用。`);return false}}
+   log(`犧牲：「${unitName(t)}」未被消滅（死亡被防止或被替代），額外費用未付，無法打出。未收其他費用。`);return false}}
  if(cardId==="unl168"){
   const ids=[...new Set(p.trash.filter(id=>CARDS[id]&&CARDS[id].type==="unit"&&CARDS[id].energy<=2&&CARDS[id].power<=1))];
   if(ids.length){loyaltyPick=await chooseCardId(pi,ids,"忠誠不渝：選擇從棄牌區打出的單位（動物屬性費用減2能量）",true);
    if(loyaltyPick&&isAnimalCard(CARDS[loyaltyPick])){loyaltyAnimal=true;energy=Math.max(0,energy-2)}}}
  p._payPurpose=card.type;
  if(power>poolPower(p,domain)&&legendPowerFor(p,card)){
-  const use=p.isAI?true:await askYes(pi,p.legend.zh,`休眠傳奇產生任意符能，支付「${card.zh}」其中1符能，唔使回收符文？`,true);
+  const use=p.isAI?true:await askYes(pi,p.legend.zh,`休眠傳奇產生任意符能，支付「${card.zh}」其中1符能，無須回收符文？`,true);
   if(use)await legendAbility(pi)}
  if(power>poolPower(p,domain)){const seal=sealFor(p,domain);
-  if(seal){const use=p.isAI?true:await askYes(pi,CARDS[seal.cardId].zh,`休眠「${CARDS[seal.cardId].zh}」以【反應】產生${DOM[SEAL_DOMAINS[seal.cardId]]}符能，支付「${card.zh}」其中1符能，唔使回收符文？`,true);
+  if(seal){const use=p.isAI?true:await askYes(pi,CARDS[seal.cardId].zh,`休眠「${CARDS[seal.cardId].zh}」以【反應】產生${DOM[SEAL_DOMAINS[seal.cardId]]}符能，支付「${card.zh}」其中1符能，無須回收符文？`,true);
    if(use)await useGearAbility(pi,seal)}}
  if(!canPay(p,energy,power,domain)){
   /* 海怪獵人打唔出：退還已消耗增益（連妖精龍金幣一併還原），唔可以白白蝕增益 */
   if(krakenSpent.length){krakenSpent.forEach(u=>{if(unitByUid(u.uid))u.buffs++});
    p.gold=krakenGoldBefore;p.goldExh=krakenGoldExhBefore;
-   log(`「${card.zh}」費用不足打唔出，退還${krakenSpent.length}個增益。`)}
+   log(`「${card.zh}」費用不足無法打出，退還${krakenSpent.length}個增益。`)}
   if(!p.isAI)await askP(pi,`<h3>費用不足</h3><p>「${card.zh}」需要 ${energy} 能量${power?" + "+power+" 符能":""}。活躍符文 ${readyRunes(p)} 張。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
   return false}
  if(spendXP)p.xp-=xpNeed;
@@ -6715,7 +6731,7 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
   const t=await chooseUnit(pi,u=>u.owner===pi,"殘酷贊助者：消滅一名友方單位作費用");
   if(!t)return false;
   if(!await killUnit(t,"殘酷贊助者費用")){
-   log(`殘酷贊助者：「${unitName(t)}」無被消滅（死亡被防止或被替代），額外費用未付，打唔出。未收其他費用。`);return false}}
+   log(`殘酷贊助者：「${unitName(t)}」未被消滅（死亡被防止或被替代），額外費用未付，無法打出。未收其他費用。`);return false}}
  if(cardId==="sfd044"){if(!p.gear.length){log("軍團軍需官需要友方裝備回手作費用。");return false}
   const x=await chooseGear(pi,(g,q)=>q===pi,"軍團軍需官：友方裝備返回手牌作費用");
   if(!x)return false;await bounceGear(pi,x.g)}
@@ -6724,7 +6740,7 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
  p.playedThisTurn++;
  if(card.type==="unit"){let loc=opts.loc;
   const locOpts=playLocOptions(pi,card),locs=locOpts.filter(o=>o.ok).map(o=>o.loc);
-  if(!locs.length){log(`「${card.zh}」而家無合法打出位置。`);
+  if(!locs.length){log(`「${card.zh}」目前無合法打出位置。`);
    p.hand.push(cardId);p.playedThisTurn--;return false}
   if(loc!==undefined&&!locs.includes(loc))loc=locs[0];
   if(loc===undefined){
@@ -6732,7 +6748,7 @@ async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),
    if(p.isAI)loc=opts.aiLoc!==undefined&&locs.includes(opts.aiLoc)?opts.aiLoc:
      (controlled.length&&locs.includes(controlled[0])&&Math.random()<0.4?controlled[0]:locs[0]);
    else if(locs.length===1)loc=locs[0];
-   else loc=await askP(pi,`<h3>打出「${card.zh}」去邊？</h3><p>單位${accel?"活躍（急速）":"休眠"}進場。單位只能打到基地或你控制嘅戰場（個別卡例外）。</p>
+   else loc=await askP(pi,`<h3>打出「${card.zh}」去邊？</h3><p>單位${accel?"活躍（急速）":"休眠"}進場。單位只能打到基地或你控制的戰場（個別卡例外）。</p>
     <div class="locacts">${locOpts.map(o=>`<button class="${o.ok?"primary":""}" ${o.ok?`onclick="answer('${o.loc}')"`:"disabled"}>打出到${o.label}<span class="locsub">${o.ok?o.sub:o.reason}</span></button>`).join("")}</div>`);
    if(loc===null||loc===undefined||!locs.includes(loc==="base"?"base":Number(loc)))loc=locs[0];
    if(loc!=="base")loc=Number(loc)}
@@ -6807,7 +6823,7 @@ async function hideCard(pi,cardId,opts){opts=opts||{};const p=P(pi);if(G.over||!
  const arr=hiddenIds(p,bf);arr.push(cardId);p.hidden[bf]=arr;
  p.hiddenSince=p.hiddenSince||{};(p.hiddenSince[bf]=p.hiddenSince[bf]||[]).push(turnStamp());
  /* 暗藏唔係打出卡牌，唔計入 playedThisTurn（唔觸發軍團/第二張牌等效果）；翻開嗰陣先計 */
- log(`${whoOf(p)}喺${BFS[G.bfs[bf].id].zh}暗藏一張牌（暗藏唔計打出）。`);
+ log(`${whoOf(p)}在${BFS[G.bfs[bf].id].zh}暗藏一張牌（暗藏不視為打出）。`);
  for(const kat of p.units.filter(u=>u.cardId==="unl023"&&!u.ready)){
   kat.ready=true;log("卡特蓮娜・暗裡藏刀因你正面朝下放置卡牌而活躍。")}
  render();return true}
@@ -6841,7 +6857,7 @@ async function legendAbility(pi){const p=P(pi),lid=p.legend.id;
   p.legendReady=false;drawCard(p);log("伊澤瑞爾傳奇：抽1張。");return done()}
  if(lid==="jax"){const gs=p.gear.filter(g=>isEquipment(CARDS[g.cardId]));
   if(!gs.length||!p.units.length)return false;
-  const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"賈克斯傳奇：揀裝備裝備到單位");
+  const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"賈克斯傳奇：選擇裝備裝備到單位");
   if(!x)return false;
   if(!x.g.attached){if(!canPay(p,1,0,"any"))return false;await pay(p,1,0,"any")}
   p.legendReady=false;
@@ -6867,7 +6883,7 @@ async function legendAbility(pi){const p=P(pi),lid=p.legend.id;
   if(!canPay(p,cost,0,"any")){log(`莉莉亞傳奇需要${cost}能量。`);return false}
   await pay(p,cost,0,"any");p.legendReady=false;
   spawnToken(pi,"sprite","base",true);return done()}
- if(lid==="diana"){if(!G.combat){log("黛安娜傳奇只能喺對決中使用。");return false}
+ if(lid==="diana"){if(!G.combat){log("黛安娜傳奇只能在對決中使用。");return false}
   p.legendReady=false;p.poolShowdown=(p.poolShowdown||0)+1;
   log("黛安娜傳奇：產生1能量（只可用於對決）。");return done()}
  if(lid==="khazix"){
@@ -6905,19 +6921,19 @@ function mullHtml(pi){const p=P(pi);
  const foeName=pi===0?(P(1).displayName?whoOf(P(1)):oppLabel()):whoOf(P(0));
  return `<div class="mullscreen">
  <div class="mullhead"><h3>起手換牌</h3><span class="mullcount">0 / 2</span></div>
- <p class="mullsub">最多選出 2 張牌放到一旁。你抽同樣數量的牌，然後將放到一旁的牌置於主牌堆底部。撳牌放到一旁，再撳一次還原。</p>
+ <p class="mullsub">最多選出 2 張牌放到一旁。你抽同樣數量的牌，然後將放到一旁的牌置於主牌堆底部。輕觸牌放到一旁，再輕觸一次還原。</p>
  <div class="mullorder"><span class="mo-big">${meFirst?"先手":"後手"}</span>
  <span class="mo-who">${meFirst?"你先手":esc(foeName)+" 先手"}</span>
  <span class="mo-deck">${cardBackHtml("main","主牌堆卡背")}主牌堆 ${p.mainDeck.length} 張</span></div>
  <div class="mullfan">${p.hand.map((id,i)=>{const c=CARDS[id];
-  return `<button type="button" class="mullcard f${i%4}" onclick="mullToggle(this,${i})" aria-pressed="false" aria-label="${esc(c.zh)}，${c.energy}費${c.type==="unit"?"，戰力"+c.might:""}，撳放到一旁換走"><span class="mulltag">放到一旁</span><img src="${cardImg(c)}" alt="${esc(c.zh)} 真卡圖"></button>`}).join("")}</div>
+  return `<button type="button" class="mullcard f${i%4}" onclick="mullToggle(this,${i})" aria-pressed="false" aria-label="${esc(c.zh)}，${c.energy}費${c.type==="unit"?"，戰力"+c.might:""}，輕觸放到一旁換走"><span class="mulltag">放到一旁</span><img src="${cardImg(c)}" alt="${esc(c.zh)} 真卡圖"></button>`}).join("")}</div>
  <button type="button" class="primary mullgo" onclick="mullConfirm()">保留手牌</button>
  </div>`}
 function applyMulligan(pi,mull){const p=P(pi);
  if(mull&&mull.length){const removed=[...new Set(mull)].filter(i=>i>=0&&i<p.hand.length).slice(0,2)
    .sort((a,b)=>b-a).map(i=>p.hand.splice(i,1)[0]);
   removed.forEach(()=>drawCard(p,true));removed.forEach(id=>p.mainDeck.unshift(id));
-  log(`${whoOf(p)}調度換咗 ${removed.length} 張牌。`)}}
+  log(`${whoOf(p)}調度時更換了 ${removed.length} 張牌。`)}}
 /* ===== 副牌換牌（Side Deck）=====
    對戰前先問玩唔玩；玩就喺開局（抽牌/調度）之前換牌：
    主牌堆同副牌一換一，主牌堆張數保持不變（標準40張），
@@ -6931,24 +6947,24 @@ function sbDec(map,id){map[id]--;if(map[id]<=0)delete map[id]}
 function sbInc(map,id){map[id]=(map[id]||0)+1}
 function sbSwap(st,outId,inId){
  const d=st.deck,legend=LEGENDS[d.legend];
- if(!d.cards[outId])return "主牌堆無「"+CARDS[outId].zh+"」，換唔到";
- if(!(d.side||{})[inId])return "副牌無「"+CARDS[inId].zh+"」，換唔到";
- if(outId===inId)return "同一張牌唔使換";
+ if(!d.cards[outId])return "主牌堆無「"+CARDS[outId].zh+"」，無法更換";
+ if(!(d.side||{})[inId])return "副牌無「"+CARDS[inId].zh+"」，無法更換";
+ if(outId===inId)return "同一張牌無須換";
  const champAfter=(d.cards[d.champion]||0)-(outId===d.champion?1:0)+(inId===d.champion?1:0);
  const inIsChamp=CARDS[inId].type==="unit"&&CARDS[inId].tags.includes(legend.champ);
  if(champAfter<1&&!inIsChamp)
-  return "唔可以換走最後一張指定英雄「"+CARDS[d.champion].zh+"」，除非換入另一張"+legend.champ+"英雄";
+  return "不可換走最後一張指定英雄「"+CARDS[d.champion].zh+"」，除非換入另一張"+legend.champ+"英雄";
  sbDec(d.cards,outId);sbInc(d.side,outId);
  sbDec(d.side,inId);sbInc(d.cards,inId);
  st.swaps++;
  if(champAfter<1&&inIsChamp){d.champion=inId;st.championChanged=true;
-  return "已換入「"+CARDS[inId].zh+"」，指定英雄改為佢"}
- return "已換：主牌堆拎走「"+CARDS[outId].zh+"」，換入「"+CARDS[inId].zh+"」"}
+  return "已換入「"+CARDS[inId].zh+"」，指定英雄改為該單位"}
+ return "已換：主牌堆換出「"+CARDS[outId].zh+"」，換入「"+CARDS[inId].zh+"」"}
 function sbRowHtml(id,n,zone,pending){
  const c=CARDS[id];
  return `<button class="sbrow ${pending?"sel":""}" onclick="answer('${zone}:${id}')">
  <img src="${cardImg(c)}" alt="${esc(c.zh)}">
- <span class="sbmain">${esc(c.zh)}<br><span class="mut small">${c.energy}費${c.power?"+"+c.power+"符能":""}${c.type==="unit"?"・戰力"+c.might:c.type==="spell"?"・法術":"・裝備"}・${zone==="out"?"撳嚟換出":"撳嚟換入"}</span></span>
+ <span class="sbmain">${esc(c.zh)}<br><span class="mut small">${c.energy}費${c.power?"+"+c.power+"符能":""}${c.type==="unit"?"・戰力"+c.might:c.type==="spell"?"・法術":"・裝備"}・${zone==="out"?"輕觸以換出":"輕觸以換入"}</span></span>
  ${pending?`<span class="seltag">${zone==="out"?"換出":"換入"}</span>`:""}
  <span class="sbqty">×${n}</span></button>`}
 function sideboardHtml(st,oppInfo){
@@ -6960,24 +6976,24 @@ function sideboardHtml(st,oppInfo){
  <div class="sbopp"><img src="${legendImg(ol)}" alt="${esc(ol.zh)}">
  <span class="sbmain">對手：${esc(oppInfo.who)}・${ol.zh}<br>
  <span class="mut small">牌組「${esc(oppInfo.deckName)}」</span> ${domChips(ol.domains)}</span></div>
- <p class="mut" style="line-height:1.7">你用「${esc(d.name)}」（${legend.zh}）。主牌堆同副牌<b>一換一</b>：先撳一張主牌（換出），再撳一張副牌（換入），次序調轉都得。主牌堆保持 <b>${deckCount(d)} 張</b>，已換 <b>${st.swaps} 對</b>。指定英雄而家係「${CARDS[d.champion].zh}」。</p>
+ <p class="mut" style="line-height:1.7">你用「${esc(d.name)}」（${legend.zh}）。主牌堆與副牌<b>一換一</b>：先輕觸一張主牌（換出），再輕觸一張副牌（換入），也可以先選擇副牌。主牌堆保持 <b>${deckCount(d)} 張</b>，已換 <b>${st.swaps} 對</b>。指定英雄目前是「${CARDS[d.champion].zh}」。</p>
  ${st.msg?`<div class="sbstatus">${esc(st.msg)}</div>`:""}
- ${st.pendingOut||st.pendingIn?`<div class="sbstatus">已揀${st.pendingOut?"換出「"+CARDS[st.pendingOut].zh+"」":""}${st.pendingOut&&st.pendingIn?"＋":""}${st.pendingIn?"換入「"+CARDS[st.pendingIn].zh+"」":""}，再撳${st.pendingOut?"一張副牌換入":"一張主牌換出"}就完成一換一；撳返同一張可以取消揀選。</div>`:""}
+ ${st.pendingOut||st.pendingIn?`<div class="sbstatus">已選擇${st.pendingOut?"換出「"+CARDS[st.pendingOut].zh+"」":""}${st.pendingOut&&st.pendingIn?"＋":""}${st.pendingIn?"換入「"+CARDS[st.pendingIn].zh+"」":""}，再輕觸${st.pendingOut?"一張副牌換入":"一張主牌換出"}就完成一換一；再次輕觸同一張可以取消選取。</div>`:""}
  <div class="acts"><button onclick="answer('reset')">重置</button>
- <button onclick="answer('skip')">唔換牌，直接開始</button>
+ <button onclick="answer('skip')">不換牌，直接開始</button>
  <button class="primary" onclick="answer('done')">確認換牌，開始</button></div>
  <h3>指定英雄</h3>
  <div class="sbchamp">${champIds.map(id=>{
    const inMain=(d.cards[id]||0)>0;
    return `<button class="${d.champion===id?"primary":""}" onclick="answer('champ:${id}')">${d.champion===id?"✓ ":""}${esc(CARDS[id].zh)}（${CARDS[id].energy}費・${inMain?"主牌堆×"+d.cards[id]:"副牌×"+d.side[id]}）</button>`}).join("")}</div>
- <p class="mut small" style="line-height:1.6">撳主牌堆入面嘅英雄即刻改指定英雄；撳副牌入面嘅英雄，要先揀一張主牌換出，先會換入嚟做指定英雄。</p>
+ <p class="mut small" style="line-height:1.6">輕觸主牌堆中的英雄即可將其設為指定英雄。如要指定副牌中的英雄，請先選擇一張主牌與其交換。</p>
  <h3>主牌堆（${deckCount(d)} 張）</h3>
  ${sortIds(d.cards).map(([id,n])=>sbRowHtml(id,n,"out",st.pendingOut===id)).join("")}
  <h3>副牌（${sideCount(d)} 張）</h3>
  ${sideCount(d)?sortIds(d.side).map(([id,n])=>sbRowHtml(id,n,"in",st.pendingIn===id)).join("")
-  :'<p class="mut" style="line-height:1.6">你呢副牌未設定副牌，換唔到牌。可以照原牌組開始，或者之後去組牌器加副牌。</p>'}
+  :'<p class="mut" style="line-height:1.6">你這副牌未設定副牌，無法更換牌。可以照原牌組開始，或之後去組牌器加副牌。</p>'}
  <div class="acts"><button onclick="answer('reset')">重置</button>
- <button onclick="answer('skip')">唔換牌，直接開始</button>
+ <button onclick="answer('skip')">不換牌，直接開始</button>
  <button class="primary" onclick="answer('done')">確認換牌，開始</button></div>`}
 async function runSideboard(pi,deckDef,oppInfo){
  const orig=cloneDeck(deckDef);orig.side=orig.side||{};
@@ -6990,11 +7006,11 @@ async function runSideboard(pi,deckDef,oppInfo){
   const act=await promise;
   if(act==="done"){
    if(!(st.deck.cards[st.deck.champion]>=1)){
-    st.msg="主牌堆要有指定英雄先開始得，請換返一張英雄入嚟";continue}
+    st.msg="主牌堆中必須有指定英雄，請先換入一張英雄牌。";continue}
    return{deck:st.deck,swaps:st.swaps,championChanged:st.championChanged}}
   if(act==="skip")return{deck:cloneDeck(orig),swaps:0,championChanged:false};
   if(act==="reset"){st.deck=cloneDeck(orig);st.pendingOut=null;st.pendingIn=null;
-   st.swaps=0;st.championChanged=false;st.msg="已重置，返去原本牌組";continue}
+   st.swaps=0;st.championChanged=false;st.msg="已重置，返回原本牌組";continue}
   if(!act||typeof act!=="string"){st.msg="";continue}
   const[kind,id]=act.split(":");
   if(kind==="champ"&&CARDS[id]){
@@ -7003,20 +7019,20 @@ async function runSideboard(pi,deckDef,oppInfo){
     st.deck.champion=id;st.msg="指定英雄改為「"+CARDS[id].zh+"」"}
    else if((st.deck.side||{})[id]>0){
     if(!st.pendingOut){st.pendingIn=id;
-     st.msg="已揀副牌英雄「"+CARDS[id].zh+"」，再撳一張主牌換出，佢就會換入嚟做指定英雄"}
+     st.msg="已選擇副牌英雄「"+CARDS[id].zh+"」，請選擇一張主牌與其交換，換入的英雄將成為指定英雄"}
     else{st.msg=sbSwap(st,st.pendingOut,id);
      if(st.deck.champion!==id&&(st.deck.cards[id]||0)>0){
       st.deck.champion=id;st.championChanged=true}
      st.pendingOut=null;st.pendingIn=null}}
    continue}
   if(kind==="out"&&CARDS[id]){
-   if(st.pendingOut===id){st.pendingOut=null;st.msg="取消揀選"}
+   if(st.pendingOut===id){st.pendingOut=null;st.msg="取消選取"}
    else if(st.pendingIn){st.msg=sbSwap(st,id,st.pendingIn);
     st.pendingOut=null;st.pendingIn=null}
    else{st.pendingOut=id;st.msg=""}
    continue}
   if(kind==="in"&&CARDS[id]){
-   if(st.pendingIn===id){st.pendingIn=null;st.msg="取消揀選"}
+   if(st.pendingIn===id){st.pendingIn=null;st.msg="取消選取"}
    else if(st.pendingOut){st.msg=sbSwap(st,st.pendingOut,id);
     st.pendingOut=null;st.pendingIn=null}
    else{st.pendingIn=id;st.msg=""}
@@ -7078,12 +7094,12 @@ async function showVsScreen(info){
   </div>
   <div class="vs-deck">牌組「${esc(x.deckName||"")}」${l?" "+domChips(l.domains):""}</div></div>`};
  const sideTxt=(me.side+foe.side>0)
-  ?`副牌換牌：下一步決定玩唔玩（你 <b>${me.side}</b> 張・對手 <b>${foe.side}</b> 張）`
+  ?`副牌換牌：下一步決定是否進行（你 <b>${me.side}</b> 張・對手 <b>${foe.side}</b> 張）`
   :"副牌：雙方未設定，照原牌組開始";
  const dur=animSpeed==="instant"?2600:Math.min(6200,Math.max(3400,animMs(4300)));
  const el=document.createElement("div");el.id="vsscreen";
  el.setAttribute("role","dialog");
- el.setAttribute("aria-label",`對戰介紹：${foe.name} 對 ${me.name}，${firstIsMe?"你":foe.name}先手，撳任何位繼續`);
+ el.setAttribute("aria-label",`對戰介紹：${foe.name} 對 ${me.name}，${firstIsMe?"你":foe.name}先手，輕觸任何位繼續`);
  el.innerHTML=`<div class="vs-wrap">
  <div class="vs-kicker">對戰開始</div>
  ${panel(foe,false,!firstIsMe)}
@@ -7095,7 +7111,7 @@ async function showVsScreen(info){
  <span>${sideTxt}</span><span>先到 <b>8</b> 分獲勝</span></div>
  <button class="primary vs-go" type="button">開始對戰</button>
  <div class="vs-auto"><i style="animation-duration:${dur}ms"></i></div>
- <div class="vs-skip">撳任何位即刻繼續・唔撳會自動入下一步</div>
+ <div class="vs-skip">輕觸任何位立即繼續・不輕觸會自動入下一步</div>
  </div>`;
  document.body.appendChild(el);
  try{if(typeof sfx==="function")sfx("turn")}catch(e){}
@@ -7108,19 +7124,19 @@ async function showVsScreen(info){
   el.addEventListener("click",finish)})}
 
 async function askSideDeckChoice(myDeck,oppDeck,oppWho){
- const v=await ask(`<h3>玩唔玩 Side Deck（副牌換牌）？</h3>
- <p class="mut" style="line-height:1.7">對手係 ${esc(oppWho)}・${LEGENDS[oppDeck.legend].zh}「${esc(oppDeck.name)}」。<br>
- 玩嘅話，開局抽牌之前雙方可以將副牌同主牌堆<b>一換一</b>（主牌堆保持 ${deckCount(myDeck)} 張），亦可以換指定英雄；唔玩就照原牌組直接開始。<br>
- 你副牌 ${sideCount(myDeck)} 張・對手副牌 ${sideCount(oppDeck)} 張${sideCount(myDeck)?"":"（你未設定副牌，玩嘅話你換唔到牌，但對手可以換）"}。</p>
+ const v=await ask(`<h3>是否進行 Side Deck（副牌換牌）？</h3>
+ <p class="mut" style="line-height:1.7">對手是 ${esc(oppWho)}・${LEGENDS[oppDeck.legend].zh}「${esc(oppDeck.name)}」。<br>
+ 玩的話，開局抽牌之前雙方可以將副牌與主牌堆<b>一換一</b>（主牌堆保持 ${deckCount(myDeck)} 張），亦可以換指定英雄；不玩就照原牌組直接開始。<br>
+ 你副牌 ${sideCount(myDeck)} 張・對手副牌 ${sideCount(oppDeck)} 張${sideCount(myDeck)?"":"（你未設定副牌，玩的話你無法更換牌，但對手可以換）"}。</p>
  <div class="acts"><button class="primary" onclick="answer(true)">玩，換牌</button>
- <button onclick="answer(false)">唔玩，直接開始</button></div>`);
+ <button onclick="answer(false)">不玩，直接開始</button></div>`);
  return !!v}
-async function startGame(){if(typeof online!=="undefined"&&online){showToast("線上房間開緊，請先離開房間先打 AI");view="online";render();return}
+async function startGame(){if(typeof online!=="undefined"&&online){showToast("請先離開目前的連線房間，再開始對戰 AI");view="online";render();return}
  if(typeof tutorial!=="undefined"&&tutorial){tutAbortGame();tutorial=null}
  auInit();auIntensity=0.72;
  const pd=deckPool[playerDeckIdx],ad=deckPool[aiDeckIdx];
  if(!pd||!ad||!deckInEnv(pd)||!deckInEnv(ad)){
-  await ask(`<h3>牌組唔符合${envName()}</h3><p>你揀嘅牌組有呢個環境唔用得嘅卡。請轉環境或者揀另一副牌組。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
+  await ask(`<h3>牌組不符合${envName()}</h3><p>你選擇的牌組有此環境不允許使用的卡牌。請切換環境或選擇另一副牌組。</p><div class="acts"><button class="primary" onclick="answer(null)">知道</button></div>`);
   return}
  let pDef=pd,aDef=ad,sideNote="";
  const first=Math.random()<0.5?0:1;
@@ -7130,7 +7146,7 @@ async function startGame(){if(typeof online!=="undefined"&&online){showToast("�
   const mine=await runSideboard(0,pd,{who:"AI 對手",legend:ad.legend,deckName:ad.name});
   pDef=mine.deck;
   const aiSb=aiSideboard(ad);aDef=aiSb.deck;
-  sideNote=`Side Deck 換牌：你換咗 ${mine.swaps} 對${mine.championChanged?"，指定英雄改為「"+CARDS[pDef.champion].zh+"」":""}；AI 換咗 ${aiSb.swaps} 對。`}
+  sideNote=`Side Deck 換牌：你更換了 ${mine.swaps} 對${mine.championChanged?"，指定英雄改為「"+CARDS[pDef.champion].zh+"」":""}；AI 更換了 ${aiSb.swaps} 對。`}
  newGame(pDef,aDef,{first});view="game";render();
  if(sideNote)log(sideNote);
  window._mull=new Set();
@@ -7138,13 +7154,13 @@ async function startGame(){if(typeof online!=="undefined"&&online){showToast("�
  window._mull=new Set();applyMulligan(0,mull);
  const ai=P(1);const bad=ai.hand.filter(id=>CARDS[id].energy>=5).slice(0,2);
  bad.forEach(id=>{ai.hand.splice(ai.hand.indexOf(id),1);drawCard(ai,true);ai.mainDeck.unshift(id)});
- if(bad.length)log(`AI 調度換咗 ${bad.length} 張牌。`);
+ if(bad.length)log(`AI 調度時更換了 ${bad.length} 張牌。`);
  render();await runTurns()}
 async function runTurns(){const game=G;while(G===game&&!G.over){const cur=G.turn;await takeTurn(cur);if(G!==game||G.over)break;
   if(P(cur).extraTurns>0){P(cur).extraTurns--;log(`${whoOf(P(cur))}因時間扭曲再行一回合。`);continue}
   G.turn=opp(G.turn);if(G.turn===G.first)G.turnNo++;render()}}
 async function takeTurn(pi){const game=G;const p=P(pi);G.phase="start";p.turnsTaken++;sfx(pi===0?"turn":"turnFoe");auIntensity=0.72;
- fxPhaseBanner(pi===0?"你嘅回合":oppLabel()+"回合");
+ fxPhaseBanner(pi===0?"你的回合":oppLabel()+"回合");
  /* 「本回合」計數器跟當前回合走（邊個回合都計，軍團/棄牌/已打裝備等）：
     每個回合開始、起始階段觸發之前，雙方一齊歸零。唔可以等到主階段先清，
     否則起始階段打嘅牌會被抹走，對手回合打嘅反應牌又會帶入下個回合。 */
@@ -7172,14 +7188,14 @@ async function takeTurn(pi){const game=G;const p=P(pi);G.phase="start";p.turnsTa
  {const tempUnits=p.units.filter(u=>u.temporary&&!temporarySuppressed(u));
   const suppressed=p.units.filter(u=>u.temporary&&temporarySuppressed(u));
   if(suppressed.length)
-   log("勒布朗・永珍歸宗："+suppressed.map(u=>"「"+unitName(u)+"」").join("、")+"喺呢個戰場嘅瞬息唔觸發。");
+   log("勒布朗・永珍歸宗："+suppressed.map(u=>"「"+unitName(u)+"」").join("、")+"在此戰場的瞬息不會觸發。");
   const tempGear=p.gear.filter(g=>g.temporary&&!g.attached);
   const attachedTemp=p.gear.filter(g=>g.temporary&&g.attached);
   if(attachedTemp.length)
-   log(attachedTemp.map(g=>"裝備「"+CARDS[g.cardId].zh+"」").join("、")+"裝備住，文字不生效，瞬息唔觸發。");
+   log(attachedTemp.map(g=>"裝備「"+CARDS[g.cardId].zh+"」").join("、")+"裝備住，文字不生效，瞬息不會觸發。");
   if(tempUnits.length||tempGear.length){
    log("瞬息觸發："+[...tempUnits.map(u=>"「"+unitName(u)+"」"),
-    ...tempGear.map(g=>"裝備「"+CARDS[g.cardId].zh+"」")].join("、")+"將喺計分前被消滅。");
+    ...tempGear.map(g=>"裝備「"+CARDS[g.cardId].zh+"」")].join("、")+"將在計分前被消滅。");
    await temporaryChainWindow(pi,tempUnits,tempGear);
    for(const u of tempUnits)
     if(p.units.includes(u)&&u.temporary&&!temporarySuppressed(u))
@@ -7203,9 +7219,9 @@ async function takeTurn(pi){const game=G;const p=P(pi);G.phase="start";p.turnsTa
    for(const u of[...bfUnits(bf)])await dealDamage(u,1,pi,true)}
   if(G.bfs[bf].id==="unlbf209"&&G.bfs[bf].controller===pi&&bfUnits(bf,pi).length&&
    await askYes(pi,"屠宰碼頭","消滅你在此處一名單位，抽1張？",false)){
-   const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===bf,"屠宰碼頭：揀單位消滅");
+   const t=await chooseUnit(pi,x=>x.owner===pi&&x.loc===bf,"屠宰碼頭：選擇單位消滅");
    if(t){if(await killUnit(t,"屠宰碼頭"))drawCard(p);
-    else log(`屠宰碼頭：「${unitName(t)}」無被消滅（死亡被防止或被替代），唔抽牌。`)}}
+    else log(`屠宰碼頭：「${unitName(t)}」未被消滅（死亡被防止或被替代），不抽牌。`)}}
   if(G.bfs[bf].id==="unlbf205"){}
  }
  for(const u of[...p.units])if(u.cardId==="unl084")spawnToken(pi,"sprite","base",true);
@@ -7224,13 +7240,13 @@ async function takeTurn(pi){const game=G;const p=P(pi);G.phase="start";p.turnsTa
   await holdTriggers(pi,bf);if(G.over)return}
  /* 導引 + 抽牌 */
  const firstTurn=G.turnNo===1&&pi!==G.first;const n=channel(p,firstTurn?3:2,false);
- log(`${whoOf(p)}回合 ${G.turnNo}：喚醒、據守計分、導引 ${n} 張符文、抽1張。`);
+ log(`${whoOf(p)}的第 ${G.turnNo} 回合：喚醒、據守計分、導引 ${n} 張符文，並抽 1 張牌。`);
  drawCard(p,true);
  if(G.over)return;
  G.phase="main";
  if(p.iascyllaPending!==undefined&&p.iascyllaPending!==null){
   const bf=p.iascyllaPending;p.iascyllaPending=null;
-  const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc!==bf,"婭希拉：可將一名敵方單位移動到此戰場（取消唔用）");
+  const t=await chooseUnit(pi,x=>x.owner!==pi&&x.loc!==bf,"婭希拉：可將一名敵方單位移動到此戰場（取消則不使用）");
   if(t)await moveUnitTo(pi,t,bf)}
  render();
  await flushPendingTriggers();
@@ -7274,7 +7290,7 @@ async function takeTurn(pi){const game=G;const p=P(pi);G.phase="start";p.turnsTa
    let dom=null;
    if(p.isAI)dom=exh[0].domain;
    else{const doms=[...new Set(exh.map(r=>r.domain))];
-    dom=await askP(pi,`<h3>安妮傳奇（回合結束）</h3><p>讓最多兩枚符文活躍（${i+1}/2），留嚟打反應牌。</p><div class="acts">${doms.map(d=>`<button class="primary" onclick="answer('${d}')">${DOM[d]}符文活躍</button>`).join("")}<button onclick="answer(null)">唔使</button></div>`)}
+    dom=await askP(pi,`<h3>安妮傳奇（回合結束）</h3><p>讓最多兩枚符文活躍（${i+1}/2），留作打反應牌。</p><div class="acts">${doms.map(d=>`<button class="primary" onclick="answer('${d}')">${DOM[d]}符文活躍</button>`).join("")}<button onclick="answer(null)">不使用</button></div>`)}
    if(!dom)break;const r=p.runes.find(r=>!r.ready&&r.domain===dom);if(r)r.ready=true}
   log("安妮傳奇：回合結束活躍符文。")}
  if(p.targonReady){let c=0;p.runes.forEach(r=>{if(!r.ready&&c<p.targonReady){r.ready=true;c++}});
@@ -7287,7 +7303,7 @@ window.endTurn=async function(pi){if(pi===undefined||pi===0)clearHandSel();
  pi=pi||0;if(!endTurnResolve||busy||G.turn!==pi||G.phase!=="main")return;
  const p=P(pi),playable=p.hand.filter(id=>canAffordCard(p,CARDS[id])).length;
  const ready=p.units.filter(u=>u.ready).length;
- if(playable||ready){const v=await askP(pi,`<h3>結束回合？</h3><p>你仲有${playable?` <b>${playable} 張打得起嘅手牌</b>`:""}${playable&&ready?"同":""}${ready?` <b>${ready} 名活躍單位</b>未移動`:""}。真係結束？</p><div class="acts"><button class="gold" onclick="answer(true)">結束回合</button><button class="primary" onclick="answer(false)">繼續行動</button></div>`);
+ if(playable||ready){const v=await askP(pi,`<h3>結束回合？</h3><p>你仍有${playable?` <b>${playable} 張可打出的手牌</b>`:""}${playable&&ready?"及":""}${ready?` <b>${ready} 名活躍單位</b>未移動`:""}。確定要結束回合嗎？</p><div class="acts"><button class="gold" onclick="answer(true)">結束回合</button><button class="primary" onclick="answer(false)">繼續行動</button></div>`);
   if(!v)return}
  if(tutorial&&pi===0)tutorial.flags.ended=true;
  const r=endTurnResolve;endTurnResolve=null;G.banner="";selectedUnits.clear();r()};
@@ -7295,9 +7311,9 @@ window.playHand=async function(idx,pi,choice){
  /* 本機視角（包括線上客人）：撳手牌先揀牌升起，確認先出牌／傳 intent */
  if(pi===undefined||pi===0){selectHandCard(idx);return}
  const p=P(pi),id=p.hand[idx];if(!id)return;const card=CARDS[id];
- if(busy){showToastP(pi,"處理緊，等一等");return}
+ if(busy){showToastP(pi,"正在處理，請稍候");return}
  if(G.over){showToastP(pi,"對局已結束");return}
- if(G.turn!==pi||G.phase!=="main"){showToastP(pi,"未到你回合——對手行動緊");return}
+ if(G.turn!==pi||G.phase!=="main"){showToastP(pi,"對手正在行動，請稍候");return}
  if(choice!==undefined&&choice!==null){
   /* 線上客人已喺本機揀好目的地，房主直接驗證執行 */
   busy=true;try{
@@ -7317,7 +7333,7 @@ window.playHand=async function(idx,pi,choice){
  if(afford&&locOpts&&anyLoc){
   /* 單位：直接揀打出目的地；唔打得嘅戰場照顯示並寫明原因 */
   actsHtml=`<div class="locacts">${locOpts.map(o=>`<button class="${o.ok?"primary":""}" ${o.ok?`onclick="answer('loc:${o.loc}')"`:"disabled"}>打出到${o.label}（${cost}能量${pw?"+"+pw+"符能":""}）<span class="locsub">${o.ok?o.sub:o.reason}</span></button>`).join("")}
-  ${canHide?`<button onclick="answer('hide')">暗藏到你控制嘅戰場<span class="locsub">付任意符能，之後免費以反應打出</span></button>`:""}
+  ${canHide?`<button onclick="answer('hide')">暗藏到你控制的戰場<span class="locsub">付任意符能，之後免費以反應打出</span></button>`:""}
   <button onclick="answer(null)">取消</button></div>`}
  else{
   const acts=[];
@@ -7329,9 +7345,9 @@ window.playHand=async function(idx,pi,choice){
  <div><h3 style="margin:0">${esc(card.zh)}</h3><p class="mut" style="margin:4px 0">${esc(card.en)}・${domChips(card.domains)} ${card.type==="unit"?"單位・戰力"+card.might:card.type==="spell"?"法術":"裝備"}</p>
  <p style="margin:4px 0">${cardBadges(card)}</p><p style="line-height:1.65;margin:6px 0">${esc(card.text)}</p>
  ${legionHintHtml(p,card)}
- ${afford?`<p class="ok"><b>打得起</b>：${cost}能量${pw?" + "+pw+"符能":""}（活躍符文 ${readyRunes(p)} 張）</p>`
-  :`<p class="err"><b>費用不足</b>：需要 ${cost}能量${pw?" + "+pw+"符能":""}，你而家有活躍符文 ${readyRunes(p)} 張${canHide?"；可以改為暗藏":""}。</p>`}
- ${afford&&locOpts&&!anyLoc?`<p class="err"><b>而家無合法打出位置</b>：${locOpts.map(o=>o.reason).filter(Boolean)[0]||""}</p>`:""}
+ ${afford?`<p class="ok"><b>費用足夠</b>：${cost}能量${pw?" + "+pw+"符能":""}（活躍符文 ${readyRunes(p)} 張）</p>`
+  :`<p class="err"><b>費用不足</b>：需要 ${cost}能量${pw?" + "+pw+"符能":""}，你目前有活躍符文 ${readyRunes(p)} 張${canHide?"；可以改為暗藏":""}。</p>`}
+ ${afford&&locOpts&&!anyLoc?`<p class="err"><b>目前無合法打出位置</b>：${locOpts.map(o=>o.reason).filter(Boolean)[0]||""}</p>`:""}
  </div></div>${actsHtml}`);
  if(!v)return;busy=true;try{
   if(v==="hide")await hideCard(pi,id);
@@ -7376,8 +7392,8 @@ window.playChampion=async function(pi){if(onlineGuest()){onlineSend({t:"intent",
  }finally{busy=false;render()}};
 function moveDestsFor(units){if(!units.length)return[];
  /* Core Rules 144.3：多名單位可同時標準移動，目的地必須相同（144.3.a），
-    起點唔使相同（144.3.b）；基地→戰場 144.4.a、戰場→基地 144.4.b、
-    有【遊走】先可以戰場→戰場 144.4.c/810.1.b。逐名單位判定去唔去到。 */
+    起點不必相同（144.3.b）；基地→戰場 144.4.a、戰場→基地 144.4.b、
+    有【遊走】才可戰場→戰場 144.4.c/810.1.b。逐名單位判定能否前往。 */
  const d=[];
  if(units.every(u=>typeof u.loc==="number"))d.push("base");
  bfIdxs().forEach(i=>{
@@ -7391,28 +7407,28 @@ window.moveSelected=async function(dest,pi,uids){
  const units=(uids?uids.map(unitByUid):[...selectedUnits].map(unitByUid)).filter(u=>u&&u.owner===pi&&u.ready);
  if(busy||!units.length)return;
  dest=dest==="base"?"base":Number(dest);
- if(G.turn!==pi||G.phase!=="main"||!moveDestsFor(units).includes(dest)){showToastP(pi,"呢個位置唔移動得");return}
+ if(G.turn!==pi||G.phase!=="main"||!moveDestsFor(units).includes(dest)){showToastP(pi,"此位置無法移動");return}
  busy=true;if(!uids)selectedUnits.clear();render();
  try{await moveUnits(pi,units,dest)}finally{busy=false;render()}};
 window.bfTap=function(e,i){if(e.target.closest(".ucard,button"))return;
  if(moveDests().includes(i)){moveSelected(i);return}
  if(selectedUnits.size){
-  showToast("呢組單位唔可以一齊移動到呢度：戰場單位要有【遊走】先可以直接去另一戰場，全部單位目的地要一樣");return}
+  showToast("這組單位不可一起移動到此處：戰場單位須有【遊走】才可直接前往另一戰場，全部單位目的地須相同");return}
  showZoom("bf",G.bfs[i].id)};
 window.baseTap=function(e){if(e.target.closest(".ucard,button"))return;
  if(moveDests().includes("base"))moveSelected("base")};
 window.unitTap=function(uid){const u=unitByUid(uid);if(!u)return;
- if(u.owner!==0){showToast(`敵方「${unitName(u)}」戰力${might(u)}${u.damage?"・已傷"+u.damage:""}（長按睇卡）`);return}
+ if(u.owner!==0){showToast(`敵方「${unitName(u)}」戰力${might(u)}${u.damage?"・已傷"+u.damage:""}（長按查看卡）`);return}
  toggleUnit(uid)};
 window.toggleUnit=function(uid){const u=unitByUid(uid);if(!u||u.owner!==0)return;
- if(busy){showToast("處理緊，等一等");return}
- if(G.turn!==0||G.phase!=="main"){showToast("未到你回合——對手行動緊");return}
+ if(busy){showToast("正在處理，請稍候");return}
+ if(G.turn!==0||G.phase!=="main"){showToast("對手正在行動，請稍候");return}
  if(selectedUnits.has(uid))selectedUnits.delete(uid);
- else if(!u.ready){showToast(`「${unitName(u)}」休眠中，唔移動得`);return}
+ else if(!u.ready){showToast(`「${unitName(u)}」休眠中，無法移動`);return}
  else{selectedUnits.add(uid);
   const cur=[...selectedUnits].map(unitByUid).filter(Boolean);
   if(cur.length>1&&!moveDestsFor(cur).length)
-   showToast("呢組單位無共同合法目的地：戰場單位要有【遊走】，先可以連基地單位一齊去另一戰場")}
+   showToast("這組單位無共同合法目的地：戰場單位須有【遊走】，才可連同基地單位一起前往另一戰場")}
  render()};
 window.unitAbility=async function(uid,pi){if(onlineGuest()){onlineSend({t:"intent",act:"unitAbility",uid});return}
  pi=pi||0;if(busy||G.turn!==pi)return;const u=unitByUid(uid),p=P(pi);if(!u||u.owner!==pi)return;
@@ -7429,7 +7445,7 @@ window.unitAbility=async function(uid,pi){if(onlineGuest()){onlineSend({t:"inten
    u.ready=false;gainXP(pi,1);log("訓練場地：休眠單位獲得1經驗。")}
   else if(u.cardId==="unl160"&&typeof u.loc==="number"&&u.ready){
    u.ready=false;spawnToken(pi,"bird",u.loc);spawnToken(pi,"bird",u.loc);
-   log("超柔軟魄羅喺戰場打出兩名戰鷹。")}
+   log("超柔軟魄羅在戰場打出兩名戰鷹。")}
   else if(hasFx(u,"udyr")&&u.buffs>0){await spendBuff(u);
    const t=await chooseUnit(pi,x=>x.owner!==pi&&typeof x.loc==="number","烏迪爾：對戰場敵方造成2傷");
    if(t)await dealDamage(t,2,pi,true)}
@@ -7443,7 +7459,7 @@ async function heimerAbility(pi,u){const p=P(pi);
  p.units.forEach(x=>{if(x.uid!==u.uid&&FULL_ACT[x.cardId]&&FULL_ACT[x.cardId].unit)
   options.push({label:unitName(x)+"："+FULL_ACT[x.cardId].label,run:async()=>{await FULL_ACT[x.cardId].run(pi,u)}})});
  if(p.legendReady)options.push({label:"傳奇異能（"+p.legend.zh+"）",run:async()=>{await legendAbility(pi)}});
- if(!options.length){log("黑默丁格無可複製嘅休眠異能。");return}
+ if(!options.length){log("黑默丁格無可複製的休眠異能。");return}
  let idx=p.isAI?0:await askP(pi,`<h3>黑默丁格・發明家</h3><p>休眠黑默丁格，使用一項友方休眠異能：</p><div class="acts">${options.map((o,i)=>`<button onclick="answer(${i})">${esc(o.label)}</button>`).join("")}<button onclick="answer(null)">取消</button></div>`);
  if(idx===null||idx===undefined)return;
  u.ready=false;await options[Number(idx)].run()}
@@ -7569,7 +7585,7 @@ async function aiMove(pi){const p=P(pi);
  for(let bf=0;bf<G.bfs.length;bf++){if(G.over)return;
   const readyBase=p.units.filter(u=>u.ready&&u.loc==="base");
   const gankers=p.units.filter(u=>u.ready&&typeof u.loc==="number"&&u.loc!==bf&&hasGanking(u));
-  /* 144.3.b 起點唔使相同：基地單位＋有遊走嘅戰場單位可以同一移動一齊進攻 */
+  /* 144.3.b 起點不必相同：基地單位＋有遊走的戰場單位可同一移動一起進攻 */
   const groups=[readyBase,...[...new Set(gankers.map(u=>u.loc))].map(loc=>gankers.filter(u=>u.loc===loc)),[...readyBase,...gankers]].filter(a=>a.length);
   if(!groups.length)continue;
   const defenders=bfUnits(bf,opp(pi));const mine=bfUnits(bf,pi);
@@ -7609,43 +7625,43 @@ async function aiShowdown(pi,bf){const p=P(pi);
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,ambush,{loc:bf,showdownBF:bf}))||p.playedThisTurn>before}
  return false}
 /* ===== 牌組驗證 / 匯出入 ===== */
-function validateDeck(d){const errs=[];const legend=LEGENDS[d.legend];if(!legend)errs.push("未揀傳奇");
+function validateDeck(d){const errs=[];const legend=LEGENDS[d.legend];if(!legend)errs.push("未選擇傳奇");
  const total=deckCount(d);if(total<40)errs.push(`主牌堆 ${total}/40（至少40張，含指定英雄）`);
  const champ=CARDS[d.champion];
- if(!champ)errs.push("未揀指定英雄");
- else if(legend&&!champ.tags.includes(legend.champ))errs.push(`指定英雄必須係 ${legend.champ}`);
+ if(!champ)errs.push("未選擇指定英雄");
+ else if(legend&&!champ.tags.includes(legend.champ))errs.push(`指定英雄必須是 ${legend.champ}`);
  if(champ&&!(d.cards[d.champion]>=1))errs.push("指定英雄須計入主牌堆40張之內");
  let sig=0;
  Object.entries(d.cards).forEach(([id,n])=>{const c=CARDS[id];if(!c){errs.push("未知卡 "+id);return}
   if(n>3)errs.push(`「${c.zh}」${n}張，超過上限3張`);
   if(c.fx.includes("unique1")&&n>1)errs.push(`「${c.zh}」獨特，牌組限1張`);
-  if(c.fx.includes("signature")&&legend&&!c.tags.includes(legend.champ))errs.push(`專屬卡「${c.zh}」唔屬於 ${legend.champ}`);
-  if(legend&&!c.domains.every(x=>legend.domains.includes(x)))errs.push(`「${c.zh}」流派唔符合傳奇`);
-  if(isBannedCard(c))errs.push(`「${c.zh}」係禁卡（繁中第二賽季禁卡表），構築賽唔可以用`);
+  if(c.fx.includes("signature")&&legend&&!c.tags.includes(legend.champ))errs.push(`專屬卡「${c.zh}」不屬於 ${legend.champ}`);
+  if(legend&&!c.domains.every(x=>legend.domains.includes(x)))errs.push(`「${c.zh}」流派不符合傳奇`);
+  if(isBannedCard(c))errs.push(`「${c.zh}」是禁卡（繁中第二賽季禁卡表），構築賽不可用`);
   if(!inEnvCard(c))errs.push(cardEnvHint(c));
   if(c.fx.includes("signature"))sig+=n});
- if(legend&&!inEnvLegend(legend))errs.push(`傳奇「${legend.zh}」係${legend.set}傳奇，${envName()}唔可以用`);
- d.bfs.forEach(id=>{if(isBannedBF(BFS[id]))errs.push(`戰場「${BFS[id].zh}」係禁卡（繁中第二賽季禁卡表），構築賽唔可以用`);
-  if(!inEnvBF(BFS[id]))errs.push(`戰場「${BFS[id].zh}」係${BFS[id].set}戰場，${envName()}唔可以用`)});
- /* 副牌（Side Deck）：最多10張，只可以放主牌類型（單位/法術/裝備，
+ if(legend&&!inEnvLegend(legend))errs.push(`傳奇「${legend.zh}」是${legend.set}傳奇，${envName()}不可用`);
+ d.bfs.forEach(id=>{if(isBannedBF(BFS[id]))errs.push(`戰場「${BFS[id].zh}」是禁卡（繁中第二賽季禁卡表），構築賽不可用`);
+  if(!inEnvBF(BFS[id]))errs.push(`戰場「${BFS[id].zh}」是${BFS[id].set}戰場，${envName()}不可用`)});
+ /* 副牌（Side Deck）：最多10張，僅可放入主牌類型（單位/法術/裝備，
     唔可以放符文/傳奇/戰場）；主+副同名合共最多3張（獨特1張），
     流派、專屬、禁卡、環境規則同主牌堆一樣 */
  const side=d.side||{};
  const sideTotal=Object.values(side).reduce((a,b)=>a+b,0);
  if(sideTotal>10)errs.push(`副牌 ${sideTotal}/10（最多10張）`);
  Object.entries(side).forEach(([id,n])=>{const c=CARDS[id];
-  if(!c){errs.push("副牌有未知卡 "+id+"（副牌只可以放單位/法術/裝備）");return}
+  if(!c){errs.push("副牌有未知卡 "+id+"（副牌僅可放入單位/法術/裝備）");return}
   if((d.cards[id]||0)+n>3)errs.push(`「${c.zh}」主牌+副牌合共 ${(d.cards[id]||0)+n}張，超過上限3張`);
   if(c.fx.includes("unique1")&&(d.cards[id]||0)+n>1)errs.push(`「${c.zh}」獨特，主牌+副牌合共限1張`);
-  if(c.fx.includes("signature")&&legend&&!c.tags.includes(legend.champ))errs.push(`副牌專屬卡「${c.zh}」唔屬於 ${legend.champ}`);
-  if(legend&&!c.domains.every(x=>legend.domains.includes(x)))errs.push(`副牌「${c.zh}」流派唔符合傳奇`);
-  if(isBannedCard(c))errs.push(`副牌「${c.zh}」係禁卡（繁中第二賽季禁卡表），構築賽唔可以用`);
+  if(c.fx.includes("signature")&&legend&&!c.tags.includes(legend.champ))errs.push(`副牌專屬卡「${c.zh}」不屬於 ${legend.champ}`);
+  if(legend&&!c.domains.every(x=>legend.domains.includes(x)))errs.push(`副牌「${c.zh}」流派不符合傳奇`);
+  if(isBannedCard(c))errs.push(`副牌「${c.zh}」是禁卡（繁中第二賽季禁卡表），構築賽不可用`);
   if(!inEnvCard(c))errs.push("副牌"+cardEnvHint(c));
   if(c.fx.includes("signature"))sig+=n});
  if(sig>3)errs.push("專屬卡總數（主牌+副牌）超過3張");
  const runeTotal=Object.values(d.runes).reduce((a,b)=>a+b,0);
  if(runeTotal!==12)errs.push(`符文 ${runeTotal}/12（剛好12張）`);
- Object.keys(d.runes).forEach(r=>{if(legend&&!legend.domains.includes(r))errs.push("符文流派唔符合傳奇")});
+ Object.keys(d.runes).forEach(r=>{if(legend&&!legend.domains.includes(r))errs.push("符文流派不符合傳奇")});
  if(d.bfs.length!==3||new Set(d.bfs).size!==3)errs.push("戰場須剛好3張且名稱不同");
  return errs}
 function deckCode(d){return btoa(unescape(encodeURIComponent(JSON.stringify(d))))}
@@ -7696,7 +7712,7 @@ G.victory=8;G.turn=0;G.first=0;G.turnNo=1;G.phase="setup";G.combat=null;
 G.pendingConquer=[];G.log=[];
 tutResetPlayer(0,cfg.me);tutResetPlayer(1,cfg.opp);
 if(cfg.units)cfg.units();
-log("<b>教學關卡開始</b>：易大師陪你練，照左上角教練提示一步步做。");
+log("<b>教學關卡開始</b>：請按照易大師的提示完成任務。");
 render()}
 /* 章節式教學：易大師收徒 storyline，7 章 21 課，由淺入深；
 第四章成章專講法術對決（焦點傳遞／行動反應／雙方傳遞／暗藏翻開）。
@@ -7706,142 +7722,124 @@ render()}
 const TUT_RANKS=["入門弟子","練劍弟子","守陣弟子","悟劍弟子","破招弟子","鑄劍弟子","親傳弟子","無極傳人"];
 const TUT_CHAPTERS=[
 {id:"ch1",title:"第一章・踏入道場",sub:"認識戰場、回合流程、符文",
-story:"易大師喺無極道場門口等你：「劍，要由握劍開始學。」蓋倫自告奮勇做陪練——佢話輸俾新手都唔介意（佢未必知自己會輸幾多次）。",
+story:"易大師在無極道場迎接你。蓋倫將擔任陪練，與你一起熟悉戰場。",
 lessons:[
-{id:"setup",title:"開局與調度",sub:"傳奇、英雄、戰場、手牌點嚟",mulligan:true,
-yi:"「第一課，唔好貪心。手牌唔啱就換，劍客唔會拎住鈍劍上陣。」",
-intro:["每局開始：你嘅<b>傳奇</b>（易大師）同<b>指定英雄</b>放喺場邊，雙方各出一張<b>戰場</b>放中間，先到 <b>8 分</b>贏。",
-"起始手牌 4 張，可以<b>調度（Mulligan）</b>：揀最多 2 張換走，放牌堆底再抽。早期通常換走太貴、暫時打唔出嘅牌。",
-"呢課手牌有兩張貴牌（5費、6費），建議換走佢哋；之後打出一名單位，再結束回合。"],
-objective:"完成調度 → 打出一名單位到基地 → 結束回合",
-setup(){tutSetup({me:{hand:["stalwart","clockwork","playful","ogs005"],draws:["enGarde","meditation","wielder"],runeTop:["Calm","Body"]},
+{id:"setup",title:"開局與調度",sub:"傳奇、指定英雄與起手調度",mulligan:true,
+yi:"「選擇起手牌時，先想想第一回合能打出甚麼。」",
+intro:["雙方各有一張傳奇及一名指定英雄，並各自提供一個戰場。一般對局的獲勝目標為 8 分。", "起手抽 4 張牌，最多可將 2 張放到一旁。補抽相同數量後，再將換出的牌放到主牌堆底。", "建議換出「嬉鬧幽靈」及「西風聖鳥」，保留可以立即打出的低費用單位。"],
+objective:"完成調度 → 在基地打出單位 → 結束回合",
+setup(){tutSetup({me:{hand:["stalwart","clockwork","playful","ogs005"],draws:["enGarde","meditation","stalwart"],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["daringPoro"],runeTop:["Body","Order"]}})},
 steps:[
-{text:"起手換牌：撳貴牌（嬉鬧幽靈 5費、西風聖鳥 6費）放到一旁（縮細變灰），再撳「確認換牌」；唔換就撳「保留手牌」。",
+{text:"選擇最多兩張牌進行調度，也可以保留全部手牌。",
 done:()=>!!(tutorial&&tutorial.flags.mulligan)},
-{text:"回合開始會自動導引符文同抽牌。而家撳一張 2 費單位（堅毅普羅／發條管理員），揀目的地「基地」打出。",
-hl:".hcard2.playable",done:()=>P(0).units.length>0},
-{text:"單位休眠進場，今回合移動唔到。撳右下「結束回合」（有確認提示就撳「結束回合」），等陪練回合完返到你。",
+{text:"選取「堅毅普羅」或「發條管理員」，在基地打出。",
+hl:".hcard2.playable",done:()=>P(0).units.some(u=>["stalwart","clockwork"].includes(u.cardId)&&u.loc==="base")},
+{text:"單位以休眠狀態進場。請選擇「結束回合」，等待下一回合開始。",
 hl:".endturn",done:()=>!!(tutorial&&tutorial.flags.ended&&G.turn===0&&G.phase==="main")}]},
-{id:"turnflow",title:"回合流程",sub:"開始階段 → 行動 → 結束回合",
-yi:"「呼吸有節奏，出劍先有節奏。記住每個回合嘅三段：醒、行、收。」",
-intro:["每個回合分三段：<b>開始階段</b>（所有單位同符文重新活躍、導引 2 張符文、抽 1 張）→ <b>行動階段</b>（打牌、移動、進攻，任你安排順序）→ <b>結束回合</b>。",
-"你基地嘅堅毅普羅上回合休眠咗，開始階段已經自動企直；符文都活躍返，仲導引多 2 枚。",
-"行動階段冇固定順序：可以先移動再打牌，或者打完牌先移動，點順手點嚟。"],
-objective:"睇開始階段自動做咗乜 → 打出發條管理員 → 結束回合",
+{id:"turnflow",title:"回合流程",sub:"起始階段、主階段與回合結束",
+yi:"「觀察回合開始時的變化，便能掌握行動的節奏。」",
+intro:["回合開始時，喚醒己方單位和符文，結算據守得分，再導引符文及抽牌。", "本回合，你的普羅和兩枚符文已恢復活躍，另外導引了兩枚符文，並抽了一張牌。", "主階段可以自行安排出牌及移動順序。「發條管理員」進場時，可額外支付止靜符能抽一張牌。"],
+objective:"觀察回合開始時的變化 → 在基地打出發條管理員 → 結束回合",
 setup(){tutSetup({me:{hand:["clockwork"],draws:["stalwart","meditation"],runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["daringPoro"],runeTop:["Body","Order"]},
 units(){tutUnit(0,"stalwart","base",false)}})},
 steps:[
-{text:"開始階段已經自動完成：普羅企直（活躍）、符文活躍兼導引 2 枚、抽咗 1 張。而家係你嘅行動階段。",
+{text:"觀察普羅和符文恢復活躍，並等待導引及抽牌完成。",
 done:()=>G.phase==="main"&&P(0).units.some(u=>u.cardId==="stalwart"&&u.ready)&&P(0).hand.length>=2},
-{text:"撳「發條管理員」（2費）打出到基地。行動階段打幾多張牌都得，俾得起費用就得。",
-hl:".hcard2.playable",done:()=>P(0).units.length>=2},
-{text:"做完就撳「結束回合」。陪練回合完咗，會再到你嘅開始階段——成個流程就係咁循環。",
+{text:"在基地打出「發條管理員」。你可以選擇是否額外支付止靜符能抽牌。",
+hl:".hcard2.playable",done:()=>P(0).units.some(u=>u.cardId==="clockwork"&&u.loc==="base")},
+{text:"選擇「結束回合」。蓋倫的回合結束後，你將再次進入起始階段。",
 hl:".endturn",done:()=>!!(tutorial&&tutorial.flags.ended&&G.turn===0&&G.phase==="main"&&G.turnNo>=2)}]},
-{id:"runes",title:"符文：能量與符能",sub:"導引、休眠符文、回收符文",
-yi:"「符文係你嘅內力。休眠係運氣，回收係放血——放血之前諗清楚值唔值。」",
-intro:["每回合開始<b>導引 2 張符文</b>（後攻第一回合 3 張）。符文有兩個用途：",
-"<b>能量</b>：休眠（打橫）符文俾能量，回合開始會重新活躍。卡左上角數字就係能量費。",
-"<b>符能</b>：費用有「+符能」嘅牌，要<b>回收</b>一枚啱流派嘅符文（放返符文牌堆底）俾符能。易大師・沉靜冥思要 5 能量＋1 止靜符能。"],
-objective:"打出易大師・沉靜冥思（5能量＋1止靜符能）",
+{id:"runes",title:"符文：能量與符能",sub:"導引、休眠與回收符文",
+yi:"「能量與符能是兩種不同的資源。」",
+intro:["通常每回合導引兩枚符文，後手玩家在第一回合導引三枚。", "休眠一枚符文可產生一點能量。休眠的符文會留在場上，下回合可再次喚醒。", "回收符文可產生對應流派的符能。回收後，該符文會回到符文牌堆底。"],
+objective:"支付 5 能量及 1 止靜符能 → 在基地打出易大師・沉靜冥思",
 setup(){tutSetup({me:{hand:["ogs004","stalwart"],draws:["confront","meditation"],
 runes:[["Calm",false],["Calm",false],["Body",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["daringPoro"],runeTop:["Body","Order"]}})},
 steps:[
-{text:"你場上有 4 枚符文，回合開始全部活躍，再導引 2 枚，一共 6 枚。睇吓右下符文區：活躍嘅有色，休眠嘅會變灰打橫。",
+{text:"等待四枚符文恢復活躍，並再導引兩枚。",
 done:()=>G.phase==="main"&&(P(0).runes.length>=6||P(0).units.some(u=>u.cardId==="ogs004"))},
-{text:"撳「易大師・沉靜冥思」打出：5 枚符文休眠俾能量，1 枚止靜符文回收俾符能。",
+{text:"選取手牌「易大師・沉靜冥思」，在基地打出。留意支付能量及回收符文後的變化。",
 hl:".hcard2.playable",done:()=>P(0).units.some(u=>u.cardId==="ogs004")}]}]},
 {id:"ch2",title:"第二章・出牌、移動與得分",sub:"休眠進場、征服、據守",
-story:"基本功練好，易大師帶你去戰場邊：「得分唔係靠殺，係靠企得住。」蓋倫喺對面揮手，話佢已經準備好俾你征服。",
+story:"易大師帶你來到戰場，示範如何部署、征服與據守。",
 lessons:[
-{id:"enter",title:"打出單位與休眠進場",sub:"單位一般打去基地，休眠進場",
-yi:"「新兵上陣要喘口氣。休眠進場，唔係弱，係蓄勢。」",
-intro:["單位一般只能打到<b>基地</b>或者<b>你控制嘅戰場</b>，唔可以直接打入未征服嘅戰場。",
-"單位通常<b>休眠進場</b>（打橫、變灰），今回合移動唔到；等下回合開始活躍，先可以移動去征服。",
-"呢課完整行一次：打單位 → 結束回合 → 下回合移動征服得分。"],
-objective:"打出堅毅普羅 → 結束回合 → 下回合移動征服左邊戰場",
+{id:"enter",title:"打出單位與休眠進場",sub:"休眠進場與下一回合的移動",
+yi:"「新加入的單位通常需要時間準備。」",
+intro:["你可以將單位打出至基地或己方控制的戰場。一般情況下，不能直接打入中立戰場。", "單位通常以休眠狀態進場。灰色橫置的單位無法進行一般移動。", "下一回合開始時，普羅會恢復活躍。屆時便可派牠前往「暗巷酒館」。"],
+objective:"在基地打出堅毅普羅 → 結束回合 → 下一回合征服暗巷酒館",
 setup(){tutSetup({me:{hand:["stalwart"],draws:["clockwork","meditation"],runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["daringPoro"],runeTop:["Body","Order"]}})},
 steps:[
-{text:"撳「堅毅普羅」（2費），目的地揀「基地」打出。留意佢打橫休眠進場。",
-hl:".hcard2.playable",done:()=>P(0).units.length>0},
-{text:"休眠單位移動唔到。撳「結束回合」，等陪練過完，返到你回合佢就會活躍。",
+{text:"選取「堅毅普羅」，在基地打出。",
+hl:".hcard2.playable",done:()=>P(0).units.some(u=>u.cardId==="stalwart"&&u.loc==="base"&&!u.ready)},
+{text:"普羅正在休眠。請結束回合，等待牠恢復活躍。",
 hl:".endturn",done:()=>!!(tutorial&&tutorial.flags.ended&&G.turn===0&&G.phase==="main"&&(P(0).units.some(u=>u.ready)||bfUnits(0,0).length>0))},
-{text:"普羅活躍咗。撳佢揀選，再撳左邊戰場「暗巷酒館」移動過去——獨佔空戰場即刻征服＋1分。",
+{text:"選取普羅，移動至左方的「暗巷酒館」。本課會自動傳遞焦點。",
 hl:".ucard.canact",done:()=>G.bfs[0].controller===0&&P(0).score>=1}]},
-{id:"playunit",title:"活躍進場：迎敵之息",sub:"效果令單位企直進場，即刻移動",
-yi:"「有啲劍法唔使蓄勢。迎敵之息——出鞘即戰。」",
-intro:["有或者效果寫明，單位先會<b>活躍進場</b>，一落地就可以移動。",
-"「迎敵之息」係行動法術：令你今回合打出嘅單位活躍進場，仲抽 1 張。",
-"順序好重要：要先打迎敵之息，先打單位，單位先會活躍。"],
-objective:"先打迎敵之息，再打單位活躍進場並移動征服戰場",
+{id:"playunit",title:"活躍進場：迎敵之息",sub:"先施放法術，再打出單位",
+yi:"「出牌的先後次序，往往決定了進攻的時機。」",
+intro:["「迎敵之息」是行動法術。施放後抽一張牌，本回合隨後打出的單位會以活躍狀態進場。", "這個效果不會喚醒已在場上休眠的單位，因此必須先施放法術。"],
+objective:"先施放迎敵之息 → 在基地打出堅毅普羅 → 征服暗巷酒館",
 setup(){tutSetup({me:{hand:["confront","stalwart"],draws:["clockwork","meditation","enGarde"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["daringPoro"],runeTop:["Body","Order"]}})},
 steps:[
-{text:"先撳「迎敵之息」（2費）打出，抽 1 張，今回合單位活躍進場。",
+{text:"施放「迎敵之息」，抽一張牌。",
 hl:".hcard2.playable",done:()=>P(0).trash.includes("confront")},
-{text:"再打「堅毅普羅」到基地，佢會活躍（企直）進場。",
-hl:".hcard2.playable",done:()=>P(0).units.length>0},
-{text:"撳普羅揀佢，再撳左邊戰場（暗巷酒館）移動過去征服得分。",
+{text:"在基地打出「堅毅普羅」，確認牠以活躍狀態進場。",
+hl:".hcard2.playable",done:()=>P(0).units.some(u=>u.cardId==="stalwart"&&u.loc==="base"&&u.ready)},
+{text:"將普羅移至左方的「暗巷酒館」，完成征服。",
 hl:".ucard.canact",done:()=>G.bfs[0].controller===0&&P(0).score>=1}]},
-{id:"conquer",title:"移動與征服",sub:"基地出發，獨佔戰場得分",
-yi:"「移動唔係行路，係搶位。邊個獨佔戰場，邊個得分。」",
-intro:["活躍單位可以<b>移動</b>：由基地去任何一個戰場，或者由戰場返基地。移動完單位會休眠。",
-"當你嘅單位<b>獨佔</b>一個戰場（嗰度只有你嘅單位），你就<b>征服</b>佢，得 1 分並取得控制權。",
-"冇嘅單位唔可以直接由一個戰場去另一個戰場，要先返基地（第六章會再講遊走）。"],
-objective:"移動堅毅普羅去左邊戰場征服，得 1 分",
+{id:"conquer",title:"移動與征服",sub:"移動、對決與取得控制權",
+yi:"「選擇目的地之前，先確認戰場的控制權。」",
+intro:["活躍單位可從基地移至戰場，或從戰場返回基地。一般移動會使單位休眠。", "進入中立戰場也會引發法術對決。雙方連續傳遞焦點後，若只有你的單位留在場上，便可征服戰場。", "本課會自動傳遞焦點。第四章將由你親自決定是否出牌。"],
+objective:"選取基地的堅毅普羅 → 征服暗巷酒館並獲得 1 分",
 setup(){tutSetup({me:{hand:["meditation"],draws:["enGarde","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["daringPoro"],runeTop:["Body","Order"]},
 units(){tutUnit(0,"stalwart","base",false)}})},
 steps:[
-{text:"普羅喺基地，回合開始已經活躍。撳佢揀選（可以揀多名一齊移動）。",
+{text:"選取基地中已恢復活躍的「堅毅普羅」。",
 hl:".ucard.canact",done:()=>selectedUnits.size>0||bfUnits(0,0).length>0},
-{text:"撳左邊戰場「暗巷酒館」移動過去。空戰場獨佔即刻征服＋1分。",
+{text:"移動至左方的「暗巷酒館」，等待對決結算後取得 1 分。",
 done:()=>G.bfs[0].controller===0&&P(0).score>=1}]},
-{id:"hold",title:"據守得分",sub:"守住戰場，每回合開始得分",
-yi:"「征服係一時，據守係本事。企得穩，先有分收。」",
-intro:["征服之後戰場由你控制。去到你<b>下一個回合開始</b>，如果你仲有單位喺嗰度，就係<b>據守</b>，再得 1 分。",
-"同一個戰場同一回合最多得 1 分（征服同據守唔會同回合疊加）。",
-"你控制嘅戰場可以直接將單位打入去，唔使經基地慢慢行。"],
-objective:"據守得分後，將御水者直接打入你控制嘅戰場",
+{id:"hold",title:"據守得分",sub:"據守與增援",
+yi:"「征服戰場只是第一步，接下來要守住它。」",
+intro:["在你的回合開始時，若仍控制該戰場，便會因據守而獲得 1 分。", "同一回合內，你在同一戰場最多只能獲得一次戰場分數。", "你可以直接將單位打出至己方控制的戰場，無須先在基地部署。"],
+objective:"據守暗巷酒館獲得 1 分 → 將御水者打出至暗巷酒館",
 setup(){tutSetup({bf0:0,me:{hand:["wielder"],draws:["clockwork","meditation"],
 runes:[["Calm",false],["Body",false]],runeTop:["Body","Calm"]},
 opp:{hand:[],draws:["daringPoro"],runeTop:["Body","Order"]},
 units(){tutUnit(0,"stalwart",0,false)}})},
 steps:[
-{text:"回合開始據守暗巷酒館，已經＋1分。守得住，每回合都會再得分。",
+{text:"等待據守結算。普羅守住了「暗巷酒館」，你獲得 1 分。",
 done:()=>P(0).score>=1&&G.phase==="main"},
-{text:"撳「御水者」（3費），打出目的地揀暗巷酒館——你控制嘅戰場可以直接打入。",
-hl:".hcard2.playable",done:()=>bfUnits(0,0).length>=2}]}]},
+{text:"選取「御水者」，直接打出至左方的「暗巷酒館」。",
+hl:".hcard2.playable",done:()=>bfUnits(0,0).some(u=>u.cardId==="wielder")&&P(0).score===1}]}]},
 {id:"ch3",title:"第三章・戰鬥與傷害",sub:"總戰力、同時傷害、防守撤退",
-story:"蓋倫終於肯還手。易大師按住你膊頭：「戰鬥唔係鬥邊個大隻，係鬥邊個計得準。」",
+story:"蓋倫準備進攻。請先計算雙方的戰力，再決定如何分配傷害。",
 lessons:[
-{id:"combat",title:"總戰力與同時傷害",sub:"進攻防守同時分配傷害",
-yi:"「雙方同時出劍，冇先後。總戰力大嗰邊，企到最後。」",
-intro:["單位移動入有敵方單位嘅戰場，會開始<b>法術對決</b>（第四章專講），之後結算<b>戰鬥</b>。",
-"戰鬥睇<b>總戰力</b>：進攻方總戰力變成傷害分配俾防守單位，防守方同時分配返轉頭。傷害夠戰力，單位就消滅。",
-"分配傷害要先俾<b>致命傷害</b>，單位要優先承受。防守方存活，進攻方存活單位要撤退返基地。"],
-objective:"帶易大師・精湛同嬉鬧幽靈進攻，贏戰鬥征服戰場",
+{id:"combat",title:"總戰力與同時傷害",sub:"總戰力、坦克與致命傷害",
+yi:"「戰鬥時，雙方會同時造成傷害。」",
+intro:["雙方分別將己方總戰力轉為戰鬥傷害，再分配給敵方單位。傷害達到戰力的單位會被消滅。", "優先分配傷害給具有「坦克」的單位。分配足以致命的傷害後，才能選擇下一個目標。", "易大師的戰力為 7，嬉鬧幽靈為 5，合共 12。對方兩名單位的防守戰力合共 6。"],
+objective:"選取易大師及嬉鬧幽靈 → 一同進攻暗巷酒館 → 優先分配傷害給日輝守衛",
 setup(){tutSetup({bf0:1,me:{hand:["enGarde"],draws:["meditation","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["honest"],runes:[["Body",true],["Order",true]],runeTop:["Body","Order"]},
 units(){tutUnit(0,"ogs009","base",false,{buffs:1});tutUnit(0,"playful","base",false);
 tutUnit(1,"sunlit",0,true);tutUnit(1,"daringPoro",0,true)}})},
 steps:[
-{text:"你基地有易大師・精湛（有增益）同嬉鬧幽靈，總戰力高過對面。撳晒兩名單位揀選。",
-hl:".ucard.canact",done:()=>selectedUnits.size>=2||bfUnits(0,0).length>0},
-{text:"移動去左邊戰場。對決入面可以打「準備應戰」，或者撳「傳遞焦點」直接結算戰鬥；分配傷害先打坦克日輝守衛。",
+{text:"依次選取「易大師・精湛」及「嬉鬧幽靈」，兩者必須一同移動。",
+hl:".ucard.canact",done:()=>selectedUnits.size===2||tutorial.flags.pair},
+{text:"進攻左方的「暗巷酒館」。本課自動傳遞焦點，請先向「日輝守衛」分配傷害，再選擇「大膽普羅」。",
 done:()=>G.bfs[0].controller===0&&bfUnits(0,1).length===0&&P(0).score>=1}]},
-{id:"defend",title:"防守、撤退與控制權",sub:"守得住，進攻方要撤退",
-yi:"「防守唔係捱打。企喺自己戰場，連普羅都硬淨啲——仲有我喺度。」",
-intro:["敵方移動入你控制嘅戰場，一樣會開法術對決再戰鬥；你係<b>防守方</b>。",
-"易大師傳奇：友方單位<b>獨自防守</b>時戰力＋2。堅毅普羅本身防守再＋1，防守戰力一共 5。",
-"蓋倫會派大膽普羅（進攻戰力 3）嚟撞你。防守贏咗，進攻單位消滅或者撤退，控制權仍然係你嘅。"],
-objective:"結束回合，等蓋倫進攻，喺對決傳遞焦點，靠防守戰力守住戰場",
+{id:"defend",title:"防守、撤退與控制權",sub:"防守戰力與控制權",
+yi:"「防守時，留意只有一名友方單位的戰場。」",
+intro:["堅毅普羅的基礎戰力為 2。「堅守」提供 1 點防守戰力，易大師的傳奇能力再為獨自防守的單位提供 2 點。", "本次防守戰力為 5，對方的進攻戰力為 3。防守方仍有單位存活時，倖存的進攻單位必須撤回基地。"],
+objective:"結束回合 → 分配傷害並守住暗巷酒館 → 等待下一回合據守得分",
 setup(){tutSetup({bf0:0,me:{hand:["meditation"],draws:["enGarde","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["honest"],runes:[["Body",true],["Order",true]],runeTop:["Body","Order"]},
@@ -7849,105 +7847,93 @@ units(){tutUnit(0,"stalwart",0,false);tutUnit(1,"daringPoro","base",true)}})},
 ai:async function(){const p=P(1);
 if(!tutorial.flags.atk){tutorial.flags.atk=true;
 const poro=p.units.find(u=>u.cardId==="daringPoro");
-if(poro){log("陪練蓋倫派大膽普羅進攻暗巷酒館——法術對決開始，焦點先喺進攻方手。");
+if(poro){log("蓋倫派大膽普羅進攻暗巷酒館，進攻方先取得焦點。");
 await moveUnits(1,[poro],0);render();return}}
-log("陪練蓋倫讓過呢回合（教學）。")},
+log("蓋倫不再行動，結束本回合。")},
 fail:()=>P(0).trash.includes("stalwart"),
-failText:"普羅守唔住——防守戰力應該係 5（2＋堅守1＋易大師獨自防守2），大膽普羅進攻只有 3。對決嗰陣唔使打牌，傳遞焦點等戰鬥結算就得。再試一次啦。",
+failText:"堅毅普羅未能守住戰場。請保留防守單位，等待對方進攻。",
 steps:[
-{text:"你嘅普羅獨自守住暗巷酒館。撳「結束回合」，蓋倫會派大膽普羅進攻。",
+{text:"選擇「結束回合」，讓蓋倫派出大膽普羅進攻。",
 hl:".endturn",done:()=>!!(tutorial&&tutorial.flags.ended)},
-{text:"法術對決開始，焦點先喺進攻方（蓋倫）手，佢傳遞之後到你：撳「傳遞焦點」唔打牌，雙方傳遞就結算戰鬥。防守戰力 5 對進攻 3，普羅贏。",
+{text:"本課會自動傳遞焦點。將 5 點防守傷害分配給「大膽普羅」。",
 done:()=>P(1).trash.includes("daringPoro")&&G.bfs[0].controller===0&&P(0).units.some(u=>u.cardId==="stalwart")},
-{text:"守住咗，控制權仍然係你，下回合開始仲可以據守得分。返到你回合就完成呢課。",
-done:()=>G.turn===0&&G.phase==="main"&&G.turnNo>=2}]},
-{id:"buff",title:"增益與戰力計算",sub:"臨時戰力、增益指示物點計",
-yi:"「戰力唔係印喺卡面就算。增益、臨時加成、關鍵字，全部要計埋。」",
-intro:["單位戰力＝卡面戰力＋<b>增益指示物</b>（每個＋1，永久）＋<b>臨時加成</b>（法術俾嘅，通常去到回合結束）＋關鍵字加成（強攻／堅守等）。",
-"「紀律」係反應法術：令一名單位本回合戰力＋2，抽 1 張。反應牌喺自己行動階段都打得。",
-"御水者單獨進攻再＋2。計清楚總戰力，先好決定打唔打——呢個習慣會救你好多次。"],
-objective:"打紀律俾御水者，再移動征服左邊戰場",
+{text:"普羅成功防守。請等待下一回合開始，結算據守分數。",
+done:()=>G.turn===0&&G.phase==="main"&&G.turnNo>=2&&P(0).score>=2}]},
+{id:"buff",title:"增益與戰力計算",sub:"增益指示物與臨時戰力",
+yi:"「卡面上的數值只是基礎戰力。」",
+intro:["每個增益指示物提供 1 點戰力。法術的臨時加成則依卡牌指定的期限結束。", "「紀律」使一名單位本回合獲得 2 點戰力，並讓你抽一張牌。", "御水者的基礎戰力為 2，受「紀律」強化後為 4，單獨進攻時再增加 2 點。"],
+objective:"對御水者施放紀律 → 征服暗巷酒館",
 setup(){tutSetup({me:{hand:["discipline"],draws:["meditation","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["honest"],runeTop:["Body","Order"]},
 units(){tutUnit(0,"wielder","base",false)}})},
 steps:[
-{text:"撳「紀律」（2費），目標揀御水者。佢本回合戰力＋2，你抽 1 張。",
+{text:"施放「紀律」，選擇「御水者」作為目標，並抽一張牌。",
 hl:".hcard2.playable",done:()=>P(0).trash.includes("discipline")},
-{text:"移動御水者去左邊戰場征服。佢而家戰力 2＋2（紀律）＋2（單獨進攻）＝6。",
+{text:"將御水者移至左方的「暗巷酒館」。單獨進攻時，戰力將達到 6。",
 hl:".ucard.canact",done:()=>G.bfs[0].controller===0&&P(0).score>=1}]}]},
 {id:"ch4",title:"第四章・法術對決",sub:"焦點傳遞、行動反應、雙方傳遞先結算",
-story:"易大師收起笑容：「成隻遊戲最易輸嘅地方，唔係戰鬥，係對決嗰幾秒。呢一章，慢慢嚟。」",
+story:"本章由你決定何時出牌、何時傳遞焦點。",
 lessons:[
-{id:"focus",title:"法術對決（一）：焦點傳遞",sub:"邊個持有焦點、點傳俾對方",
-yi:"「對決入面，焦點就係劍尖。劍尖指住邊個，邊個就要表態：出招，定係傳俾對方。」",
-intro:["單位移動入有敵方單位嘅戰場，戰鬥之前先開<b>法術對決</b>：雙方輪流有機會打行動／反應／暗藏牌。",
-"<b>進攻方先持有焦點</b>。持有焦點嗰方可以打一張牌（打完焦點傳俾對方），或者撳<b>「傳遞焦點」</b>唔打。",
-"<b>雙方連續傳遞</b>，對決先結束、結算戰鬥。畫面頂部提示欄會一直寫住焦點喺邊個手。",
-"呢課你總戰力贏緊，唔使打牌：移動入去，傳遞焦點，等蓋倫都傳遞，戰鬥自然結算。"],
-objective:"御水者進攻 → 喺對決傳遞焦點 → 雙方傳遞後戰鬥結算征服",
+{id:"focus",title:"法術對決（一）：焦點傳遞",sub:"焦點歸屬與連續傳遞",
+yi:"「從本課開始，傳遞焦點的時機由你決定。」",
+intro:["進攻方先持有焦點。你可以打出符合時機的牌，也可以選擇「傳遞焦點」。", "雙方連續傳遞焦點後，法術對決才會結束。若雙方仍有單位，接著便結算戰鬥。", "御水者單獨進攻時戰力為 4，足以擊敗防守戰力為 2 的大膽普羅。"],
+objective:"派御水者進攻暗巷酒館 → 傳遞焦點 → 分配傷害並完成征服",
 setup(){tutSetup({bf0:1,me:{hand:[],draws:["meditation","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["honest"],runes:[["Body",true],["Order",true]],runeTop:["Body","Order"]},
 units(){tutUnit(0,"wielder","base",false);tutUnit(1,"daringPoro",0,true)}})},
 fail:()=>P(0).trash.includes("wielder"),
-failText:"御水者戰死咗——佢單獨進攻戰力 4，對面防守只有 2，本來穩贏。記住：對決入面撳「傳遞焦點」，等雙方都傳遞先結算戰鬥。再試一次啦。",
+failText:"請在取得焦點時選擇「傳遞焦點」，再分配傷害。",
 steps:[
-{text:"御水者單獨進攻戰力 2＋2＝4，對面大膽普羅防守 2。撳御水者，再撳左邊戰場移動入去——法術對決開始，焦點喺你（進攻方）手。",
+{text:"將御水者移至左方的「暗巷酒館」，開始法術對決。",
 hl:".ucard.canact",done:()=>bfUnits(0,0).length>0||!!G.combat||!!(tutorial&&tutorial.flags.passedFocus)},
-{text:"焦點喺你手：你可以打牌，或者撳「傳遞焦點」唔打。呢課唔使打牌，撳「傳遞焦點」俾蓋倫。",
+{text:"選擇「傳遞焦點」，讓蓋倫決定是否回應。",
 done:()=>!!(tutorial&&tutorial.flags.passedFocus)},
-{text:"蓋倫都傳遞——雙方連續傳遞，對決結束，戰鬥結算：御水者消滅普羅，征服得分。",
+{text:"雙方已連續傳遞焦點。請將戰鬥傷害分配給大膽普羅。",
 done:()=>G.bfs[0].controller===0&&P(0).score>=1}]},
-{id:"showdown",title:"法術對決（二）：行動與反應牌",sub:"對決入面打牌扭轉戰局",
-yi:"「焦點喺你手嗰陣打嘅牌，先係真功夫。記住時機：行動、反應，唔同。」",
-intro:["法術分時機：<b>行動</b>牌喺你回合或者對決入面打得；<b>反應</b>牌任何時機都打得，包括對手行動嗰陣。",
-"「準備應戰」係反應牌：友方單位本回合戰力＋1，如果佢係嗰度你唯一單位，再＋1。",
-"打完一張牌，焦點會傳俾對方；對方可以回應，或者傳遞返嚟。"],
-objective:"御水者進攻，對決入面打準備應戰贏戰鬥",
+{id:"showdown",title:"法術對決（二）：行動與反應牌",sub:"行動牌與反應牌的使用時機",
+yi:"「對決中，只需一張牌便能改變戰局。」",
+intro:["主階段和法術對決中都能使用行動牌。反應牌還可在符合條件的反應窗口打出。", "「準備應戰」使一名友方單位本回合戰力增加 1。若該處只有這一名友方單位，則再增加 1。", "御水者的進攻戰力將由 4 提升至 6。記得在下一次取得焦點時傳遞焦點。"],
+objective:"派御水者進攻暗巷酒館 → 對御水者施放準備應戰 → 傳遞焦點並分配傷害",
 setup(){tutSetup({bf0:1,me:{hand:["enGarde","discipline"],draws:["meditation","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["honest"],runes:[["Body",true],["Order",true]],runeTop:["Body","Order"]},
 units(){tutUnit(0,"wielder","base",false);
 tutUnit(1,"daringPoro",0,true);tutUnit(1,"honest",0,true)}})},
 fail:()=>P(0).trash.includes("wielder")&&G.bfs[0].controller!==0,
-failText:"御水者戰死咗——唔打反應牌嘅話總戰力打和，雙方同歸於盡。記住喺對決入面、焦點喺你手嗰陣，先打「準備應戰」先傳遞。再試一次啦。",
+failText:"請在第一次取得焦點時，對御水者施放「準備應戰」，再傳遞焦點。",
 steps:[
-{text:"御水者單獨進攻戰力 2＋2＝4，對面防守總戰力都係 4，打和會同歸於盡。先移動佢去左邊戰場，開法術對決。",
+{text:"將御水者移至左方的「暗巷酒館」，開始法術對決。",
 hl:".ucard.canact",done:()=>bfUnits(0,0).length>0||!!G.combat||P(0).trash.includes("enGarde")},
-{text:"焦點喺你手：撳「準備應戰」俾御水者（單獨再＋1，一共＋2）。打完焦點傳俾蓋倫，佢傳遞返嚟你再傳遞，戰鬥先結算。",
+{text:"選擇「準備應戰」，指定御水者為目標。",
 done:()=>P(0).trash.includes("enGarde")},
-{text:"戰鬥結算：御水者戰力 6，消滅對面兩名單位，征服得分。",
+{text:"再次取得焦點時，請傳遞焦點，然後向兩名敵方單位分配傷害。",
 done:()=>G.bfs[0].controller===0&&P(0).score>=1}]},
-{id:"bothpass",title:"法術對決（三）：對手回應",sub:"傳遞唔係結束，對方可以出招再傳返嚟",
-yi:"「傳遞焦點唔等於認輸。對方出招，焦點返嚟，你仲有機會答——答唔答，睇你手牌。」",
-intro:["呢課蓋倫手上有反應牌。你進攻、傳遞焦點之後，佢會打「準備應戰」加強防守，焦點再傳返俾你。",
-"記住流程：<b>打牌 → 焦點傳俾對方 → 對方打牌或者傳遞 → 焦點傳返嚟</b>，直到雙方連續傳遞先結算戰鬥。",
-"你手上有「紀律」（戰力＋2）。等蓋倫出招之後先打，唔好一開始就交晒底牌。"],
-objective:"雙單位進攻 → 先傳遞 → 蓋倫打準備應戰 → 你打紀律回應 → 雙方傳遞結算",
+{id:"bothpass",title:"法術對決（三）：對手回應",sub:"對手出牌後的焦點轉移",
+yi:"「傳遞焦點可以讓你先觀察對方的行動。」",
+intro:["蓋倫會施放「準備應戰」，將防守總戰力由 6 提高至 7。此時焦點會回到你手上。", "對嬉鬧幽靈施放「紀律」，將進攻總戰力由 7 提高至 9。任何一方打出牌後，都要重新計算連續傳遞的次數。"],
+objective:"派兩名單位一同進攻 → 傳遞焦點並等待對方出牌 → 對嬉鬧幽靈施放紀律並完成征服",
 setup(){tutSetup({bf0:1,me:{hand:["discipline"],draws:["meditation","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:["enGarde"],draws:["honest"],runes:[["Order",true],["Body",true]],runeTop:["Body","Order"]},
 units(){tutUnit(0,"playful","base",false);tutUnit(0,"clockwork","base",false);tutUnit(1,"sunlit",0,true);tutUnit(1,"honest",0,true)}})},
 aiShowdown:true,
 fail:()=>P(0).trash.includes("playful")&&G.bfs[0].controller!==0,
-failText:"進攻失敗——蓋倫打完準備應戰，防守總戰力去到 7，你要喺焦點傳返嚟嗰陣打「紀律」俾嬉鬧幽靈（進攻總戰力 9）先贏。再試一次啦。",
+failText:"請先傳遞焦點，待蓋倫出牌後再對嬉鬧幽靈施放「紀律」。",
 steps:[
-{text:"你進攻總戰力 5＋2＝7，蓋倫防守 4＋2＝6。撳晒嬉鬧幽靈同發條管理員，移動去左邊戰場，開法術對決。",
-hl:".ucard.canact",done:()=>bfUnits(0,0).length>0||!!G.combat||!!(tutorial&&tutorial.flags.passedFocus)},
-{text:"焦點喺你手，先唔好打紀律，撳「傳遞焦點」俾蓋倫，睇佢點回應。",
-done:()=>!!(tutorial&&tutorial.flags.passedFocus)},
-{text:"蓋倫打咗「準備應戰」，防守總戰力變 7，焦點傳返俾你。而家打「紀律」俾嬉鬧幽靈，進攻總戰力去到 9。",
-done:()=>P(0).trash.includes("discipline")},
-{text:"打完焦點傳俾蓋倫，佢傳遞，你再傳遞——雙方連續傳遞，戰鬥結算，嬉鬧幽靈贏，征服得分。",
+{text:"選取「嬉鬧幽靈」和「發條管理員」，一同進攻左方的「暗巷酒館」。",
+hl:".ucard.canact",done:()=>tutorial.flags.pair},
+{text:"先選擇「傳遞焦點」，等待蓋倫打出「準備應戰」。",
+done:()=>tutorial.flags.passedFocus&&P(1).trash.includes("enGarde")},
+{text:"焦點已回到你手上。請對「嬉鬧幽靈」施放「紀律」。",
+done:()=>tutorial.flags.reply&&P(0).trash.includes("discipline")},
+{text:"傳遞焦點。結算戰鬥時，請先選擇日輝守衛，再選擇誠實掮客。",
 done:()=>G.bfs[0].controller===0&&P(0).score>=1}]},
-{id:"hiddenflip",title:"法術對決（四）：翻開暗藏牌",sub:"暗藏牌喺對決免費翻開",
-yi:"「暗藏係伏兵。伏兵唔使俾錢，淨係要揀啱時機現身。」",
-intro:["有嘅牌可以付任意符能，面朝下放喺你控制嘅戰場；之後喺對決／反應時機<b>免費翻開</b>打出。",
-"你嘅暗巷酒館已經暗藏咗「格擋」（令一名單位本回合同），普羅獨自防守。",
-"蓋倫會派兩名單位進攻（總進攻戰力 5）。對決入面焦點到你手嗰陣，翻開格擋俾普羅，防守戰力去到 8。",
-"暗藏本身唔計「打出卡牌」，翻開先計；對手只知有暗藏，唔知係乜。"],
-objective:"結束回合 → 蓋倫進攻 → 對決翻開暗藏格擋 → 守住戰場",
+{id:"hiddenflip",title:"法術對決（四）：翻開暗藏牌",sub:"在對決中翻開暗藏牌",
+yi:"「善用暗藏牌，在關鍵時刻改變防守戰力。」",
+intro:["具備「暗藏」的牌可支付任意 1 點符能，面朝下放在己方控制的戰場。暗藏本身不算打出卡牌。", "本課已在先前回合暗藏「格擋」。翻開後，指定單位本回合獲得「堅守 3」和「坦克」。", "對方的進攻總戰力為 5。請在取得焦點時翻開「格擋」，將普羅的防守戰力提高至 8。"],
+objective:"結束回合 → 翻開格擋並選擇堅毅普羅 → 傳遞焦點並守住戰場",
 setup(){tutSetup({bf0:0,me:{hand:["meditation"],draws:["enGarde","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["honest"],runes:[["Body",true],["Order",true]],runeTop:["Body","Order"]},
@@ -7956,137 +7942,124 @@ tutUnit(1,"daringPoro","base",true);tutUnit(1,"honest","base",true)}})},
 ai:async function(){const p=P(1);
 if(!tutorial.flags.atk){tutorial.flags.atk=true;
 const atk=p.units.filter(u=>u.loc==="base");
-if(atk.length){log("陪練蓋倫派大膽普羅同誠實掮客進攻暗巷酒館——法術對決開始。");
+if(atk.length){log("蓋倫派大膽普羅與誠實掮客進攻暗巷酒館，法術對決開始。");
 await moveUnits(1,atk,0);render();return}}
-log("陪練蓋倫讓過呢回合（教學）。")},
+log("蓋倫不再行動，結束本回合。")},
 fail:()=>P(0).trash.includes("stalwart"),
-failText:"普羅戰死咗——對決入面焦點到你手嗰陣，要撳「翻開暗藏」打出格擋俾普羅（防守戰力 8），唔好直接傳遞。再試一次啦。",
+failText:"請在對決中翻開「格擋」，將堅毅普羅的防守戰力提高至 8。",
 steps:[
-{text:"普羅守住暗巷酒館，戰場上面有你嘅暗藏牌。撳「結束回合」，等蓋倫進攻。",
+{text:"結束回合，等待蓋倫派出兩名單位進攻。",
 hl:".endturn",done:()=>!!(tutorial&&tutorial.flags.ended)},
-{text:"法術對決：蓋倫傳遞之後焦點到你手，撳「翻開暗藏」打出格擋，目標揀普羅（免費，唔使俾符文）。",
+{text:"取得焦點時，免費翻開暗藏的「格擋」，並選擇堅毅普羅。",
 done:()=>P(0).trash.includes("block")},
-{text:"打完焦點傳俾蓋倫，佢傳遞，你再傳遞，戰鬥結算：防守 8 對進攻 5，普羅守住，控制權仍然係你。",
+{text:"傳遞焦點並分配傷害。守住戰場後，等待下一回合開始。",
 done:()=>G.bfs[0].controller===0&&bfUnits(0,1).length===0&&P(0).units.some(u=>u.cardId==="stalwart")&&G.turn===0&&G.phase==="main"}]}]},
 {id:"ch5",title:"第五章・法術、暗藏與反制",sub:"反應窗口、反制、法術時機",
-story:"對決學完，易大師教你拆招：「對方出劍嗰一刻，先係你出招嘅時機。」",
+story:"易大師將示範如何把握時機，反制對方的法術。",
 lessons:[
-{id:"counter",title:"暗藏與反制",sub:"反應窗口、暗藏牌免費翻開",
-yi:"「反制唔係擋，係令對方嗰劍根本出唔到鞘。」",
-intro:["對手打法術嗰陣會有<b>反應窗口</b>：焦點會傳到你手，你可以用反制法術取消佢，或者傳遞焦點唔打、俾佢照常結算。「抗爭」可以反制能量費 4 或以下、符能 1 或以下嘅法術。",
-"有嘅牌可以付任意符能，面朝下放喺你控制嘅戰場；之後喺對決／反應時機<b>免費翻開</b>打出。暗藏本身唔計「打出卡牌」。",
-"呢課：先暗藏「格擋」，結束回合；陪練會打「袖劍」想消滅你嘅普羅，用「抗爭」反制佢。"],
-objective:"暗藏格擋 → 用抗爭反制袖劍 → 普羅存活",
+{id:"counter",title:"暗藏與反制",sub:"暗藏、反應窗口與反制",
+yi:"「反制能阻止對方的法術結算。」",
+intro:["「抗爭」可以反制能量費用不超過 4、符能費用不超過 1 的法術。", "先將「格擋」暗藏於己方戰場，保留「抗爭」。蓋倫施放「袖劍」時，請在反應窗口使用「抗爭」。"],
+objective:"在暗巷酒館暗藏格擋 → 結束回合 → 以抗爭反制袖劍",
 setup(){tutSetup({bf0:0,me:{hand:["block","defy"],draws:["meditation","clockwork"],
 runes:[["Calm",false],["Calm",false],["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:["hiddenBlade"],draws:["honest"],runes:[["Order",false],["Body",false]],runeTop:["Order","Body"]},
 units(){tutUnit(0,"stalwart",0,false)}})},
 ai:async function(){const p=P(1);
 if(!tutorial.flags.cast&&p.hand.includes("hiddenBlade")){
-tutorial.flags.cast=true;log("陪練蓋倫打出「袖劍」，想消滅你嘅堅毅普羅——反應窗口到你！");
+tutorial.flags.cast=true;log("蓋倫對堅毅普羅施放「袖劍」。請在反應窗口選擇「抗爭」。");
 await playCardFromHand(1,"hiddenBlade",{});render();return}
-log("陪練蓋倫讓過呢回合（教學）。")},
+log("蓋倫不再行動，結束本回合。")},
 fail:()=>P(0).trash.includes("stalwart"),
-failText:"普羅俾袖劍消滅咗。袖劍打出嗰陣會有反應窗口，焦點到你手，記住撳「抗爭反制」，唔好撳「傳遞焦點」。再試一次啦。",
+failText:"請在蓋倫打出「袖劍」時選擇「抗爭」，確保普羅存活。",
 steps:[
-{text:"撳「格擋」，揀「暗藏到戰場」：付任意符能面朝下放喺暗巷酒館。",
-hl:".hcard2.playable",done:()=>allHidden(P(0)).length>0},
-{text:"撳「結束回合」（有確認提示就撳「結束回合」）。陪練打袖劍嗰陣，喺反應窗口撳「抗爭反制」。",
-hl:".endturn",done:()=>P(0).trash.includes("defy")},
-{text:"普羅存活，返到你回合就完成。暗藏嘅格擋之後對決可以免費翻開。",
+{text:"選取「格擋」，在左方的「暗巷酒館」暗藏此牌。",
+hl:".hcard2.playable",done:()=>hiddenIds(P(0),0).includes("block")},
+{text:"結束回合。蓋倫施放「袖劍」時，請選擇「抗爭」反制。",
+hl:".endturn",done:()=>P(0).trash.includes("defy")&&P(1).trash.includes("hiddenBlade")},
+{text:"確認堅毅普羅存活，等待下一回合開始。",
 done:()=>G.turn===0&&G.phase==="main"&&P(0).units.some(u=>u.cardId==="stalwart")}]},
-{id:"timing",title:"法術時機與抽牌",sub:"行動、反應、暗藏點分",
-yi:"「牌唔係越早打越好。留一張反應喺手，對方出招都要諗一諗。」",
-intro:["法術時機分三種：<b>行動</b>（自己回合／對決入面）、<b>反應</b>（任何時機，包括對手回合同反應窗口）、<b>暗藏</b>（面朝下放戰場，之後免費翻開）。",
-"冇寫時機嘅法術，只能喺自己行動階段、冇對決嗰陣打。",
-"「冥想」係反應牌：抽 1 張，或者休眠一名友方單位抽 2 張。抽牌法術幫你搵答案，但唔好抽到燃盡（第七章講）。"],
-objective:"打冥想抽牌，再打出堅毅普羅到基地",
+{id:"timing",title:"法術時機與抽牌",sub:"在主階段使用反應牌",
+yi:"「反應牌也能在自己的主階段使用。」",
+intro:["「冥想」通常讓你抽一張牌。若額外休眠一名友方單位，則改為抽兩張。", "本課開始時，你沒有可休眠的單位。因此，先施放「冥想」會抽一張牌，之後再部署普羅。"],
+objective:"施放冥想抽一張牌 → 在基地打出堅毅普羅",
 setup(){tutSetup({me:{hand:["meditation","stalwart"],draws:["clockwork","enGarde"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["honest"],runeTop:["Body","Order"]}})},
 steps:[
-{text:"撳「冥想」（2費反應牌）打出抽牌。反應牌喺自己回合一樣打得。",
+{text:"施放「冥想」，確認手牌中新增「準備應戰」。",
 hl:".hcard2.playable",done:()=>P(0).trash.includes("meditation")},
-{text:"再打「堅毅普羅」到基地。手牌管理就係咁：抽牌搵單位，再鋪場。",
-hl:".hcard2.playable",done:()=>P(0).units.length>0}]}]},
+{text:"選取「堅毅普羅」，在基地打出。",
+hl:".hcard2.playable",done:()=>P(0).units.some(u=>u.cardId==="stalwart"&&u.loc==="base"&&!u.ready)}]}]},
 {id:"ch6",title:"第六章・關鍵字與裝備",sub:"遊走、強攻、坦克、裝備費用",
-story:"易大師拎出一柄劍俾你：「關鍵字係招式名，裝備係劍本身。兩樣都要識。」",
+story:"學習運用關鍵字和裝備，為單位創造進攻機會。",
 lessons:[
-{id:"keywords",title:"關鍵字總覽：遊走",sub:"強攻、堅守、坦克、偏折、急速、遊走",
-yi:"「招式名唔使背晒，見到邊個學邊個。今日學遊走——劍客唔行回頭路。」",
-intro:["常見關鍵字：<b>強攻</b>進攻＋戰力、<b>堅守</b>防守＋戰力、<b>坦克</b>優先承受戰鬥傷害、<b>偏折</b>對手揀佢做目標要額外付符能、<b>急速</b>付額外費用活躍進場、<b>遊走</b>可以直接戰場去戰場、<b>增益</b>係＋1戰力指示物。",
-"易大師・精湛有同活躍進場。佢而家喺左邊戰場，可以直接移動去右邊戰場，唔使返基地。",
-"長按任何卡牌可以放大睇關鍵字說明，唔記得就長按，唔使估。"],
-objective:"用遊走將易大師・精湛由左邊戰場直接移動去右邊戰場征服",
+{id:"keywords",title:"關鍵字總覽：遊走",sub:"遊走與戰場之間的移動",
+yi:"「有些單位可以直接前往另一個戰場。」",
+intro:["一般單位必須先返回基地。具有「遊走」的單位可以從一個戰場直接移至另一個戰場。", "「易大師・精湛」具有「遊走」。本回合已因據守左方戰場獲得 1 分，接著可以嘗試征服右方戰場。"],
+objective:"選取易大師・精湛 → 直接移至班德爾樹 → 傳遞焦點並完成征服",
 setup(){tutSetup({bf0:0,me:{hand:["meditation"],draws:["enGarde","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["honest"],runeTop:["Body","Order"]},
 units(){tutUnit(0,"ogs009",0,false)}})},
 steps:[
-{text:"易大師・精湛喺左邊戰場，回合開始已經活躍。撳佢揀選。",
+{text:"選取左方「暗巷酒館」中的「易大師・精湛」。",
 hl:".ucard.canact",done:()=>selectedUnits.size>0||bfUnits(1,0).length>0},
-{text:"撳右邊戰場直接移動過去——有先做到。獨佔即刻征服＋1分。",
-done:()=>G.bfs[1].controller===0&&P(0).score>=1}]},
-{id:"equip",title:"裝備",sub:"打出裝備、付裝備費用、加戰力",
-yi:"「劍要握喺手先有用。裝備打出場唔算，要裝到單位身上。」",
-intro:["<b>裝備</b>先打出場（放喺基地裝備區），再付<b>裝備費用</b>（通常回收一枚啱流派符文）裝到友方單位身上，加戰力同效果。",
-"裝備住嘅裝備文字屬於嗰名單位；單位消滅或者返手，裝備會甩返落基地，唔會跟住消失。",
-"「兇殘之柄」裝備嗰回合額外＋2戰力，啱晒即刻進攻。"],
-objective:"打出兇殘之柄裝俾御水者，再進攻征服",
+{text:"直接移至右方的「班德爾樹」，再傳遞焦點。征服後，分數應為 2 分。",
+done:()=>G.bfs[1].controller===0&&P(0).score===2&&bfUnits(1,0).some(u=>u.cardId==="ogs009")}]},
+{id:"equip",title:"裝備",sub:"打出裝備與支付裝備費用",
+yi:"「將武器置於基地，只是裝備的第一步。」",
+intro:["先支付能量打出「兇殘之柄」，再支付止靜符能，將武器裝備於御水者。", "這件武器提供 1 點戰力，裝備當回合額外提供 2 點。御水者單獨進攻時，戰力將達到 7。"],
+objective:"打出兇殘之柄 → 將武器裝備於御水者 → 征服暗巷酒館",
 setup(){tutSetup({me:{hand:["sfd042","ogn150"],draws:["meditation","clockwork"],
 runes:[["Body",false],["Body",false],["Calm",false]],runeTop:["Body","Calm"]},
 opp:{hand:[],draws:["honest"],runeTop:["Body","Order"]},
 units(){tutUnit(0,"wielder","base",false)}})},
 steps:[
-{text:"撳「兇殘之柄」（2費裝備）打出到場上。",
+{text:"支付 2 點能量，在基地打出「兇殘之柄」。",
 hl:".hcard2.playable",done:()=>P(0).gear.some(g=>g.cardId==="sfd042")},
-{text:"撳裝備上面嘅「裝備」掣，付止靜符能裝俾御水者。佢今回合戰力會大增。",
-done:()=>P(0).gear.some(g=>g.cardId==="sfd042"&&g.attached)},
-{text:"移動御水者去左邊戰場征服（單獨進攻再＋2）。",
+{text:"選取「兇殘之柄」，按「裝備」，再選取御水者並支付止靜符能。",
+done:()=>P(0).gear.some(g=>g.cardId==="sfd042"&&unitByUid(g.attached)?.cardId==="wielder")},
+{text:"將御水者移至左方的「暗巷酒館」，傳遞焦點並完成征服。",
 hl:".ucard.canact",done:()=>G.bfs[0].controller===0&&P(0).score>=1}]}]},
 {id:"ch7",title:"第七章・最後一分與畢業",sub:"最後一分、燃盡、完整練習賽",
-story:"最後一章。易大師企喺戰場中央：「贏，唔係攞到最後一分嗰下，係之前每一步都冇行錯。」蓋倫深呼吸，準備打真嘅。",
+story:"掌握最後一分的條件後，與蓋倫進行完整對局。",
 lessons:[
-{id:"finalpoint",title:"最後一分",sub:"單一征服攞唔到最後一分",final:true,
-yi:"「7 分嗰陣最易心急。記住：最後一分，要守，唔係搶。」",
-intro:["<b>最後一分</b>唔可以靠單一戰場征服攞：7 分嗰陣征服一個戰場，唔得分，改抽 1 張。要攞最後一分，靠<b>據守</b>，或者同回合兩個戰場都得分。",
-"呢課你 7 分：先征服左邊戰場（唔會即刻贏），守到下回合據守攞最後一分。"],
-objective:"7 分征服唔得分 → 下回合據守攞最後一分",
+{id:"finalpoint",title:"最後一分",sub:"征服與據守的獲勝條件",final:true,
+yi:"「距離勝利只差一分時，更要留意計分方式。」",
+intro:["若要以征服取得最後一分，必須在同一回合於所有戰場得分。未符合條件時，這次征服改為抽一張牌。", "本課只征服左方戰場，分數仍為 7。守住該戰場，下一回合便可憑據守取得第 8 分。"],
+objective:"派御水者征服暗巷酒館 → 確認改為抽一張牌 → 結束回合並據守獲勝",
 setup(){tutSetup({bf1:1,me:{score:7,hand:["meditation"],draws:["enGarde","clockwork"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{score:5,hand:[],draws:["honest"],runes:[["Body",true],["Order",true]],runeTop:["Body","Order"]},
 units(){tutUnit(0,"wielder","base",false);tutUnit(1,"daringPoro",1,true)}})},
 steps:[
-{text:"你 7 分。移動御水者去左邊空戰場征服——留意：單一征服攞唔到最後一分，你會改抽 1 張。",
-hl:".ucard.canact",done:()=>G.bfs[0].controller===0&&P(0).score>=7},
-{text:"撳「結束回合」（有確認提示就撳「結束回合」），守住戰場。下回合開始據守，攞最後一分。",
+{text:"移動御水者至左方的「暗巷酒館」，傳遞焦點。留意手牌增加一張，分數維持 7 分。",
+hl:".ucard.canact",done:()=>G.bfs[0].controller===0&&P(0).score===7&&P(0).hand.includes("clockwork")},
+{text:"選擇「結束回合」。下一回合開始時，據守將帶來最後一分。",
 hl:".endturn",done:()=>!!(tutorial&&tutorial.flags.scenarioWon)}]},
-{id:"burn",title:"燃盡",sub:"牌堆抽空，對手得分",
-yi:"「抽牌抽到冇牌，係自己打自己。劍客要留力。」",
-intro:["<b>燃盡</b>：主牌堆抽空嗰陣，將棄牌區洗返做牌堆，<b>對手得 1 分</b>。牌唔係抽得越多越好。",
-"呢課你主牌堆只剩 1 張，回合開始抽咗佢。而家打「冥想」再抽——牌堆空，會觸發燃盡，蓋倫得 1 分。",
-"實戰入面，牌堆就嚟空嗰陣要計住：抽牌法術、征服抽牌，全部都可能送分俾對手。"],
-objective:"打冥想觸發燃盡，睇住對手得 1 分（記住呢個教訓）",
+{id:"burn",title:"燃盡",sub:"主牌堆耗盡與重新抽牌",
+yi:"「抽牌前，先確認主牌堆剩餘的張數。」",
+intro:["抽走最後一張牌時並不會立即燃盡。當你需要抽牌而主牌堆已空，才會觸發燃盡。", "此時，將棄牌區的牌洗回主牌堆，對手獲得 1 分。若對局尚未結束，再繼續抽牌。", "回合開始時已抽走最後一張牌。現在施放「冥想」，便能觀察燃盡的結算過程。"],
+objective:"施放冥想 → 觀察棄牌回收及對手得分",
 setup(){tutSetup({me:{hand:["meditation"],draws:["stalwart"],
 runes:[["Calm",false],["Body",false]],runeTop:["Calm","Body"]},
 opp:{hand:[],draws:["honest"],runeTop:["Body","Order"]},
 units(){P(0).mainDeck=["stalwart"];P(0).trash=["clockwork","wielder","enGarde"]}})},
 steps:[
-{text:"你主牌堆只剩 1 張。撳「冥想」打出抽牌——抽空牌堆就會燃盡。",
+{text:"主牌堆已空。請施放「冥想」，嘗試再次抽牌。",
 hl:".hcard2.playable",done:()=>P(0).trash.includes("meditation")},
-{text:"燃盡觸發：棄牌區洗返做牌堆，蓋倫得 1 分。記住呢個感覺，實戰唔好送分。",
-done:()=>P(1).score>=1}]},
-{id:"fullgame",title:"完整練習賽・畢業戰",sub:"用易大師預組打一場完整對局",fullOnly:true,final:true,
-yi:"「最後一課，冇提示一步步帶你。記住學過嘅嘢，自己打贏蓋倫，攞返個『無極傳人』名號。」",
-intro:["完整練習賽：用易大師預組對陪練蓋倫（簡單難度），先到 <b>8 分</b>贏。",
-"記住節奏：調度換貴牌、征服＋據守交替得分、對決入面諗清楚先傳遞焦點、最後一分靠據守或者雙戰場、唔好燃盡。",
-"輸咗可以即刻再打，唔使由頭學過。"],
-objective:"贏完整練習賽，先到 8 分畢業",
+{text:"確認棄牌已洗回主牌堆，蓋倫獲得 1 分。",
+done:()=>P(1).score===1&&P(0).mainDeck.length===2}]},
+{id:"fullgame",title:"完整練習賽・畢業戰",sub:"使用易大師預組牌組完成對局",fullOnly:true,final:true,
+yi:"「最後一課，由你獨立作出每一個決定。」",
+intro:["使用易大師的預組牌組，與簡單難度的蓋倫進行完整對局。你可以自行調度、部署、進攻和回應。", "留意據守得分，並為關鍵的法術對決保留資源。即使落敗，也可以直接重試本課。"],
+objective:"完成起手調度 → 擊敗蓋倫並取得無極傳人稱號",
 setup(){tutSetup({me:{hand:[]},opp:{hand:[]}})},
 steps:[
-{text:"完整練習賽開始：先調度換走貴牌，之後自己打——征服＋據守節奏，對決諗清楚先傳遞焦點。",
-done:()=>!!(tutorial&&tutorial.phase==="full")},
-{text:"先到 8 分贏，攞返「無極傳人」名號。輸咗唔緊要，可以即刻再打。",
+{text:"選擇起手牌，最多可更換兩張。",
+done:()=>!!(tutorial&&tutorial.phase==="full"&&G.phase!=="setup")},
+{text:"運用征服與據守取得 8 分並贏得對局。注意保留反應牌所需的資源。",
 done:()=>!!(tutorial&&tutorial.flags.fullWon)}]}]}];
 const TUT_LEVELS=[];TUT_CHAPTERS.forEach((ch,ci)=>ch.lessons.forEach((lv,li)=>{
 lv.chapter=ci;lv.lessonInChapter=li;lv.flatIdx=TUT_LEVELS.length;TUT_LEVELS.push(lv)}));
@@ -8125,8 +8098,7 @@ busy=false;selectedUnits.clear()}
 window.tutExit=function(){tutAbortGame();tutorial=null;view="tutorial";render();window.scrollTo(0,0)};
 window.tutRetry=function(){if(!tutorial)return;const i=tutorial.idx;
 tutAbortGame();tutorial=null;startTutorial(i)};
-const TUT_PRAISE=["「好劍。呢一步，記入骨入面。」","「唔錯。蓋倫開始驚你啦。」","「穩陣。劍客最緊要穩。」",
-"「睇得出你諗過先出手，呢個習慣值千金。」","「好。下一課，難少少，唔好驚。」","「呢招乾淨俐落，連我都想拍手——但我忍住。」"];
+const TUT_PRAISE=["「出劍沉穩，請記住這次的判斷。」","「你已掌握訣竅，蓋倫也開始提高警覺了。」","「穩住陣腳，才能把握進攻的時機。」","「先觀察，再行動。你做得很好。」","「準備迎接下一項挑戰吧。」","「這一招乾淨俐落。」"];
 async function tutComplete(){const idx=tutorial.idx,lv=tutLevel(),ch=TUT_CHAPTERS[lv.chapter];
 tutStopTimer();
 const wasChapterDone=tutChapterDone(lv.chapter);
@@ -8135,23 +8107,23 @@ tutSaveProgress()}
 const chapterJustDone=!wasChapterDone&&tutChapterDone(lv.chapter);
 const next=idx+1<TUT_LEVELS.length?idx+1:null;
 const praise=chapterJustDone?(lv.chapter===TUT_CHAPTERS.length-1?
-"「七章全完。你唔再係弟子——無極傳人，呢個名號係你嘅。」":
-`「${ch.title}完成。由今日起，你係${tutRank()}。繼續，唔好驕傲。」`):TUT_PRAISE[idx%TUT_PRAISE.length];
+"「恭喜完成全部七章。從今天起，你就是無極傳人。」":
+`「${ch.title}完成。你已晉升為${tutRank()}。」`):TUT_PRAISE[idx%TUT_PRAISE.length];
 const v=await ask(`<div class="tutdone"><img src="${legendImg(LEGENDS.masteryi)}" alt="易大師・無極劍聖">
 <div><h2>${lv.title}完成！</h2><p class="tutyi">${praise}</p>
-<p class="mut">${ch.title}・教學進度 ${tutDoneCount()}/${TUT_LEVELS.length} 課・稱號：${tutRank()}${next!==null?"，下一課已解鎖。":"，全部章節完成，你已經識玩符文戰場啦！"}</p></div></div>
+<p class="mut">${ch.title}・教學進度 ${tutDoneCount()}/${TUT_LEVELS.length} 課・稱號：${tutRank()}${next!==null?"，下一課已解鎖。":"，已完成所有章節。"}</p></div></div>
 <div class="acts">${next!==null?`<button class="primary" onclick="answer('next')">下一課：${TUT_CHAPTERS[TUT_LEVELS[next].chapter].title.split("・")[0]}・${TUT_LEVELS[next].title}</button>`:""}
-<button onclick="answer('retry')">重玩本課</button><button onclick="answer('list')">返章節列表</button></div>`);
+<button onclick="answer('retry')">重玩本課</button><button onclick="answer('list')">返回章節列表</button></div>`);
 tutAbortGame();tutorial=null;
-if(v==="next")startTutorial(next);
+if(v==="next"&&next!==null)startTutorial(next);
 else if(v==="retry")startTutorial(idx);
 else{view="tutorial";render();window.scrollTo(0,0)}}
 async function tutFail(){const lv=tutLevel();tutStopTimer();
 const v=await ask(`<div class="tutdone"><img src="${legendImg(LEGENDS.masteryi)}" alt="易大師・無極劍聖">
-<div><h2>差少少！</h2><p class="tutyi">「跌低唔緊要，唔知點解跌低先緊要。」</p>
-<p>${typeof lv.failText==="function"?lv.failText():(lv.failText||"呢課未達成目標，再試一次啦。")}</p></div></div>
+<div><h2>請再試一次</h2><p class="tutyi">「找出失誤的原因，再試一次。」</p>
+<p>${typeof lv.failText==="function"?lv.failText():(lv.failText||"尚未達成本課目標，請再試一次。")}</p></div></div>
 <div class="acts"><button class="primary" onclick="answer('retry')">重試本課</button>
-<button onclick="answer('list')">返章節列表</button></div>`);
+<button onclick="answer('list')">返回章節列表</button></div>`);
 tutAbortGame();tutorial=null;
 if(v==="retry")startTutorial(TUT_LEVELS.indexOf(lv));
 else{view="tutorial";render();window.scrollTo(0,0)}}
@@ -8160,11 +8132,15 @@ tutRenderCoach();tutHighlight();
 if(tutorial.done||tutorial.failing)return;
 const lv=tutLevel();
 try{
-if(lv.fail&&lv.fail()&&!busy&&!modalResolve&&!G.combat){
+if(!busy&&!modalResolve&&!G.combat&&((lv.fail&&lv.fail())||
+ (tutorial.flags.battleResolved&&(
+  (lv.id==="bothpass"&&(!tutorial.flags.reply||G.bfs[0].controller!==0))||
+  (lv.id==="showdown"&&(!P(0).trash.includes("enGarde")||G.bfs[0].controller!==0))||
+  (lv.id==="hiddenflip"&&(!P(0).trash.includes("block")||G.bfs[0].controller!==0)))))){
 tutorial.failing=true;tutFail();return}
 while(tutorial.step<lv.steps.length&&lv.steps[tutorial.step].done()){
 tutorial.step++;tutRenderCoach();tutHighlight();
-if(tutorial.step<lv.steps.length)showToast("✓ 步驟完成："+lv.steps[tutorial.step].text.replace(/<[^>]*>/g,"").slice(0,42)+"…")}
+if(tutorial.step<lv.steps.length&&!G.combat&&!busy&&!modalResolve)showToast("下一步："+lv.steps[tutorial.step].text)}
 if(tutorial.step>=lv.steps.length&&!busy&&!modalResolve&&!G.combat&&
 (G.over||(G.turn===0&&G.phase==="main"))){
 tutorial.done=true;tutComplete()}
@@ -8172,7 +8148,7 @@ tutorial.done=true;tutComplete()}
 async function tutAiTurn(pi){await sleep(420);
 const lv=tutLevel();
 if(lv&&lv.ai)await lv.ai();
-else log("陪練蓋倫讓過呢回合（教學）。");
+else log("蓋倫不再行動，結束本回合。");
 render()}
 async function tutFullGame(){const token=tutorial.token;
 tutorial.phase="full";tutorial.aiMode="full";
@@ -8185,13 +8161,13 @@ if(!tutorial||tutorial.token!==token)return;
 window._mull=new Set();applyMulligan(0,mull);
 const ai=P(1);const bad=ai.hand.filter(id=>CARDS[id].energy>=5).slice(0,2);
 bad.forEach(id=>{ai.hand.splice(ai.hand.indexOf(id),1);drawCard(ai,true);ai.mainDeck.unshift(id)});
-if(bad.length)log(`陪練蓋倫調度換咗 ${bad.length} 張牌。`);
+if(bad.length)log(`陪練蓋倫調度時更換了 ${bad.length} 張牌。`);
 render();await runTurns()}
 async function tutScenarioWon(){tutorial.flags.scenarioWon=true;
-showToast("✓ 最後一分到手：征服攞唔到，據守先攞到")}
+showToast("✓ 你憑據守取得最後一分。")}
 window.startTutorial=async function(i){
-if(typeof online!=="undefined"&&online){showToast("線上房間開緊，請先離開房間先入教學");view="online";render();return}
-if(!tutUnlocked(i)){showToast("完成上一課先解鎖呢課");return}
+if(typeof online!=="undefined"&&online){showToast("請先離開連線房間，再進入教學。");view="online";render();return}
+if(!tutUnlocked(i)){showToast("完成上一課後即可解鎖本課。");return}
 auInit();auIntensity=0.72;
 tutAbortGame();
 const lv=TUT_LEVELS[i],ch=TUT_CHAPTERS[lv.chapter];
@@ -8205,8 +8181,8 @@ const v=await ask(`<div class="tutdone"><img src="${legendImg(LEGENDS.masteryi)}
 ${lv.yi?`<p class="tutyi">${lv.yi}</p>`:""}
 ${lv.intro.map(t=>`<p>${t}</p>`).join("")}
 <p><b>目標：</b>${lv.objective}</p></div></div>
-<div class="acts"><button class="primary" onclick="answer('go')">開始呢課</button>
-<button onclick="answer('list')">返章節列表</button></div>`);
+<div class="acts"><button class="primary" onclick="answer('go')">開始本課</button>
+<button onclick="answer('list')">返回章節列表</button></div>`);
 if(!tutorial||tutorial.token!==token)return;
 if(v!=="go"){tutExit();return}
 tutStopTimer();tutTimer=setInterval(tutCheck,380);
@@ -8246,7 +8222,7 @@ aria-label="${ch.title} ${lv.title}${isDone?"，已完成":unlocked?"":"，未�
 <span class="tutno">${isDone?"✓":lv.lessonInChapter+1}</span>
 <span class="tutrmain"><b>${lv.title}</b><span>${lv.sub}</span><span class="tutrobj">目標：${lv.objective}</span></span>
 <span class="chev">${unlocked?"›":"🔒"}</span></button>`}).join("")}</div></section>`}).join("")}
-<p class="small mut" style="line-height:1.7;text-align:center">進度存喺呢部裝置，唔影響正常對戰。</p>`}
+<p class="small mut" style="line-height:1.7;text-align:center">進度存在此裝置，不影響正常對戰。</p>`}
 /* ===== 介面 ===== */
 const DOMCOL={Fury:"#e0524d",Calm:"#3fae6a",Mind:"#4d9de0",Body:"#e08a3c",Chaos:"#9b6dd6",Order:"#c9a52e"};
 const LEGVIS={};Object.values(LEGENDS).forEach(l=>{LEGVIS[l.id]={g:l.zh[0],c1:DOMCOL[l.domains[0]],c2:DOMCOL[l.domains[1]]}});
@@ -8275,12 +8251,12 @@ window.showZoom=function(kind,id){let img,zh,en,meta,text,apx=false;
  else{const b=BFS[id];if(!b)return;img=bfImg(b);zh=b.zh;en=b.en;apx=b.approx;
   const st=(typeof G!=="undefined"&&G&&G.bfs)?G.bfs.find(x=>x.id===id):null;
   meta=`<span class="badge set">${b.set} ${b.code}</span><span class="badge">戰場</span>${isBannedBF(b)?banBadge():""}`+
-   (st?`<span class="badge">${st.controller===0?"你控制緊":st.controller===1?"AI 控制緊":"無人控制"}</span>`:"");text=b.text}
+   (st?`<span class="badge">${st.controller===0?"你控制":st.controller===1?"AI 控制":"無人控制"}</span>`:"");text=b.text}
  $("#zoom").innerHTML=`<div class="zoombg" onclick="if(event.target===this)closeZoom()"><div class="zoomcard">
  <img class="big" src="${img}" alt="${esc(zh)} 真卡圖">
  <div><h3>${esc(zh)}</h3><div class="mut small">${esc(en)}</div>
  <div style="margin-top:8px">${meta}</div>
- <div class="ztext"><b>技能描述</b><br>${esc(text)||"—"}${(kind==="card"&&isBannedCard(CARDS[id]))||(kind==="bf"&&isBannedBF(BFS[id]))?'<br><span class="badge banned" style="margin-top:8px">⛔ 禁卡：繁中第二賽季（2026-11-23 生效）構築賽禁用，唔可以放入牌組</span>':(kind==="card"&&isBannedCardAnyEnv(CARDS[id]))||(kind==="bf"&&isBannedBFAnyEnv(BFS[id]))?'<br><span class="badge" style="margin-top:8px">第一彈環境可用；第二／三彈環境跟繁中第二賽季禁卡表禁用</span>':""}${apx?'<br><span class="badge apx" style="margin-top:8px">完整效果：</span>':""}</div>
+ <div class="ztext"><b>技能描述</b><br>${esc(text)||"—"}${(kind==="card"&&isBannedCard(CARDS[id]))||(kind==="bf"&&isBannedBF(BFS[id]))?'<br><span class="badge banned" style="margin-top:8px">⛔ 禁卡：繁中第二賽季（2026-11-23 生效）構築賽禁用，不可放入牌組</span>':(kind==="card"&&isBannedCardAnyEnv(CARDS[id]))||(kind==="bf"&&isBannedBFAnyEnv(BFS[id]))?'<br><span class="badge" style="margin-top:8px">第一彈環境可用；第二／三彈環境跟繁中第二賽季禁卡表禁用</span>':""}${apx?'<br><span class="badge apx" style="margin-top:8px">完整效果：</span>':""}</div>
  <div class="acts" style="margin-top:14px"><button class="primary" onclick="closeZoom()">關閉</button></div>
  </div></div></div>`};
 window.closeZoom=function(){$("#zoom").innerHTML=""};
@@ -8333,9 +8309,9 @@ const I18N_PAIRS=[
 ["牌組、組牌器同 AI 跟環境；","Decks, the deck builder and the AI follow the format. "],
 ["第一彈時期禁卡表未生效。","No ban list in the Set 1 era."],
 ["跟繁中第二賽季禁卡表。","Uses the TC Season 2 ban list."],
-["會自動保存喺呢部裝置。","saved automatically on this device."],
+["會自動保存在此裝置。","saved automatically on this device."],
 ["我的牌組","My decks"],["使用中","In use"],
-["AI 練習・揀牌組同難度","AI practice · pick a deck and difficulty"],
+["AI 練習・選擇牌組及難度","AI practice · pick a deck and difficulty"],
 ["預組、流行構築、我的","Prebuilt, popular builds, mine: "],
 ["易大師收徒・","Master Yi takes you as a disciple · "],
 ["章由淺入深","chapters, step by step"],
@@ -8348,91 +8324,91 @@ const I18N_PAIRS=[
 ["主頁","Home"],["對戰","Battle"],["牌組","Decks"],["教學","Tutorial"],["連線","Online"],
 ["設定","Settings"],["規則","Rules"],["玩家","Player"],["主導航","Main navigation"],
 ["AI 對戰","AI Battle"],
-["揀好雙方牌組同難度，撳開始即刻開打，先到 8 分贏。","Pick both decks and a difficulty, then start. First to 8 points wins."],
-["雙方牌組（撳嚟換）","Decks (tap to change)"],["AI 難度","AI difficulty"],
+["請選擇雙方的牌組及難度，再輕觸「開始對戰」。率先取得 8 分者獲勝。","Pick both decks and a difficulty, then start. First to 8 points wins."],
+["雙方牌組（輕觸以換）","Decks (tap to change)"],["AI 難度","AI difficulty"],
 ["AI 對手","AI opponent"],["練流程","learn the flow"],["會反制","plays counters"],
 ["第一彈時期禁卡表未生效，全部卡可用。","No ban list in the Set 1 era — every card is legal."],
 ["跟繁中第二賽季禁卡表（2026-11-23 生效）。","Uses the TC Season 2 ban list (effective 2026-11-23)."],
 ["開始對戰","Start Battle"],["AI 隨機牌組","Random AI deck"],["連線對戰","Online Battle"],
 ["點玩／規則","How to play / Rules"],["禁卡表","Ban list"],["換牌組","Change deck"],
-["揀 AI 牌組","Choose the AI deck"],["揀你嘅牌組","Choose your deck"],
-["撳一副即刻換","tap a deck to switch"],["指定英雄","Chosen Champion"],
+["選擇 AI 牌組","Choose the AI deck"],["選擇你的牌組","Choose your deck"],
+["輕觸一副立即換","tap a deck to switch"],["指定英雄","Chosen Champion"],
 ["自動組牌","auto-built"],["不合法","illegal"],
-["撳一位即刻用佢嘅牌組去對戰設定","tap a Legend to use their deck in Battle setup"],
-["環境全部牌組，撳一副睇牌表，或者自己組一副。","All decks in this format. Tap one to see its list, or build your own."],
+["輕觸一位立即用其牌組去對戰設定","tap a Legend to use their deck in Battle setup"],
+["環境全部牌組，輕觸一副查看牌表，或自己組一副。","All decks in this format. Tap one to see its list, or build your own."],
 ["搜尋牌組名／傳奇…","Search deck / Legend…"],["＋ 新建","+ New"],
 ["組牌器","Deck Builder"],["匯入／備份","Import / Backup"],
 ["全卡池自動組牌","Auto-built from the full card pool"],
-["其餘傳奇每位一副合法牌組，可以直接打或者複製去組牌器改。","One legal deck for every other Legend — play it as-is or copy it into the builder."],
-["搵唔到符合嘅牌組。","No matching decks."],
-["戰場：","Battlefields: "],["✓ 合法牌組","✓ Legal deck"],["用呢副打 AI","Play this vs AI"],
-["俾 AI 用","Give to AI"],["編輯呢副","Edit this deck"],["複製一份","Make a copy"],
+["其餘傳奇每位一副合法牌組，可以直接打或複製去組牌器改。","One legal deck for every other Legend — play it as-is or copy it into the builder."],
+["找不到符合的牌組。","No matching decks."],
+["戰場：","Battlefields: "],["✓ 合法牌組","✓ Legal deck"],["用這副打 AI","Play this vs AI"],
+["給 AI 用","Give to AI"],["編輯這副","Edit this deck"],["複製一份","Make a copy"],
 ["複製到組牌器","Copy to builder"],["匯出牌組碼","Export deck code"],
 ["主牌表","Main deck list"],["副牌 Side Deck","Side Deck"],
-["未設定副牌。複製到組牌器，切換「副牌 Side Deck」加最多10張針對牌；對戰前會問你玩唔玩換牌。","No side deck set. Copy this into the builder and switch to Side Deck to add up to 10 tech cards; before a match you'll be asked whether to sideboard."],
+["未設定副牌。複製到組牌器，切換「副牌 Side Deck」加最多10張針對牌；對戰前會問你是否進行換牌。","No side deck set. Copy this into the builder and switch to Side Deck to add up to 10 tech cards; before a match you'll be asked whether to sideboard."],
 ["主牌","Main deck"],["副牌","Side deck"],
-["而家儲存被封鎖，牌組只留喺今次開啟；匯出備份碼保存好，下次貼返嚟匯入就還原到。","Storage is blocked right now — decks only last this session. Export a backup code and import it next time to restore them."],
-["自組牌組會自動保存喺呢部裝置。備份碼俾你搬去另一部裝置，或者由 Muse 搬去主屏幕 app（兩邊儲存分開）；匯入會還原全部我的牌組。","Custom decks save automatically on this device. A backup code moves them to another device, or from Muse to the home-screen app (separate storage); importing restores all your decks."],
-["貼上牌組碼或者全部備份碼","Paste a deck code or full backup code"],
+["目前無法儲存，牌組僅供本次使用；請匯出並保存備份碼，日後可透過匯入功能還原。","Storage is blocked right now — decks only last this session. Export a backup code and import it next time to restore them."],
+["自組牌組會自動保存在此裝置。備份碼給你搬去另一部裝置，或由 Muse 搬去主屏幕 app（兩邊儲存分開）；匯入會還原全部我的牌組。","Custom decks save automatically on this device. A backup code moves them to another device, or from Muse to the home-screen app (separate storage); importing restores all your decks."],
+["貼上牌組碼或全部備份碼","Paste a deck code or full backup code"],
 ["匯入到牌組庫","Import into library"],["匯出全部我的牌組","Export all my decks"],
 ["牌組碼（已嘗試複製）","Deck code (copy attempted)"],
 ["全部我的牌組備份碼","Full backup code for my decks"],["副，已嘗試複製","decks, copy attempted"],
-["保存好條碼；喺另一部裝置／主屏幕 app 嘅牌組庫貼上匯入，就還原全部牌組。","Keep this code safe; paste it into the library on another device / the home-screen app to restore every deck."],
-["未有我的牌組可以匯出","No decks of yours to export"],["牌組碼唔正確","That deck code isn't valid"],
-["牌組碼唔正確，入面冇可用牌組","That deck code isn't valid — no usable decks inside"],
-["刪咗之後下次開都唔會再出現，冇得復原（有備份碼就可以匯入返）。","Once deleted it won't come back next time and can't be undone (a backup code can restore it)."],
-["編輯緊我的牌組","Editing my deck"],["組一副新牌組","Building a new deck"],
-["返牌組庫","Back to deck library"],
-["儲存被封鎖，保存嘅牌組關閉後會唔見；保存後去牌組庫匯出備份碼。","Storage is blocked — saved decks vanish when you close this. Export a backup code from the library after saving."],
+["保存好條碼；在另一部裝置／主屏幕 app 的牌組庫貼上匯入，就還原全部牌組。","Keep this code safe; paste it into the library on another device / the home-screen app to restore every deck."],
+["尚無我的牌組可以匯出","No decks of yours to export"],["牌組碼不正確","That deck code isn't valid"],
+["牌組碼不正確，內沒有可用牌組","That deck code isn't valid — no usable decks inside"],
+["刪除後只能透過備份碼還原。","Once deleted it won't come back next time and can't be undone (a backup code can restore it)."],
+["正在編輯我的牌組","Editing my deck"],["組一副新牌組","Building a new deck"],
+["返回牌組庫","Back to deck library"],
+["儲存被封鎖，保存的牌組關閉後會遺失；保存後去牌組庫匯出備份碼。","Storage is blocked — saved decks vanish when you close this. Export a backup code from the library after saving."],
 ["牌組名","Deck name"],["傳奇","Legend"],["符文（剛好12）","Runes (exactly 12)"],
-["撳嚟揀3張","Tap to choose 3"],["禁卡唔揀得","banned cards can't be chosen"],
-["未揀戰場","No battlefields chosen"],["未合法：","Not legal: "],
-["✓ 合法牌組，可以開打","✓ Legal deck — ready to play"],["未合法","Not legal"],["✓ 合法","✓ Legal"],
-["費用曲線","Cost curve"],["保存並開打","Save & play"],["保存到牌組庫","Save to library"],
+["輕觸以選擇3張","Tap to choose 3"],["禁卡不選擇得","banned cards can't be chosen"],
+["未選擇戰場","No battlefields chosen"],["未合法：","Not legal: "],
+["✓ 合法牌組，可以開始對戰","✓ Legal deck — ready to play"],["未合法","Not legal"],["✓ 合法","✓ Legal"],
+["費用曲線","Cost curve"],["儲存並對戰","Save & play"],["保存到牌組庫","Save to library"],
 ["卡牌庫","Card pool"],["加卡去主牌堆定副牌","Add cards to main deck or side deck"],
-["主牌堆","Main Deck"],["加緊入","Adding to the "],
+["主牌堆","Main Deck"],["正在加入","Adding to the "],
 ["：最多10張，主+副同名合共最多3張。",": up to 10 cards; main + side combined max 3 copies of a name."],
 ["，主+副同名合共最多3張。",", main + side combined max 3 copies of a name."],
 ["搜尋卡名／編號","Search name / code"],["搜尋卡牌","Search cards"],["篩選","Filter"],
 ["卡牌類型","Card type"],["全部","All"],["單位","Unit"],["法術","Spell"],["裝備","Gear"],
 ["未加卡","No cards added"],
-["未有副牌。切換去「副牌」加針對牌，對戰前可以選擇玩唔玩換牌。","No side deck yet. Switch to Side Deck to add tech cards; before a match you can choose whether to sideboard."],
-["無符合嘅卡","No matching cards"],["顯示","Showing"],["環境全卡池","full card pool in this format"],
+["尚無副牌。切換去「副牌」加針對牌，對戰前可以選擇是否進行換牌。","No side deck yet. Switch to Side Deck to add tech cards; before a match you can choose whether to sideboard."],
+["無符合的卡","No matching cards"],["顯示","Showing"],["環境全卡池","full card pool in this format"],
 ["篩選卡牌","Filter cards"],["全部系列","All sets"],["系列","Set"],
 ["全部稀有度","All rarities"],["稀有度","Rarity"],["全部流派","All domains"],["流派","Domain"],
 ["清除篩選","Clear filters"],["不凡","Uncommon"],["稀有","Rare"],["史詩","Epic"],
-["揀傳奇","Choose a Legend"],["換傳奇會清走唔啱流派嘅卡","changing Legend removes off-domain cards"],
-["揀戰場","Choose battlefields"],["第一彈環境無禁卡","no bans in Set 1 format"],
-["未揀傳奇","No Legend chosen"],
-["開房拎房號俾朋友，或者入朋友嘅房號一齊打，唔使帳號。","Create a room and share the code, or join a friend's room. No account needed."],
+["選擇傳奇","Choose a Legend"],["換傳奇會清走不符流派的卡","changing Legend removes off-domain cards"],
+["選擇戰場","Choose battlefields"],["第一彈環境無禁卡","no bans in Set 1 format"],
+["未選擇傳奇","No Legend chosen"],
+["建立房間並取得房號給朋友，或入朋友的房號一起打，無須帳號。","Create a room and share the code, or join a friend's room. No account needed."],
 ["好友碼","Friend code"],["暱稱（例如 John）","Nickname (e.g. John)"],["暱稱","Nickname"],
 ["複製好友碼","Copy friend code"],["開房定入房","Create or join"],
-["開房","Create room"],["入房","Join room"],["我嘅牌組","My deck"],
+["開房","Create room"],["入房","Join room"],["我的牌組","My deck"],
 ["環境（雙方要一致）","Format (both players must match)"],
 ["房號","Room code"],["例如 K7X3P9","e.g. K7X3P9"],["入房對戰","Join match"],
-["環境要同房主一致，唔同會提示你轉返。","Your format must match the host's; you'll be prompted if it differs."],
-["開房拎房號","Create room & get code"],
-["開房後將房號傳俾朋友，雙方撳準備，你就可以開打。","Share the code with your friend; when both are ready, you can start."],
-["好友","Friends"],["我嘅好友碼","My friend code"],["複製","Copy"],["邀請","Invite"],
+["請選擇與房主相同的環境。","Your format must match the host's; you'll be prompted if it differs."],
+["建立房間並取得房號","Create room & get code"],
+["建立房間後，請將房號傳給好友。雙方準備就緒後，即可開始對戰。","Share the code with your friend; when both are ready, you can start."],
+["好友","Friends"],["我的好友碼","My friend code"],["複製","Copy"],["邀請","Invite"],
 ["刪除好友","Remove friend"],
-["未有朋友。加咗之後撳「邀請」即刻開房，房號會自動複製俾你傳俾佢。","No friends yet. Add one, then tap Invite to create a room — the code is copied for you to send."],
+["尚無朋友。加了之後輕觸「邀請」立即開房，房號會自動複製給你傳給該單位。","No friends yet. Add one, then tap Invite to create a room — the code is copied for you to send."],
 ["加朋友","Add friend"],["朋友好友碼","Friend's code"],["暱稱（自己記認）","Nickname (for your reference)"],
-["我開嘅房・房號","My room · code"],["加入緊嘅房・房號","Joined room · code"],
+["我建立的房間・房號","My room · code"],["正在加入的房間・房號","Joined room · code"],
 ["複製房號","Copy room code"],["✓ 已連線","✓ Connected"],["未連線／已斷線","Not connected / disconnected"],
-["雙方環境唔同，要轉到一致先開得（而家你係","Formats differ — match them before starting (you are on "],
+["請先統一雙方的環境（你目前選擇","Formats differ — match them before starting (you are on "],
 ["雙方","Players"],["房主","Host"],["客人","Guest"],["等朋友加入…","Waiting for a friend…"],
 ["未入房","Not joined yet"],["✓ 已準備","✓ Ready"],["未準備","Not ready"],["未連線","Not connected"],
 ["取消準備","Unready"],["準備好","Ready"],
 ["重新加入（更新牌組／環境）","Rejoin (update deck / format)"],["重新連線","Reconnect"],
 ["離開房間","Leave room"],
-["朋友入房後雙方撳「準備好」，你撳「開始對戰」就開打。斷線後朋友用同一房號重新加入會接返。","Once your friend joins, both tap Ready, then you tap Start Battle. If they disconnect, rejoining with the same code resumes the match."],
-["揀好牌組同環境，撳「準備好」等房主開打。斷線後返嚟入同一房號會接返。","Pick your deck and format, tap Ready, and wait for the host to start. If you disconnect, rejoin with the same code to resume."],
-["大廳聊天","Lobby chat"],["同朋友講句…","Say something…"],["傳送","Send"],
-["好友碼已複製","Friend code copied"],["房號已複製，傳俾朋友入房","Room code copied — send it to your friend"],
-["已複製","Copied"],["請輸入朋友嘅好友碼","Enter your friend's code"],
-["呢個係你自己嘅好友碼","That's your own friend code"],["已經加咗呢位朋友","Already added"],
+["好友加入後，請雙方選擇「準備好」，再由房主選擇「開始對戰」。連線中斷時，可使用相同房號重新加入。","Once your friend joins, both tap Ready, then you tap Start Battle. If they disconnect, rejoining with the same code resumes the match."],
+["選好牌組及環境後，請選擇「準備好」，等待房主開始對戰。連線中斷時，可使用相同房號重新加入。","Pick your deck and format, tap Ready, and wait for the host to start. If you disconnect, rejoin with the same code to resume."],
+["大廳聊天","Lobby chat"],["輸入訊息…","Say something…"],["傳送","Send"],
+["好友碼已複製","Friend code copied"],["房號已複製，傳給朋友入房","Room code copied — send it to your friend"],
+["已複製","Copied"],["請輸入朋友的好友碼","Enter your friend's code"],
+["此是你自己的好友碼","That's your own friend code"],["對方已在好友名單中","Already added"],
 ["已加朋友","Added friend"],["暱稱已保存：","Name saved: "],
-["撳頭像換傳奇・撳名改名","Tap avatar to change Legend · tap name to rename"],
+["輕觸頭像換傳奇・輕觸名改名","Tap avatar to change Legend · tap name to rename"],
 ["聲音","Sound"],["音樂同音效","Music & sound effects"],
 ["背景音樂同對戰音效音量","Background music and battle sound volume"],
 ["靜音","Mute"],["音樂同音效音量","Music and sound volume"],
@@ -8445,34 +8421,34 @@ const I18N_PAIRS=[
 ["核心規則、連線、保存、環境","Core rules, online, saving, formats"],
 ["官方禁卡表","Official ban list"],["繁中第二賽季・2026-11-23 生效","TC Season 2 · effective 2026-11-23"],
 ["牌組備份","Deck backup"],["匯出／匯入備份碼，搬去另一部裝置","Export / import a backup code to move devices"],
-["⚠ 呢個環境封鎖咗本機儲存，自組牌組關閉後會唔見，請去牌組庫匯出備份碼保存。","⚠ Local storage is blocked here — custom decks vanish when you close this. Export a backup code from the library."],
-["✓ 你自己組嘅牌組（","✓ Your custom decks ("],
-["副）會自動保存喺呢部裝置，下次開返仲喺度。"," decks) are saved automatically on this device."],
-["⚠ 呢個環境唔俾長存牌組","⚠ This environment can't store decks long-term"],
-["瀏覽器／app 封鎖咗本機儲存，你組嘅牌組（","The browser/app blocked local storage, so your decks ("],
-["副）只留喺今次開啟，關閉就會唔見。請即刻撳上面「匯入／備份」匯出備份碼保存，下次貼返匯入就還原到。"," decks) only last this session. Tap Import / Backup above to export a backup code; import it next time to restore them."],
+["⚠ 此環境封鎖了本機儲存，自組牌組關閉後會遺失，請去牌組庫匯出備份碼保存。","⚠ Local storage is blocked here — custom decks vanish when you close this. Export a backup code from the library."],
+["✓ 你自己組的牌組（","✓ Your custom decks ("],
+["副）會自動保存在此裝置，下次開啟遊戲時仍可使用。"," decks) are saved automatically on this device."],
+["⚠ 此環境不給長存牌組","⚠ This environment can't store decks long-term"],
+["瀏覽器／app 封鎖了本機儲存，你組的牌組（","The browser/app blocked local storage, so your decks ("],
+["副）僅供本次使用，關閉後將會遺失。請透過「匯入／備份」匯出並保存備份碼，以便日後還原。"," decks) only last this session. Tap Import / Backup above to export a backup code; import it next time to restore them."],
 ["✓ 我的牌組會自動保存（","✓ My decks save automatically ("],
-["檢查緊本機儲存…","Checking local storage…"],
-["揀傳奇做頭像","Choose a Legend avatar"],
-["撳一位傳奇即刻換頭像，頂欄、設定同連線都會用佢","Tap a Legend to use them as your avatar in the top bar, Settings and Online"],
+["正在檢查本機儲存…","Checking local storage…"],
+["選擇傳奇做頭像","Choose a Legend avatar"],
+["輕觸一位傳奇立即換頭像，頂欄、設定同連線都會用該單位","Tap a Legend to use them as your avatar in the top bar, Settings and Online"],
 ["預設紅漩渦頭像","Default red vortex avatar"],["預設紅漩渦","Default vortex"],
-["頭像，撳嚟揀傳奇做頭像","Avatar — tap to choose a Legend"],
-["頭像已換：","Avatar changed: "],["頭像已換返預設紅漩渦","Avatar reset to the default vortex"],
+["頭像，輕觸以選擇傳奇做頭像","Avatar — tap to choose a Legend"],
+["頭像已換：","Avatar changed: "],["已恢復預設的紅色漩渦頭像","Avatar reset to the default vortex"],
 ["修改玩家名稱","Edit player name"],["玩家名稱（例如 John）","Player name (e.g. John)"],
 ["玩家名稱","Player name"],
-["最多 16 個字，會顯示喺 VS、連線同聊天。留空會用返「玩家」。","Up to 16 characters. Shown in VS, Online and chat. Leave blank to use “Player”."],
-["保存名稱","Save name"],["撳嚟修改名稱","tap to edit name"],["修改名稱","Edit name"],
+["最多 16 個字，會顯示在 VS、連線對戰及聊天。留空時將使用「玩家」。","Up to 16 characters. Shown in VS, Online and chat. Leave blank to use “Player”."],
+["保存名稱","Save name"],["輕觸以修改名稱","tap to edit name"],["修改名稱","Edit name"],
 ["符文戰場紅漩渦標誌","Riftbound red vortex logo"],["真卡圖","card art"],["符文戰場標誌","Riftbound logo"],
 ["入門弟子","Novice Disciple"],["練劍弟子","Sword Disciple"],["守陣弟子","Formation Disciple"],
 ["悟劍弟子","Insight Disciple"],["破招弟子","Counter Disciple"],["鑄劍弟子","Forge Disciple"],
 ["親傳弟子","Personal Disciple"],["無極傳人","Wuju Heir"],
 ["第一章・踏入道場","Chapter 1 · Entering the Dojo"],["認識戰場、回合流程、符文","Battlefields, turn flow, runes"],
-["開局與調度","Setup & Mulligan"],["傳奇、英雄、戰場、手牌點嚟","Where Legends, Champions, battlefields and your hand come from"],
+["開局與調度","Setup & Mulligan"],["認識傳奇、英雄、戰場與起手牌","Where Legends, Champions, battlefields and your hand come from"],
 ["回合流程","Turn Flow"],["開始階段 → 行動 → 結束回合","Beginning Phase → actions → end turn"],
 ["符文：能量與符能","Runes: Energy & Power"],["導引、休眠符文、回收符文","Channel, exhaust runes, recycle runes"],
 ["第二章・出牌、移動與得分","Chapter 2 · Playing, Moving & Scoring"],["休眠進場、征服、據守","Entering exhausted, conquer, hold"],
 ["打出單位與休眠進場","Playing Units & Entering Exhausted"],["單位一般打去基地，休眠進場","Units usually enter at base, exhausted"],
-["活躍進場：迎敵之息","Entering Ready: Confront"],["效果令單位企直進場，即刻移動","Effects that let a unit enter ready and move at once"],
+["活躍進場：迎敵之息","Entering Ready: Confront"],["效果令單位企直進場，立即移動","Effects that let a unit enter ready and move at once"],
 ["移動與征服","Moving & Conquering"],["基地出發，獨佔戰場得分","Leave base, solely occupy a battlefield to score"],
 ["據守得分","Hold Scoring"],["守住戰場，每回合開始得分","Keep a battlefield and score at the start of your turn"],
 ["第三章・戰鬥與傷害","Chapter 3 · Combat & Damage"],["總戰力、同時傷害、防守撤退","Total Might, simultaneous damage, defender retreat"],
@@ -8480,10 +8456,10 @@ const I18N_PAIRS=[
 ["防守、撤退與控制權","Defending, Retreat & Control"],["守得住，進攻方要撤退","Hold your ground and the attacker retreats"],
 ["增益與戰力計算","Buffs & Might Math"],["臨時戰力、增益指示物點計","Temporary Might and how buff counters count"],
 ["第四章・法術對決","Chapter 4 · Showdowns"],["焦點傳遞、行動反應、雙方傳遞先結算","Passing focus, Actions/Reactions, both pass to resolve"],
-["法術對決（一）：焦點傳遞","Showdown I: Passing Focus"],["邊個持有焦點、點傳俾對方","Who holds focus and how to pass it"],
-["法術對決（二）：行動與反應牌","Showdown II: Action & Reaction Cards"],["對決入面打牌扭轉戰局","Play cards in the showdown to turn the fight"],
-["法術對決（三）：對手回應","Showdown III: The Opponent Answers"],["傳遞唔係結束，對方可以出招再傳返嚟","Passing isn't the end — they can play and pass back"],
-["法術對決（四）：翻開暗藏牌","Showdown IV: Revealing Hidden Cards"],["暗藏牌喺對決免費翻開","Reveal Hidden cards for free in a showdown"],
+["法術對決（一）：焦點傳遞","Showdown I: Passing Focus"],["哪個持有焦點、點傳給對方","Who holds focus and how to pass it"],
+["法術對決（二）：行動與反應牌","Showdown II: Action & Reaction Cards"],["對決內打牌扭轉戰局","Play cards in the showdown to turn the fight"],
+["法術對決（三）：對手回應","Showdown III: The Opponent Answers"],["傳遞焦點後，對手仍可回應並交回焦點","Passing isn't the end — they can play and pass back"],
+["法術對決（四）：翻開暗藏牌","Showdown IV: Revealing Hidden Cards"],["暗藏牌在對決免費翻開","Reveal Hidden cards for free in a showdown"],
 ["第五章・法術、暗藏與反制","Chapter 5 · Spells, Hidden & Counters"],["反應窗口、反制、法術時機","Reaction windows, counters, spell timing"],
 ["暗藏與反制","Hidden & Counters"],["反應窗口、暗藏牌免費翻開","Reaction windows and free Hidden reveals"],
 ["法術時機與抽牌","Spell Timing & Drawing"],["行動、反應、暗藏點分","Telling Action, Reaction and Hidden apart"],
@@ -8491,29 +8467,29 @@ const I18N_PAIRS=[
 ["關鍵字總覽：遊走","Keyword Tour: Ganking"],["強攻、堅守、坦克、偏折、急速、遊走","Assault, Shield, Tank, Deflect, Accelerate, Ganking"],
 ["裝備","Gear"],["打出裝備、付裝備費用、加戰力","Play gear, pay equip costs, gain Might"],
 ["第七章・最後一分與畢業","Chapter 7 · The Final Point & Graduation"],["最後一分、燃盡、完整練習賽","Final point, burn out, full practice match"],
-["最後一分","The Final Point"],["單一征服攞唔到最後一分","A single conquer can't take the final point"],
+["最後一分","The Final Point"],["只征服一處戰場未必能取得最後一分","A single conquer can't take the final point"],
 ["燃盡","Burn Out"],["牌堆抽空，對手得分","Empty deck, opponent scores"],
 ["完整練習賽・畢業戰","Full Practice Match · Graduation"],["用易大師預組打一場完整對局","Play a full game with the Master Yi prebuilt"],
 ["完成調度 → 打出一名單位到基地 → 結束回合","Mulligan → play a unit to base → end turn"],
-["睇開始階段自動做咗乜 → 打出發條管理員 → 結束回合","See what the Beginning Phase did → play Clockwork Keeper → end turn"],
+["查看開始階段自動做了乜 → 打出發條管理員 → 結束回合","See what the Beginning Phase did → play Clockwork Keeper → end turn"],
 ["打出易大師・沉靜冥思（5能量＋1止靜符能）","Play Master Yi, Meditative (5 Energy + 1 Calm Power)"],
 ["打出堅毅普羅 → 結束回合 → 下回合移動征服左邊戰場","Play Stalwart Poro → end turn → next turn move and conquer the left battlefield"],
 ["先打迎敵之息，再打單位活躍進場並移動征服戰場","Play Confront first, then a unit entering ready, and move to conquer"],
 ["移動堅毅普羅去左邊戰場征服，得 1 分","Move Stalwart Poro to the left battlefield to conquer for 1 point"],
-["據守得分後，將御水者直接打入你控制嘅戰場","After hold scoring, play the Waterbender straight into your battlefield"],
+["據守得分後，將御水者直接打入你控制的戰場","After hold scoring, play the Waterbender straight into your battlefield"],
 ["帶易大師・精湛同嬉鬧幽靈進攻，贏戰鬥征服戰場","Attack with Master Yi, Honed and Playful Phantom; win combat and conquer"],
-["結束回合，等蓋倫進攻，喺對決傳遞焦點，靠防守戰力守住戰場","End turn, let Garen attack, pass focus in the showdown, and hold with defensive Might"],
-["打紀律俾御水者，再移動征服左邊戰場","Play Discipline on the Waterbender, then move and conquer the left battlefield"],
-["御水者進攻 → 喺對決傳遞焦點 → 雙方傳遞後戰鬥結算征服","Waterbender attacks → pass focus → both pass, combat resolves, conquer"],
-["御水者進攻，對決入面打準備應戰贏戰鬥","Waterbender attacks; play En Garde in the showdown to win combat"],
+["結束回合，等蓋倫進攻，在對決傳遞焦點，靠防守戰力守住戰場","End turn, let Garen attack, pass focus in the showdown, and hold with defensive Might"],
+["打紀律給御水者，再移動征服左邊戰場","Play Discipline on the Waterbender, then move and conquer the left battlefield"],
+["御水者進攻 → 在對決傳遞焦點 → 雙方傳遞後戰鬥結算征服","Waterbender attacks → pass focus → both pass, combat resolves, conquer"],
+["御水者進攻，對決內打準備應戰贏戰鬥","Waterbender attacks; play En Garde in the showdown to win combat"],
 ["雙單位進攻 → 先傳遞 → 蓋倫打準備應戰 → 你打紀律回應 → 雙方傳遞結算","Two units attack → pass first → Garen plays En Garde → answer with Discipline → both pass and resolve"],
 ["結束回合 → 蓋倫進攻 → 對決翻開暗藏格擋 → 守住戰場","End turn → Garen attacks → reveal Hidden Block in the showdown → hold the battlefield"],
 ["暗藏格擋 → 用抗爭反制袖劍 → 普羅存活","Hide Block → counter Hidden Blade with Rebuke → Poro survives"],
 ["打冥想抽牌，再打出堅毅普羅到基地","Play Meditation to draw, then play Stalwart Poro to base"],
 ["用遊走將易大師・精湛由左邊戰場直接移動去右邊戰場征服","Use Ganking to move Master Yi, Honed straight from the left battlefield to the right and conquer"],
-["打出兇殘之柄裝俾御水者，再進攻征服","Play Brutalizer, equip the Waterbender, then attack and conquer"],
-["7 分征服唔得分 → 下回合據守攞最後一分","Conquering at 7 points doesn't score → hold next turn for the final point"],
-["打冥想觸發燃盡，睇住對手得 1 分（記住呢個教訓）","Play Meditation, trigger burn out, and watch the opponent score 1 (remember this lesson)"],
+["打出兇殘之柄裝給御水者，再進攻征服","Play Brutalizer, equip the Waterbender, then attack and conquer"],
+["7 分征服不得分 → 下回合據守取得最後一分","Conquering at 7 points doesn't score → hold next turn for the final point"],
+["打冥想觸發燃盡，查看住對手得 1 分（記住此教訓）","Play Meditation, trigger burn out, and watch the opponent score 1 (remember this lesson)"],
 ["贏完整練習賽，先到 8 分畢業","Win the full practice match — first to 8 points graduates"],
 ["易大師收你做弟子，","Master Yi takes you as a disciple: "],
 ["課由淺入深。完成一課解鎖下一課。","lessons from basics to advanced. Finish one to unlock the next."],
@@ -8523,30 +8499,30 @@ const I18N_PAIRS=[
 ["開始第一章・第一課","Start Chapter 1 · Lesson 1"],["重玩畢業戰","Replay the graduation match"],
 ["繼續：","Continue: "],["目標：","Objective: "],["已完成","completed"],["未解鎖","locked"],
 ["✓ 完成","✓ Done"],["教學模式進度","Tutorial progress"],
-["進度存喺呢部裝置，唔影響正常對戰。","Progress is saved on this device and doesn't affect normal matches."],
+["進度存在此裝置，不影響正常對戰。","Progress is saved on this device and doesn't affect normal matches."],
 ["易大師教學提示","Master Yi tutorial hint"],["易大師教練","Coach Master Yi"],
 ["展開","Expand"],["收起","Collapse"],["教學提示","tutorial hint"],["步驟","Step"],
 ["重試本課","Retry lesson"],["離開教學","Leave tutorial"],["完成！","complete!"],
 ["教學進度","Tutorial progress"],["稱號：","Title: "],["下一課已解鎖。","next lesson unlocked."],
-["全部章節完成，你已經識玩符文戰場啦！","all chapters complete — you know Riftbound!"],
-["重玩本課","Replay lesson"],["返章節列表","Back to chapters"],["差少少！","So close!"],
-["「跌低唔緊要，唔知點解跌低先緊要。」","“Falling doesn't matter. Not knowing why does.”"],
-["呢課未達成目標，再試一次啦。","Objective not met yet — try again."],
-["開始呢課","Start this lesson"],
-["完成上一課先解鎖呢課","Finish the previous lesson to unlock this one"],
-["線上房間開緊，請先離開房間先入教學","An online room is open — leave it before entering the tutorial"],
+["已完成所有章節。","all chapters complete — you know Riftbound!"],
+["重玩本課","Replay lesson"],["返回章節列表","Back to chapters"],["請再試一次","So close!"],
+["「找出失誤的原因，再試一次。」","“Falling doesn't matter. Not knowing why does.”"],
+["尚未達成本課目標，請再試一次。","Objective not met yet — try again."],
+["開始本課","Start this lesson"],
+["完成上一課後即可解鎖本課。","Finish the previous lesson to unlock this one"],
+["請先離開連線房間，再進入教學。","An online room is open — leave it before entering the tutorial"],
 ["✓ 步驟完成：","✓ Step complete: "],
-["「好劍。呢一步，記入骨入面。」","“Good sword work. Remember this step in your bones.”"],
-["「唔錯。蓋倫開始驚你啦。」","“Not bad. Garen is starting to fear you.”"],
-["「穩陣。劍客最緊要穩。」","“Steady. A swordsman lives by steadiness.”"],
-["「睇得出你諗過先出手，呢個習慣值千金。」","“You thought before striking. That habit is worth gold.”"],
-["「好。下一課，難少少，唔好驚。」","“Good. Next lesson is a little harder — don't be afraid.”"],
-["「呢招乾淨俐落，連我都想拍手——但我忍住。」","“Clean and sharp. Even I want to applaud — but I'll hold back.”"],
-["七章全完。你唔再係弟子——無極傳人，呢個名號係你嘅。","All seven chapters done. You are no longer a disciple — Wuju Heir, that title is yours."],
-["完成。由今日起，你係"," complete. From today, you are a "],
-["。繼續，唔好驕傲。",". Keep going, and don't get proud."],
-["完整練習賽輸咗","Practice match lost"],["再打完整練習賽","Play the practice match again"],
-["返教學列表","Back to tutorial list"],
+["「好劍。這一步，記入骨內。」","“Good sword work. Remember this step in your bones.”"],
+["「你已掌握訣竅，蓋倫也開始提高警覺了。」","“Not bad. Garen is starting to fear you.”"],
+["「穩住陣腳，才能把握進攻的時機。」","“Steady. A swordsman lives by steadiness.”"],
+["「查看得出你諗過先出手，此習慣值千金。」","“You thought before striking. That habit is worth gold.”"],
+["「好。下一課，難少少，取消驚。」","“Good. Next lesson is a little harder — don't be afraid.”"],
+["「這一招乾淨俐落。」","“Clean and sharp. Even I want to applaud — but I'll hold back.”"],
+["恭喜完成全部七章。從今天起，你就是無極傳人。","All seven chapters done. You are no longer a disciple — Wuju Heir, that title is yours."],
+["完成。由今日起，你是"," complete. From today, you are a "],
+["。繼續，取消驕傲。",". Keep going, and don't get proud."],
+["練習賽落敗","Practice match lost"],["重新挑戰練習賽","Play the practice match again"],
+["返回教學列表","Back to tutorial list"],
 ["符文戰場對戰","Riftbound Battle"],["主階段","Main Phase"],["起始階段","Beginning Phase"],
 ["開局調度","Mulligan"],["對局結束","Match over"],["手牌","Hand"],["經驗","XP"],
 ["暗藏","Hidden"],["額外能量","Bonus Energy"],["法術能量","Spell Energy"],
@@ -8555,84 +8531,84 @@ const I18N_PAIRS=[
 ["休眠","Exhausted"],["未導引","None channeled"],["基地","Base"],["已裝備","attached"],
 ["增益","Buff"],["暈眩","Stunned"],["符文堆","Rune Deck"],["卡背朝上","face down"],
 ["你控制","You control"],["無人控制","Uncontrolled"],["爭奪中","Contested"],
-["法術對決中","Showdown"],["撳呢度移動到呢個戰場","Tap here to move to this battlefield"],
-["長按放大戰場卡睇詳細效果","Long-press to enlarge the battlefield card"],
-["長按睇詳細效果","long-press for details"],["長按放大","long-press to enlarge"],
-["長按睇詳情","long-press for details"],["聊天","Chat"],["投降","Concede"],
+["法術對決中","Showdown"],["輕觸此處移動到此戰場","Tap here to move to this battlefield"],
+["長按放大戰場卡查看詳細效果","Long-press to enlarge the battlefield card"],
+["長按查看詳細效果","long-press for details"],["長按放大","long-press to enlarge"],
+["長按查看詳情","long-press for details"],["聊天","Chat"],["投降","Concede"],
 ["大廳","Lobby"],["離開","Leave"],["音樂同音效：","Music & sound: "],
 ["半3D牌桌＋2.5D企牌開關","Semi-3D board + 2.5D standees toggle"],["2.5D企牌開關","2.5D standees toggle"],
-["焦點喺你手：打出牌或者傳遞焦點","Focus is yours: play a card or pass focus"],
-["焦點喺","Focus is with "],["手：等佢行動或者傳遞焦點"," — wait for them to act or pass focus"],
-["已選","Selected "],["撳目的地移動","tap a destination to move"],
+["你持有焦點：打出牌或傳遞焦點","Focus is yours: play a card or pass focus"],
+["焦點在","Focus is with "],["手：等該單位行動或傳遞焦點"," — wait for them to act or pass focus"],
+["已選","Selected "],["輕觸目的地移動","tap a destination to move"],
 ["返回基地","Return to base"],["前往","Move to "],["敵方戰力","enemy Might "],
 ["（空）","(empty)"],["取消選擇","Clear selection"],["戰況","Log"],["結束回合","End Turn"],
-["處理緊……","Resolving…"],["回合行動緊……","'s turn…"],
-["返線上大廳","Back to online lobby"],["再來一局","Play again"],
+["處理中……","Resolving…"],["回合正在行動……","'s turn…"],
+["返回連線大廳","Back to online lobby"],["再來一局","Play again"],
 ["軍團：棄牌區打出不死軍團（3能量+狂怒符能）","Legion: play Undying Legion from trash (3 Energy + Fury Power)"],
-["已揀「","Selected “"],
-["」・拉去發光位置放手，或者撳掣打出","” · drag to a glowing spot and release, or tap a button to play"],
-["撳手牌放大・撳住拉去戰場打出・長按睇詳情","Tap a card to enlarge · drag to a battlefield to play · long-press for details"],
+["已選擇「","Selected “"],
+["」・拉去發光位置放手，或輕觸掣打出","” · drag to a glowing spot and release, or tap a button to play"],
+["輕觸手牌放大・拖曳至戰場即可打出・長按查看詳情","Tap a card to enlarge · drag to a battlefield to play · long-press for details"],
 ["對決可打","Playable in showdown"],["可反應","Reaction ready"],["可打出","Playable"],
 ["無手牌","No cards in hand"],["法術對決可打出","playable in the showdown"],
-["反應窗口可打出","playable in the reaction window"],["打得起","affordable"],
-["撳放大，撳住拉去戰場打出","tap to enlarge, drag to a battlefield to play"],
+["反應窗口可打出","playable in the reaction window"],["費用足夠","affordable"],
+["輕觸放大，拖曳至戰場即可打出","tap to enlarge, drag to a battlefield to play"],
 ["戰況紀錄","Battle log"],
-["對局結束，撳「再來一局」或者返大廳。","Match over — tap Play again or return to the lobby."],
+["對局結束，輕觸「再來一局」或返回大廳。","Match over — tap Play again or return to the lobby."],
 ["法術對決","Showdown"],["反應窗口","Reaction window"],["連鎖","Chain"],
-["焦點喺你手","Focus is yours"],
-["：打出行動／反應牌，或者撳「傳遞焦點」俾",": play an Action/Reaction card, or tap Pass Focus to give it to "],
+["你持有焦點","Focus is yours"],
+["：打出行動／反應牌，或輕觸「傳遞焦點」給",": play an Action/Reaction card, or tap Pass Focus to give it to "],
 ["對方已經傳遞，你再傳遞就會","They already passed — if you pass again, it will "],
 ["結束對決、結算戰鬥","end the showdown and resolve combat"],["結算","resolve"],
-["手：等佢打出牌或者傳遞焦點返嚟。"," — wait for them to play a card or pass focus back."],
-["你已經傳遞，佢再傳遞就會","You already passed — if they pass again, it will "],
+["手：請等待對手出牌或交回焦點。"," — wait for them to play a card or pass focus back."],
+["你已經傳遞，該單位再傳遞就會","You already passed — if they pass again, it will "],
 ["堆疊：","Stack: "],["結算前","before resolving"],["動畫・","Anim · "],
 ["動畫速度：慢／正常／快／即時","Animation speed: Slow / Normal / Fast / Instant"],
-["動畫速度，而家","Animation speed, now "],
+["動畫速度，目前","Animation speed, now "],
 ["焦點持有者（左：對手，右：你）","Focus holder (left: opponent, right: you)"],
 ["起手換牌","Mulligan"],
-["揀最多2張放到一旁換走，或者保留手牌開始對局。","Set aside up to 2 cards to replace, or keep your hand to start."],
+["選擇最多2張放到一旁換走，或保留手牌開始對局。","Set aside up to 2 cards to replace, or keep your hand to start."],
 ["據守計分","hold scoring"],["導引符文","channel runes"],["抽牌","draw"],["喚醒","ready up"],
-["行動緊，留意佢打咩牌；佢移動入有人嘅戰場會開法術對決，焦點會傳俾你。","is acting — watch what they play. Moving into an occupied battlefield starts a showdown and focus passes to you."],
+["正在行動，請留意對手打出的卡牌；當對方進入我方控制的戰場時，將展開法術對決。請留意焦點的轉移。","is acting — watch what they play. Moving into an occupied battlefield starts a showdown and focus passes to you."],
 ["主階段・移動","Main Phase · Move"],["名單位","units"],["（總戰力","(total Might "],
-["）：撳發光嘅戰場／基地移動，入有人嘅戰場會開法術對決。","): tap a glowing battlefield/base to move. Entering an occupied battlefield starts a showdown."],
-["張手牌","cards in hand"],["打得起（青光）","affordable (teal glow)"],
-["名活躍單位","ready units"],["可移動（撳單位揀）","can move (tap a unit to select)"],
-["無牌打得起、無單位可移動，可以","No affordable cards and no units can move — you can "],
-["主階段・你回合","Main Phase · Your turn"],["傳遞焦點","Pass Focus"],
+["）：輕觸發光的戰場／基地移動，入有人的戰場會開法術對決。","): tap a glowing battlefield/base to move. Entering an occupied battlefield starts a showdown."],
+["張手牌","cards in hand"],["可打出（以青光標示）","affordable (teal glow)"],
+["名活躍單位","ready units"],["可移動（輕觸單位選擇）","can move (tap a unit to select)"],
+["沒有可打出的手牌、無單位可移動，可以","No affordable cards and no units can move — you can "],
+["主階段・你的回合","Main Phase · Your turn"],["傳遞焦點","Pass Focus"],
 ["對戰開始","Match start"],["對手","Opponent"],["你先手","You go first"],
 [" 先手"," goes first"],["先手","First"],["後手","Second"],
 ["後手首回合導引 3 張符文（平時 2 張）","Second player channels 3 runes on turn 1 (usually 2)"],
 ["牌組「","Deck “"],
-["副牌換牌：下一步決定玩唔玩（你","Sideboarding: decide next whether to play (you "],
+["副牌換牌：下一步決定是否進行（你","Sideboarding: decide next whether to play (you "],
 ["張・對手","cards · opponent "],
 ["副牌：雙方未設定，照原牌組開始","Side deck: neither player set one — starting with original decks"],
-["撳任何位即刻繼續・唔撳會自動入下一步","Tap anywhere to continue · auto-advances if you don't"],
+["輕觸任何位立即繼續・不輕觸會自動入下一步","Tap anywhere to continue · auto-advances if you don't"],
 ["對戰介紹：","Match intro: "],
-["最多選出 2 張牌放到一旁。你抽同樣數量的牌，然後將放到一旁的牌置於主牌堆底部。撳牌放到一旁，再撳一次還原。","Set aside up to 2 cards. Draw that many, then put the set-aside cards on the bottom of your Main Deck. Tap a card to set it aside; tap again to restore."],
+["最多選出 2 張牌放到一旁。你抽同樣數量的牌，然後將放到一旁的牌置於主牌堆底部。輕觸牌放到一旁，再輕觸一次還原。","Set aside up to 2 cards. Draw that many, then put the set-aside cards on the bottom of your Main Deck. Tap a card to set it aside; tap again to restore."],
 ["放到一旁","Set aside"],["保留手牌","Keep hand"],["確認換牌","Confirm mulligan"],
-["撳放到一旁換走","tap to set aside and replace"],["換走","replace"],
-["玩唔玩 Side Deck（副牌換牌）？","Play with Side Deck sideboarding?"],
-["對手係","Your opponent is "],
-["玩嘅話，開局抽牌之前雙方可以將副牌同主牌堆","If you play, before the opening draw both players swap side-deck cards with their Main Deck "],
+["輕觸放到一旁換走","tap to set aside and replace"],["換走","replace"],
+["是否進行 Side Deck（副牌換牌）？","Play with Side Deck sideboarding?"],
+["對手是","Your opponent is "],
+["玩的話，開局抽牌之前雙方可以將副牌與主牌堆","If you play, before the opening draw both players swap side-deck cards with their Main Deck "],
 ["一換一","one-for-one"],
 ["（主牌堆保持"," (Main Deck stays at "],
-["張），亦可以換指定英雄；唔玩就照原牌組直接開始。"," cards), and you may change your Chosen Champion. Skip to start with your original deck."],
+["張），亦可以換指定英雄；不玩就照原牌組直接開始。"," cards), and you may change your Chosen Champion. Skip to start with your original deck."],
 ["你副牌","Your side deck"],["張・對手副牌","cards · opponent side deck"],
-["（你未設定副牌，玩嘅話你換唔到牌，但對手可以換）"," (you have no side deck set, so you can't swap, but your opponent can)"],
-["玩，換牌","Yes, sideboard"],["唔玩，直接開始","No, start now"],
+["（你未設定副牌，玩的話你無法更換牌，但對手可以換）"," (you have no side deck set, so you can't swap, but your opponent can)"],
+["玩，換牌","Yes, sideboard"],["不玩，直接開始","No, start now"],
 ["副牌換牌（Side Deck）","Sideboard (Side Deck)"],["對手：","Opponent: "],
 ["你用「","You are using “"],
-["主牌堆同副牌","Main Deck and side deck swap "],
-["：先撳一張主牌（換出），再撳一張副牌（換入），次序調轉都得。主牌堆保持",": tap a main-deck card (out), then a side-deck card (in) — either order works. Main Deck stays at "],
-["指定英雄而家係「","Chosen Champion is now “"],
-["重置","Reset"],["唔換牌，直接開始","No swaps, start now"],["確認換牌，開始","Confirm swaps & start"],
-["撳主牌堆入面嘅英雄即刻改指定英雄；撳副牌入面嘅英雄，要先揀一張主牌換出，先會換入嚟做指定英雄。","Tap a Champion in the Main Deck to make it your Chosen Champion. Tap one in the side deck and you must first pick a main-deck card to swap out."],
-["撳嚟換出","tap to swap out"],["撳嚟換入","tap to swap in"],["換出","Out"],["換入","In"],
-["你呢副牌未設定副牌，換唔到牌。可以照原牌組開始，或者之後去組牌器加副牌。","This deck has no side deck, so no swaps. Start with the original deck, or add a side deck in the builder later."],
-["已重置，返去原本牌組","Reset to the original deck"],["取消揀選","Selection cleared"],
+["主牌堆與副牌","Main Deck and side deck swap "],
+["：先輕觸一張主牌（換出），再輕觸一張副牌（換入），也可以先選擇副牌。主牌堆保持",": tap a main-deck card (out), then a side-deck card (in) — either order works. Main Deck stays at "],
+["指定英雄目前是「","Chosen Champion is now “"],
+["重置","Reset"],["不換牌，直接開始","No swaps, start now"],["確認換牌，開始","Confirm swaps & start"],
+["輕觸主牌堆中的英雄即可將其設為指定英雄。如要指定副牌中的英雄，請先選擇一張主牌與其交換。","Tap a Champion in the Main Deck to make it your Chosen Champion. Tap one in the side deck and you must first pick a main-deck card to swap out."],
+["輕觸以換出","tap to swap out"],["輕觸以換入","tap to swap in"],["換出","Out"],["換入","In"],
+["你這副牌未設定副牌，無法更換牌。可以照原牌組開始，或之後去組牌器加副牌。","This deck has no side deck, so no swaps. Start with the original deck, or add a side deck in the builder later."],
+["已重置，返回原本牌組","Reset to the original deck"],["取消選取","Selection cleared"],
 ["技能描述","Card text"],["完整效果：","Full effect:"],["完整效果","Full effect"],
-["衍生物","Token"],["戰場","Battlefield"],["你控制緊","You control it"],["AI 控制緊","AI controls it"],
-["⛔ 禁卡：繁中第二賽季（2026-11-23 生效）構築賽禁用，唔可以放入牌組","⛔ Banned: TC Season 2 (effective 2026-11-23) Constructed ban — can't be in a deck"],
+["衍生物","Token"],["戰場","Battlefield"],["你控制","You control it"],["AI 控制","AI controls it"],
+["⛔ 禁卡：繁中第二賽季（2026-11-23 生效）構築賽禁用，不可放入牌組","⛔ Banned: TC Season 2 (effective 2026-11-23) Constructed ban — can't be in a deck"],
 ["第一彈環境可用；第二／三彈環境跟繁中第二賽季禁卡表禁用","Legal in Set 1 format; banned in Set 2/3 formats under the TC Season 2 ban list"],
 ["⛔ 國際賽區 2v2 禁用（1v1 可用）","⛔ Banned in international 2v2 (legal in 1v1)"],
 ["⛔ 禁卡","⛔ Banned"],["能量","Energy"],["符能","Power"],["戰力","Might"],
@@ -8646,15 +8622,15 @@ const I18N_PAIRS=[
 ["組牌：","Deck building: "],
 ["1張傳奇、至少40張主牌（同名最多3張，含1張指定英雄）、剛好12張符文、3張不同名戰場。所有卡流派須符合傳奇兩個流派；專屬卡最多3張。","1 Legend, at least 40 main-deck cards (max 3 copies of a name, including 1 Chosen Champion), exactly 12 runes, 3 differently-named battlefields. Every card's domains must match your Legend's two domains; max 3 Signature cards."],
 ["副牌（Side Deck）：","Side Deck: "],
-["每副牌組可以另外帶最多10張副牌，只可以放單位/法術/裝備（唔可以放符文、傳奇、戰場），主牌+副牌同名合共最多3張、專屬卡合共最多3張，流派/禁卡/環境規則同主牌一樣。組牌器上面切換「副牌 Side Deck」就組到，保存/匯出會一齊帶埋。對戰前（AI 同連線都係）會問你玩唔玩 Side Deck；玩就喺開局抽牌之前同主牌堆一換一（主牌堆保持40張），可以換指定英雄，確認好先開始；唔玩就照原牌組直接打。連線要雙方都同意玩、各自換好確認先開局。","Each deck may also carry up to 10 side-deck cards (units/spells/gear only — no runes, Legends or battlefields). Main + side combined max 3 copies of a name and 3 Signature cards; domain/ban/format rules match the main deck. Switch to Side Deck in the builder to build it; saving/exporting includes it. Before a match (AI and online) you're asked whether to sideboard; if yes, swap one-for-one with the Main Deck before the opening draw (Main Deck stays at 40), possibly changing your Chosen Champion, then confirm to start. Online requires both players to agree and confirm."],
-["反應法術可以唔打：","Reaction spells are optional: "],
-["對手打出法術結算之前，如果你手上有付得起嘅法術或反制牌，會彈窗俾你揀打邊張（之後揀目標）或者「唔打／跳過」。唔打就俾對手法術照常結算，同一窗口唔會再彈；反應牌永遠唔會自動幫你打出。對決入面打行動/反應/暗藏牌一樣可以揀唔打，撳「傳遞焦點」俾對方。","Before an opponent's spell resolves, if you hold an affordable Reaction spell or counter, a prompt lets you pick one (then its target) or choose Don't play / Skip. Skipping lets their spell resolve and won't prompt again in that window; Reaction cards are never auto-played. In a showdown you may likewise decline Action/Reaction/Hidden cards and tap Pass Focus."],
+["每副牌組可以另外帶最多10張副牌，僅可放入單位/法術/裝備（不可放符文、傳奇、戰場），主牌+副牌同名合共最多3張、專屬卡合共最多3張，流派/禁卡/環境規則與主牌一樣。組牌器上面切換「副牌 Side Deck」就組到，保存/匯出會一起帶埋。對戰前（AI 同連線都是）會問你是否進行 Side Deck；玩就在開局抽牌之前與主牌堆一換一（主牌堆保持40張），可以換指定英雄，確認好先開始；不玩就照原牌組直接打。連線要雙方都同意玩、各自換好確認先開局。","Each deck may also carry up to 10 side-deck cards (units/spells/gear only — no runes, Legends or battlefields). Main + side combined max 3 copies of a name and 3 Signature cards; domain/ban/format rules match the main deck. Switch to Side Deck in the builder to build it; saving/exporting includes it. Before a match (AI and online) you're asked whether to sideboard; if yes, swap one-for-one with the Main Deck before the opening draw (Main Deck stays at 40), possibly changing your Chosen Champion, then confirm to start. Online requires both players to agree and confirm."],
+["反應法術可以不打出：","Reaction spells are optional: "],
+["對手打出法術結算之前，如果你手上有付得起的法術或反制牌，會彈窗給你選擇打邊張（之後選擇目標）或「不打出／跳過」。不打出就給對手法術照常結算，同一窗口不會再彈；反應牌永遠不會自動幫你打出。對決內打行動/反應/暗藏牌一樣可以選擇不打出，輕觸「傳遞焦點」給對方。","Before an opponent's spell resolves, if you hold an affordable Reaction spell or counter, a prompt lets you pick one (then its target) or choose Don't play / Skip. Skipping lets their spell resolve and won't prompt again in that window; Reaction cards are never auto-played. In a showdown you may likewise decline Action/Reaction/Hidden cards and tap Pass Focus."],
 ["瞬息（Temporary）：","Temporary: "],
-["有瞬息嘅單位/裝備，喺控制者起始階段開始、據守計分之前被消滅（喚醒之後先觸發），所以唔可以靠自己據守得分。瞬息係觸發式異能，會上連鎖：雙方可以打反應法術回應，唔打就讓過結算。消滅係真消滅，亡語照觸發，守護天使/中婭沙漏等替代效應照適用；多個瞬息只觸發一次。裝備住嘅裝備文字不生效，佢嘅瞬息唔會觸發，甩咗裝備先會。精靈/映像衍生物都有瞬息。","Units/gear with Temporary are killed at the start of their controller's Beginning Phase, before hold scoring (after readying), so they can't score by holding themselves. Temporary is a triggered ability that goes on the chain: both players may respond with Reaction spells, or pass to resolve. The kill is real — Deathwish triggers and replacement effects like Guardian Angel / Zhonya's Hourglass still apply; multiple Temporary instances trigger once. Attached gear's text is inactive, so its Temporary doesn't trigger until detached. Sprite/Reflection tokens have Temporary."],
+["有瞬息的單位/裝備，在控制者起始階段開始、據守計分之前被消滅（喚醒之後先觸發），所以不可靠自己據守得分。瞬息是觸發式異能，會上連鎖：雙方可以打反應法術回應，不打出就讓過結算。消滅是真消滅，亡語照觸發，守護天使/中婭沙漏等替代效應照適用；多個瞬息只觸發一次。裝備住的裝備文字不生效，其瞬息不會觸發，甩了裝備才會。精靈/映像衍生物都有瞬息。","Units/gear with Temporary are killed at the start of their controller's Beginning Phase, before hold scoring (after readying), so they can't score by holding themselves. Temporary is a triggered ability that goes on the chain: both players may respond with Reaction spells, or pass to resolve. The kill is real — Deathwish triggers and replacement effects like Guardian Angel / Zhonya's Hourglass still apply; multiple Temporary instances trigger once. Attached gear's text is inactive, so its Temporary doesn't trigger until detached. Sprite/Reflection tokens have Temporary."],
 ["禁卡：","Bans: "],
-["第二、三彈環境跟繁體中文賽區第二賽季官方禁卡表（2026-11-23 生效）：打擊宣言、達瑞文・征服勇士、戰或逃、廢料堆，同戰場夢境之樹、力量方尖碑、掠奪者船頭禁用，唔可以放入牌組；第一彈環境係禁卡表生效之前，呢啲卡照用得。撳設定或者對戰頁「禁卡表」睇全表同來源。","Set 2/3 formats use the official TC Season 2 ban list (effective 2026-11-23): Strike Declaration, Draven, Conquering Warrior, Fight or Flight, Scrapheap, and the battlefields Dreaming Tree, Obelisk of Power and Reaver's Row are banned and can't be in a deck. Set 1 format predates the ban list, so those cards are legal there. Tap Ban list in Settings or Battle for the full list and source."],
+["第二、三彈環境適用繁體中文賽區第二賽季官方禁卡表（2026-11-23 生效）：打擊宣言、達瑞文・征服勇士、戰或逃、廢料堆，及戰場夢境之樹、力量方尖碑、掠奪者船頭禁用，不可放入牌組；第一彈環境是禁卡表生效之前，呢啲卡照用得。輕觸設定或對戰頁「禁卡表」查看全表同來源。","Set 2/3 formats use the official TC Season 2 ban list (effective 2026-11-23): Strike Declaration, Draven, Conquering Warrior, Fight or Flight, Scrapheap, and the battlefields Dreaming Tree, Obelisk of Power and Reaver's Row are banned and can't be in a deck. Set 1 format predates the ban list, so those cards are legal there. Tap Ban list in Settings or Battle for the full list and source."],
 ["教學模式：","Tutorial mode: "],
-["底部「教學」分類有易大師章節教學（7 章 21 課，第四章專講法術對決），同正常對戰分開，進度存喺本機，順序解鎖、可以重玩。","The Tutorial tab has Master Yi's chapter lessons (7 chapters, 21 lessons; Chapter 4 is all about showdowns), separate from normal matches, with progress saved locally, sequential unlocks and replays."],
+["底部「教學」分類有易大師章節教學（7 章 21 課，第四章專講法術對決），同正常對戰分開，進度存在本機，順序解鎖、可以重玩。","The Tutorial tab has Master Yi's chapter lessons (7 chapters, 21 lessons; Chapter 4 is all about showdowns), separate from normal matches, with progress saved locally, sequential unlocks and replays."],
 ["開局：","Setup: "],
 ["傳奇與指定英雄放場邊，雙方各隨機1張戰場放中間（共2張），抽4張，可調度換最多2張。後攻首回合導引3張符文（平時2張）。","Legend and Chosen Champion start beside the board; each player puts a random battlefield in the middle (2 total), draws 4, and may mulligan up to 2. The second player channels 3 runes on turn 1 (usually 2)."],
 ["回合：","Turn: "],
@@ -8664,73 +8640,73 @@ const I18N_PAIRS=[
 ["單位：","Units: "],
 ["休眠進場到基地或你控制的戰場。移動須休眠，基地↔戰場；遊走可戰場↔戰場。強攻=進攻戰力+，堅守=防守戰力+，坦克=戰鬥傷害先分配，暈眩=本回合戰鬥傷害0，增益=永久戰力+1（消耗後消失）。","Enter exhausted at base or a battlefield you control. Moving exhausts the unit, base↔battlefield; Ganking allows battlefield↔battlefield. Assault = +Might attacking, Shield = +Might defending, Tank = combat damage assigned first, Stun = 0 combat damage this turn, Buff = permanent +1 Might (gone when spent)."],
 ["法術對決與戰鬥：","Showdowns & combat: "],
-["移動到有人嘅戰場開啟法術對決，進攻方先持有","Moving into an occupied battlefield starts a showdown; the attacker holds "],
+["移動到有人的戰場開啟法術對決，進攻方先持有","Moving into an occupied battlefield starts a showdown; the attacker holds "],
 ["焦點","focus"],
-["。持有焦點一方可以打出行動／反應／暗藏牌，打完焦點傳俾對方；唔打就撳「傳遞焦點」。雙方連續傳遞，法術對決先結束、結算戰鬥：雙方總戰力同時分配傷害，致命先、坦克先、不可過量分配。存活者回復；防守方存活則進攻方返回基地。對戰畫面頂部提示欄會一直顯示而家咩階段、焦點喺邊個手、下一步做到乜；爭奪中嘅戰場會泛紅光，雙方總戰力徽章並排顯示。",". The focus holder may play Action/Reaction/Hidden cards, then focus passes; or tap Pass Focus to decline. When both pass in a row, the showdown ends and combat resolves: both sides' total Might is assigned as damage simultaneously, lethal first, Tank first, no over-assignment. Survivors recover; if defenders survive, attackers return to base. The hint bar atop the battle screen always shows the phase, who holds focus and what to do next; contested battlefields glow red with both Might totals side by side."],
+["。持有焦點一方可以打出行動／反應／暗藏牌，打完焦點轉移至對方；不打出就輕觸「傳遞焦點」。雙方連續傳遞，法術對決先結束、結算戰鬥：雙方總戰力同時分配傷害，致命先、坦克先、不可過量分配。存活者回復；防守方存活則進攻方返回基地。對戰畫面頂部提示欄會一直顯示目前咩階段、焦點在哪個手、下一步做到乜；爭奪中的戰場會泛紅光，雙方總戰力徽章並排顯示。",". The focus holder may play Action/Reaction/Hidden cards, then focus passes; or tap Pass Focus to decline. When both pass in a row, the showdown ends and combat resolves: both sides' total Might is assigned as damage simultaneously, lethal first, Tank first, no over-assignment. Survivors recover; if defenders survive, attackers return to base. The hint bar atop the battle screen always shows the phase, who holds focus and what to do next; contested battlefields glow red with both Might totals side by side."],
 ["動畫速度：","Animation speed: "],
-["設定 Sheet 滑桿或者對戰提示欄右邊可以揀慢／正常／快／即時；即時會跳過過場同節奏等待，結果照入戰況紀錄。","Use the Settings slider or the right end of the battle hint bar to pick Slow / Normal / Fast / Instant; Instant skips transitions and pacing waits, with results still logged."],
+["設定 Sheet 滑桿或對戰提示欄右邊可以選擇慢／正常／快／即時；即時會跳過過場同節奏等待，結果照入戰況紀錄。","Use the Settings slider or the right end of the battle hint bar to pick Slow / Normal / Fast / Instant; Instant skips transitions and pacing waits, with results still logged."],
 ["得分：","Scoring: "],
 ["征服（取得控制）1分；自己回合開始據守每個戰場1分；同一戰場同一回合最多1分。先到8分贏；","Conquer (take control) for 1 point; at the start of your turn, hold each battlefield for 1 point; max 1 point per battlefield per turn. First to 8 wins; "],
 ["最後一分","the final point"],
 ["不能靠單一征服取得（改抽1張），須靠據守或同回合兩個戰場都得分。主牌堆抽空燃盡，對手得1分並洗回棄牌區。"," can't come from a single conquer (draw 1 instead) — it must come from holding, or scoring at both battlefields in one turn. Drawing from an empty Main Deck burns out: the opponent scores 1 and you shuffle your trash back."],
 ["連線對戰：","Online battles: "],
-["底部「連線」分類開房拎房號，朋友入房號加入，唔使帳號。雙方揀牌組、環境要一致（第一彈／第二彈／第三彈），撳準備後房主開打。房主部機跑規則，客人只睇到自己手牌同公開資訊，對手手牌同牌堆次序唔會外洩。大廳同對局中都可以聊天；斷線後用同一房號重新加入會接返對局。好友名單存喺本機，邀請即係開房並複製房號俾你傳俾朋友。","In the Online tab, create a room for a code or join a friend's code — no account. Both pick decks and must match formats (Set 1 / Set 2 / Set 3); when both are ready the host starts. The host's device runs the rules; the guest only sees their own hand and public information — the opponent's hand and deck order never leak. Chat works in the lobby and in match; rejoining with the same code after a disconnect resumes. Friends are saved locally; Invite creates a room and copies the code to send."],
+["底部「連線」分類建立房間並取得房號，朋友入房號加入，無須帳號。雙方選擇牌組、環境要一致（第一彈／第二彈／第三彈），輕觸準備後房主開打。房主部機跑規則，客人只看到自己手牌同公開資訊，對手手牌同牌堆次序不會外洩。大廳同對局中都可以聊天；斷線後用相同的房號重新加入，即可繼續對局對局。好友名單存在本機，邀請即是開房並複製房號給你傳給朋友。","In the Online tab, create a room for a code or join a friend's code — no account. Both pick decks and must match formats (Set 1 / Set 2 / Set 3); when both are ready the host starts. The host's device runs the rules; the guest only sees their own hand and public information — the opponent's hand and deck order never leak. Chat works in the lobby and in match; rejoining with the same code after a disconnect resumes. Friends are saved locally; Invite creates a room and copies the code to send."],
 ["我的牌組保存：","Saving my decks: "],
-["組牌器保存、編輯、刪除同匯入嘅牌組會自動存入呢部裝置呢個 app／瀏覽器，下次開返仲喺牌組庫，揀咗嘅環境都會記低。Muse 入面同主屏幕 app 係兩個分開嘅儲存，唔會自動同步；搬牌組去另一邊要用牌組庫嘅「匯出全部我的牌組（備份碼）」再喺另一邊匯入。如果瀏覽器封鎖儲存，牌組庫會出警告，嗰陣要靠備份碼保存。","Decks saved, edited, deleted or imported in the builder are stored automatically in this app/browser on this device, still in the library next time, with your format remembered. Muse and the home-screen app have separate storage and don't sync; move decks with Export all my decks (backup code) in the library, then import on the other side. If the browser blocks storage, the library warns you and backup codes are the way to keep decks."],
+["組牌器保存、編輯、刪除同匯入的牌組會自動存入此裝置此 app／瀏覽器，下次開啟時仍會保留牌組及環境設定。Muse 內同主屏幕 app 是兩個分開的儲存，不會自動同步；搬牌組去另一邊要用牌組庫的「匯出全部我的牌組（備份碼）」再在另一邊匯入。如果瀏覽器封鎖儲存，牌組庫會出警告，時要靠備份碼保存。","Decks saved, edited, deleted or imported in the builder are stored automatically in this app/browser on this device, still in the library next time, with your format remembered. Muse and the home-screen app have separate storage and don't sync; move decks with Export all my decks (backup code) in the library, then import on the other side. If the browser blocks storage, the library warns you and backup codes are the way to keep decks."],
 ["環境：","Formats: "],
-["主頁或者設定揀第一彈環境（起源＋試煉之地，272主牌／16傳奇／24戰場，禁卡表未生效）、第二彈環境（再加鑄魂淬鍊，466主牌／28傳奇／39戰場）或第三彈環境（再加潛能怒放，658主牌／40傳奇／54戰場）。牌組庫、組牌器、預組、AI 牌組同連線都跟環境；第二、三彈環境禁卡表相同（繁中第二賽季），第一彈環境唔跟禁卡表。你自己組嘅牌組會標示「第幾彈起可用」，喺唔啱嘅環境會暫時唔顯示，切換環境就見返，唔會唔見。","Pick on Home or in Settings: Set 1 format (Origins + Proving Grounds, 272 main-deck cards / 16 Legends / 24 battlefields, no ban list), Set 2 format (adds Spiritforged, 466 / 28 / 39) or Set 3 format (adds Unleashed, 658 / 40 / 54). Library, builder, prebuilt decks, AI decks and online all follow the format; Set 2/3 share the TC Season 2 ban list, Set 1 has none. Your decks are tagged with the earliest format they're legal in and are hidden (not lost) in formats where they don't fit — switch format to see them again."],
+["主頁或設定選擇第一彈環境（起源＋試煉之地，272主牌／16傳奇／24戰場，禁卡表未生效）、第二彈環境（再加鑄魂淬鍊，466主牌／28傳奇／39戰場）或第三彈環境（再加潛能怒放，658主牌／40傳奇／54戰場）。牌組庫、組牌器、預組、AI 牌組及連線對戰均適用所選環境；第二、三彈環境禁卡表相同（繁中第二賽季），第一彈環境不適用禁卡表。你自己組的牌組會標示「第幾彈起可用」，在不符的環境會暫時不顯示，切換環境就見返，不會遺失。","Pick on Home or in Settings: Set 1 format (Origins + Proving Grounds, 272 main-deck cards / 16 Legends / 24 battlefields, no ban list), Set 2 format (adds Spiritforged, 466 / 28 / 39) or Set 3 format (adds Unleashed, 658 / 40 / 54). Library, builder, prebuilt decks, AI decks and online all follow the format; Set 2/3 share the TC Season 2 ban list, Set 1 has none. Your decks are tagged with the earliest format they're legal in and are hidden (not lost) in formats where they don't fit — switch format to see them again."],
 ["潛能怒放新機制：","New in Unleashed: "],
-["經驗（XP）靠狩獵同卡牌效果獲得，唔會自動消失；狩獵N＝征服／據守時獲得N經驗；等級N＝經驗夠N先有該效果；伏擊＝單位可當反應打到有己方單位嘅戰場（對決中）；後排＝戰鬥傷害最後分配；預知N＝睇牌堆頂N張，可回收任意數量。巴龍可以開第三個戰場「巴龍巢穴」，單位可由任意位置移動過去。","XP comes from Hunt and card effects and doesn't fade. Hunt N = gain N XP when you conquer/hold; Level N = effect active at N+ XP; Ambush = play the unit as a Reaction to a battlefield with your units (in a showdown); Backline = combat damage assigned last; Vision N = look at the top N cards and recycle any number. Baron can open a third battlefield, Baron Pit, which units can move to from anywhere."],
+["經驗（XP）靠狩獵同卡牌效果獲得，不會自動消失；狩獵N＝征服／據守時獲得N經驗；等級N＝經驗夠N先有該效果；伏擊＝單位可當反應打到有己方單位的戰場（對決中）；後排＝戰鬥傷害最後分配；預知N＝查看牌堆頂N張，可回收任意數量。巴龍可以開第三個戰場「巴龍巢穴」，單位可由任意位置移動過去。","XP comes from Hunt and card effects and doesn't fade. Hunt N = gain N XP when you conquer/hold; Level N = effect active at N+ XP; Ambush = play the unit as a Reaction to a battlefield with your units (in a showdown); Backline = combat damage assigned last; Vision N = look at the top N cards and recycle any number. Baron can open a third battlefield, Baron Pit, which units can move to from anywhere."],
 ["暗藏：","Hidden: "],
 ["付任意符能將暗藏牌面朝下放你控制的戰場，之後免費以反應打出。金幣衍生物休眠進場，活躍後可消耗產生任意符能。偏折：敵方以法術/異能選擇該單位須額外付符能。增益每名單位最多一個（+1戰力，可消耗）。","Pay any Power to put a Hidden card face down at a battlefield you control, then play it later as a Reaction for free. Gold tokens enter exhausted and, once ready, can be spent for any Power. Deflect: enemies must pay extra Power to choose that unit with spells/abilities. Each unit can have at most one Buff (+1 Might, spendable)."],
 ["半3D牌桌＋2.5D企牌：","Semi-3D board + 2.5D standees: "],
-["成個對局係斜視牌桌，基地同戰場嘅單位以全張真卡圖做企牌，垂直企喺卡座上面，角度同牌桌斜度一致，有厚度同接觸影；傳奇區只係卡牌。召喚會升起現形，戰鬥同對決有企牌過場（衝鋒前傾、受擊震動閃光、傷害數字、陣亡倒下淡出）；專屬技能、傳奇異能、英雄登場、征服同據守就用圖標橫幅清晰顯示（例如「征服戰場 +1分」），唔遮牌桌。撳任何位置可跳過，頂欄「3D」掣可成套關閉。","The match is a tilted board; units at base and battlefields stand as full real-card-art standees, upright on their bases at the board's angle, with thickness and contact shadows; the Legend zone is just the card. Summons rise into view; combat and showdowns animate the standees (charge lean, hit shake/flash, damage numbers, death fall/fade); Signature skills, Legend abilities, Champion arrivals, conquers and holds show as clear icon banners (e.g. “Conquer battlefield +1 pt”) without covering the board. Tap anywhere to skip; the 3D button in the top bar turns it all off."],
+["成個對局是斜視牌桌，基地同戰場的單位以全張真卡圖做企牌，垂直企在卡座上面，角度同牌桌斜度一致，有厚度同接觸影；傳奇區只是卡牌。召喚會升起現形，戰鬥同對決有企牌過場（衝鋒前傾、受擊震動閃光、傷害數字、陣亡倒下淡出）；專屬技能、傳奇異能、英雄登場、征服同據守就用圖標橫幅清晰顯示（例如「征服戰場 +1分」），不遮牌桌。輕觸任何位置可跳過，頂欄「3D」掣可成套關閉。","The match is a tilted board; units at base and battlefields stand as full real-card-art standees, upright on their bases at the board's angle, with thickness and contact shadows; the Legend zone is just the card. Summons rise into view; combat and showdowns animate the standees (charge lean, hit shake/flash, damage numbers, death fall/fade); Signature skills, Legend abilities, Champion arrivals, conquers and holds show as clear icon banners (e.g. “Conquer battlefield +1 pt”) without covering the board. Tap anywhere to skip; the 3D button in the top bar turns it all off."],
 ["真卡圖：","Real card art: "],
 ["手牌、場上單位、牌組庫同組牌器都用繁中真卡圖；","Hand, units in play, library and builder all use real TC card art; "],
 ["長按任何卡牌","long-press any card"],
-["（手牌、單位、傳奇、戰場、棄牌區頂）可以放大睇全圖同技能描述，唔會誤觸出牌。對戰畫面跟現實 playmat 佈局：對手喺上（棄牌／符文／符文牌堆、主牌堆／基地／英雄／傳奇），中間左右兩個戰場夾住 0–8 分計分軌，你喺下（傳奇／英雄／基地／主牌堆、符文牌堆／符文／棄牌）。"," (hand, unit, Legend, battlefield, top of trash) to enlarge it and read its text without misplaying. The battle screen follows a real playmat: opponent on top (trash / runes / Rune Deck, Main Deck / base / Champion / Legend), two battlefields in the middle around the 0–8 score track, you below (Legend / Champion / base / Main Deck, Rune Deck / runes / trash)."],
+["（手牌、單位、傳奇、戰場、棄牌區頂）可以放大查看全圖同技能描述，不會誤觸出牌。對戰畫面跟現實 playmat 佈局：對手在上（棄牌／符文／符文牌堆、主牌堆／基地／英雄／傳奇），中間左右兩個戰場夾住 0–8 分計分軌，你在下（傳奇／英雄／基地／主牌堆、符文牌堆／符文／棄牌）。"," (hand, unit, Legend, battlefield, top of trash) to enlarge it and read its text without misplaying. The battle screen follows a real playmat: opponent on top (trash / runes / Rune Deck, Main Deck / base / Champion / Legend), two battlefields in the middle around the 0–8 score track, you below (Legend / Champion / base / Main Deck, Rune Deck / runes / trash)."],
 ["卡池：起源（OGN）＋試煉之地（OGS）＋鑄魂淬鍊（SFD）＋潛能怒放（UNL 219編號：180主牌＋12傳奇＋12專屬＋15戰場）全部卡——658張主牌、40位傳奇、54張戰場，異畫／簽名版同名不重複計。潛能怒放繁中名同卡文跟編年史繁中對照，卡圖暫用簡中卡面，繁中 2026-12-25 發售。全部卡效果跟真卡文實作，包括打出/征服/據守/亡語/移動/進攻防守觸發、啟動異能、裝備費用、偏折收費、暗藏/反應/反制窗口、替代死亡、奪取控制、放逐，同經驗/狩獵/等級/伏擊/後排/預知。","Card pool: every card from Origins (OGN) + Proving Grounds (OGS) + Spiritforged (SFD) + Unleashed (UNL, 219 numbers: 180 main-deck + 12 Legends + 12 Signature + 15 battlefields) — 658 main-deck cards, 40 Legends, 54 battlefields, alternate-art/signature versions not double-counted. Unleashed TC names/text follow the Chronicle TC reference; card faces are temporarily Simplified Chinese until the TC release on 2026-12-25. All card effects follow the real card text, including play/conquer/hold/Deathwish/move/attack/defend triggers, activated abilities, equip costs, Deflect payments, Hidden/Reaction/counter windows, death replacement, control stealing, banishing, and XP/Hunt/Level/Ambush/Backline/Vision."],
 ["⛔ 官方禁卡表（","⛔ Official ban list ("],
 ["環境・繁體中文賽區第二賽季）"," format · TC Season 2)"],
 ["第一彈環境：禁卡表未生效。","Set 1 format: no ban list in effect."],
-["你而家玩緊起源＋試煉之地時期，下面呢張第二賽季禁卡表（2026-11-23 生效）嗰陣仲未出，所以第一彈環境全部卡同戰場都可以用，組牌器唔會封鎖。下面列出嚟俾你對照第二／三彈環境。","You're playing the Origins + Proving Grounds era; the Season 2 ban list below (effective 2026-11-23) didn't exist yet, so every card and battlefield is legal in Set 1 format and the builder won't block them. Listed for comparison with Set 2/3 formats."],
+["你目前使用的是起源＋試煉之地時期，下面這張第二賽季禁卡表（2026-11-23 生效）當時尚未公布，所以第一彈環境的所有卡牌及戰場均可使用，組牌器不會封鎖。下面列出嚟給你對照第二／三彈環境。","You're playing the Origins + Proving Grounds era; the Season 2 ban list below (effective 2026-11-23) didn't exist yet, so every card and battlefield is legal in Set 1 format and the builder won't block them. Listed for comparison with Set 2/3 formats."],
 ["生效日期：2026-11-23","Effective: 2026-11-23"],
 ["（鑄魂淬鍊時期）。來源：官方粉專公告（2026-11-14）《符文戰場》繁體中文賽區禁卡表調整；整理頁"," (Spiritforged era). Source: official page announcement (2026-11-14), Riftbound TC ban-list update; compiled at "],
 ["符文戰場編年史・禁卡表","Riftbound Chronicle · Ban list"],
 ["。與官方公告不符時以官方為準。",". If this differs from the official announcement, the official version prevails."],
 ["構築賽（Constructed）禁用以下","Constructed bans the following "],
 ["張卡 + 3 個戰場","cards + 3 battlefields"],
-["，唔可以放入主牌／副牌／戰場。呢度嘅牌組庫同組牌器會標示「⛔ 禁卡」並阻止加入；牌組含禁卡會判為不合法。",", which can't go in the main deck / side deck / battlefields. The library and builder here mark them “⛔ Banned” and block adding them; a deck containing banned cards is illegal."],
+["，不可放入主牌／副牌／戰場。此處的牌組庫同組牌器會標示「⛔ 禁卡」並阻止加入；牌組含禁卡會判為不合法。",", which can't go in the main deck / side deck / battlefields. The library and builder here mark them “⛔ Banned” and block adding them; a deck containing banned cards is illegal."],
 ["禁用卡牌（4）","Banned cards (4)"],["禁用戰場（3）","Banned battlefields (3)"],
 ["第三彈「潛能怒放」繁中 2026-12-25 發售","Set 3 “Unleashed” TC releases 2026-12-25 with "],
-["冇新禁卡表","no new ban list"],
-["，第二彈同第三彈環境都跟上面呢張表；第一彈環境係禁卡表生效之前嘅時期，唔跟呢張表。未生效（繁中目前可用）：國際賽區已禁嘅艾克・回溯、匿蹤追獵者、卡牌騙術、競技場之巔、登峰之路，要等第四彈喺繁中發售後先加入；中婭沙漏、星角獸牧人、夜曲・夢魘、割魂手喇煞、布琳希爾・雷霆之歌、耀眼極光、誘餌鉤、神皇座台、",", so Set 2 and Set 3 formats both use the list above; Set 1 format predates it and doesn't. Not yet in effect (currently legal in TC): internationally banned Ekko, Recurrence; Stealthy Pursuer; Card Trickery; Arena's Apex; Path to the Peak join only after Set 4 releases in TC; Zhonya's Hourglass, Starhorn Shepherd, Nocturne, Nightmare; Karthus, Harvester of Souls; Brynhildr, Song of Thunder; Dazzling Aurora; Bait Hook; God-Emperor's Throne; and "],
+["沒有新禁卡表","no new ban list"],
+["，第二彈與第三彈環境均適用上述禁卡表；第一彈環境是禁卡表生效之前的時期，不適用此表。未生效（繁中目前可用）：國際賽區已禁的艾克・回溯、匿蹤追獵者、卡牌騙術、競技場之巔、登峰之路，要等第四彈在繁中發售後先加入；中婭沙漏、星角獸牧人、夜曲・夢魘、割魂手喇煞、布琳希爾・雷霆之歌、耀眼極光、誘餌鉤、神皇座台、",", so Set 2 and Set 3 formats both use the list above; Set 1 format predates it and doesn't. Not yet in effect (currently legal in TC): internationally banned Ekko, Recurrence; Stealthy Pursuer; Card Trickery; Arena's Apex; Path to the Peak join only after Set 4 releases in TC; Zhonya's Hourglass, Starhorn Shepherd, Nocturne, Nightmare; Karthus, Harvester of Souls; Brynhildr, Song of Thunder; Dazzling Aurora; Bait Hook; God-Emperor's Throne; and "],
 ["燦星之泉（UNL-215，國際賽區已禁）","Star Spring (UNL-215, banned internationally)"],
-["等，要等第五彈喺繁中發售後先加入——即係燦星之泉喺繁中第三彈環境仍然可用。易大師・無極劍聖只係國際賽區 2v2 禁用，1v1 可用。"," join only after Set 5 releases in TC — so Star Spring is still legal in TC Set 3 format. Master Yi, Wuju Bladesman is banned only in international 2v2; legal in 1v1."],
+["等，要等第五彈在繁中發售後先加入——即是燦星之泉在繁中第三彈環境仍然可用。易大師・無極劍聖只是國際賽區 2v2 禁用，1v1 可用。"," join only after Set 5 releases in TC — so Star Spring is still legal in TC Set 3 format. Master Yi, Wuju Bladesman is banned only in international 2v2; legal in 1v1."],
 ["變成主畫面 App","Make it a home-screen app"],
-["用 Safari 撳「分享」→「加入主畫面」，主屏幕就會有「符文戰場」圖示，撳開全屏玩，唔使再入返嚟搵。","In Safari tap Share → Add to Home Screen; a Riftbound icon appears on your home screen and opens fullscreen."],
-["點樣加","How to add"],["唔使提我","Don't remind me"],["唔使","No thanks"],
-["變成主畫面 App，撳睇點樣加","Make it a home-screen app — tap to see how"],
+["用 Safari 輕觸「分享」→「加入主畫面」，主屏幕就會有「符文戰場」圖示，輕觸開全屏玩，無須再次搜尋。","In Safari tap Share → Add to Home Screen; a Riftbound icon appears on your home screen and opens fullscreen."],
+["如何加","How to add"],["無須提我","Don't remind me"],["唔使","No thanks"],
+["變成主畫面 App，輕觸查看如何加","Make it a home-screen app — tap to see how"],
 ["加入主畫面（當 App 用）","Add to Home Screen (use as an app)"],
-["✓ 已加入主畫面","✓ On home screen"],["已經喺主畫面 App 入面開緊","Already running as a home-screen app"],
-["已加入主畫面，以後撳「符文戰場」圖示就開到","Added to home screen — tap the Riftbound icon to open it"],
-["只存今次開啟","this session only"],["同對手講句…","Say something to your opponent…"],
+["✓ 已加入主畫面","✓ On home screen"],["已從主畫面開啟","Already running as a home-screen app"],
+["已加入主畫面，以後輕觸「符文戰場」圖示就開到","Added to home screen — tap the Riftbound icon to open it"],
+["只存本次開啟","this session only"],["同對手講句…","Say something to your opponent…"],
 ["取消","Cancel"],["完成","Done"],["關閉","Close"],["知道","Got it"],["明白","Got it"],
 ["確認","Confirm"],["保存","Save"],["刪除","Delete"],["編輯","Edit"],["匯入","Import"],["匯出","Export"],
-["傳遞焦點","Pass Focus"],["唔打／跳過","Don't play / Skip"],["唔打","Don't play"],["跳過","Skip"],
+["傳遞焦點","Pass Focus"],["不打出／跳過","Don't play / Skip"],["唔打","Don't play"],["跳過","Skip"],
 ["選擇","Choose"],["目標","target"],["打出","Play"],["移動","move"],["進攻","attack"],["防守","defend"],
 ["抽","draw"],["棄","discard"],["消滅","kill"],["傷害","damage"],["回復","recover"],
 ["左邊戰場","left battlefield"],["右邊戰場","right battlefield"],["左邊","left"],["右邊","right"],
 ["目的地","destination"],["一名單位","a unit"],["單位","unit"],["符文","rune"],["戰場","battlefield"],
 ["手牌","hand"],["牌組","deck"],["回合","turn"],["開始階段","Beginning Phase"],["行動階段","Action phase"],
 ["撳","Tap"],["揀","choose"],["而家","now"],["呢個","this"],["呢度","here"],["呢課","this lesson"],
-["唔好","don't"],["唔使","no need to"],["唔會","won't"],["唔可以","can't"],["可以","can"],
+["唔好","don't"],["唔使","no need to"],["唔會","won't"],["不可","can't"],["可以","can"],
 ["已經","already"],["之後","afterwards"],["之前","before"],["如果","if"],["仲","still"],
 ["你嘅","your"],["佢嘅","their"],["你","You"],["佢","they"],["對手","opponent"],["朋友","friend"],
 ["嘅",""],["咗",""],["喺","in"],["係","is"],["唔","not"],["冇","no"],["・"," · "],["／"," / "],
 ["由淺入深","from basics to advanced"],["完成一課解鎖下一課","Finish one to unlock the next"],
-["嚟睇牌表","to view the deck list"],["練習版","Practice"],["英雄套牌","Champion Deck"],
-["嘅牌組"," deck"],["撳嚟換","tap to change"],["撳嚟揀","tap to choose"],["撳嚟睇","tap to view"],
+["以查看牌表","to view the deck list"],["練習版","Practice"],["英雄套牌","Champion Deck"],
+["的牌組"," deck"],["輕觸以換","tap to change"],["輕觸以選擇","tap to choose"],["輕觸以查看","tap to view"],
 ["用","Use "],
 ["：",": "],["，",", "],["。",". "],["；","; "],["（"," ("],["）",") "],["「","“"],["」","”"]
 ];
@@ -8767,8 +8743,8 @@ const I18N_PATTERNS=[
 [/(\d+)能量/g,"$1 Energy"],
 [/(\d+)符能/g,"$1 Power"],
 [/(\d+)經驗/g,"$1 XP"],
-[/換咗 (\d+) 對/g,"swapped $1 pairs"],
-[/調度換咗 (\d+) 張牌/g,"mulliganed $1 cards"]
+[/更換了 (\d+) 對/g,"swapped $1 pairs"],
+[/調度時更換了 (\d+) 張牌/g,"mulliganed $1 cards"]
 ];
 const I18N_MAP=new Map();I18N_PAIRS.forEach(p=>{if(!I18N_MAP.has(p[0]))I18N_MAP.set(p[0],p[1])});
 const I18N_RE=new RegExp(I18N_PAIRS.map(p=>p[0]).sort((a,b)=>b.length-a.length)
@@ -8844,8 +8820,8 @@ window.setUiLang=function(lang,fromSettings){
 let avatarReturnSettings=false;
 window.avatarSheet=function(fromSettings){avatarReturnSettings=!!fromSettings;
  const sets=["起源","試煉之地","鑄魂淬鍊","潛能怒放"];
- showModal(`<div class="sheettitle">揀傳奇做頭像</div>
- <p class="small mut" style="text-align:center;margin-top:-8px">撳一位傳奇即刻換頭像，頂欄、設定同連線都會用佢</p>
+ showModal(`<div class="sheettitle">選擇傳奇做頭像</div>
+ <p class="small mut" style="text-align:center;margin-top:-8px">輕觸一位傳奇立即換頭像，頂欄、設定同連線都會用該單位</p>
  <div class="legtilegrid" style="margin-bottom:14px">
  <button class="legtile ${!social.avatarLegend?"on":""}" onclick="pickAvatar('')" aria-label="預設紅漩渦頭像">
  <span class="avatadefault" style="position:absolute;inset:0"><img src="assets/icon-192.png" alt="符文戰場紅漩渦標誌"></span>
@@ -8860,14 +8836,14 @@ window.avatarSheet=function(fromSettings){avatarReturnSettings=!!fromSettings;
 window.pickAvatar=function(id){social.avatarLegend=LEGENDS[id]?id:"";saveSocial();
  const back=avatarReturnSettings;avatarReturnSettings=false;
  render();if(back)settingsSheet();else closeModal();
- showToast(social.avatarLegend?"頭像已換："+LEGENDS[social.avatarLegend].zh:"頭像已換返預設紅漩渦")};
+ showToast(social.avatarLegend?"頭像已換："+LEGENDS[social.avatarLegend].zh:"已恢復預設的紅色漩渦頭像")};
 /* 撳玩家名：改名對話框，存本機，VS／連線／聊天即刻用新名 */
 window.editNameSheet=function(){
  showModal(`<div class="sheettitle">修改玩家名稱</div>
  <div class="nameedit"><input id="playernameinput" value="${esc(social.nickname)}" maxlength="16"
   placeholder="玩家名稱（例如 John）" aria-label="玩家名稱" autocomplete="off"
   onkeydown="if(event.key==='Enter')savePlayerName()"></div>
- <p class="small mut" style="line-height:1.65;text-align:center">最多 16 個字，會顯示喺 VS、連線同聊天。留空會用返「玩家」。</p>
+ <p class="small mut" style="line-height:1.65;text-align:center">最多 16 個字，會顯示在 VS、連線對戰及聊天。留空時將使用「玩家」。</p>
  <div class="acts"><button onclick="closeModal()">取消</button>
  <button class="primary" onclick="savePlayerName()">保存名稱</button></div>`);
  const el=document.querySelector("#playernameinput");
@@ -8876,8 +8852,8 @@ window.savePlayerName=function(){const el=document.querySelector("#playernameinp
  const v=el?el.value:"";closeModal();saveNickname(v)};
 function appBarHtml(sub){
  return `<div class="playerbar">
- <button class="pava" onclick="avatarSheet()" aria-label="頭像，撳嚟揀傳奇做頭像" title="揀傳奇做頭像">${myAvatarHtml()}</button>
- <button class="pnamebtn" onclick="editNameSheet()" aria-label="玩家名稱 ${esc(myName())}，撳嚟修改名稱" title="修改名稱">
+ <button class="pava" onclick="avatarSheet()" aria-label="頭像，輕觸以選擇傳奇做頭像" title="選擇傳奇做頭像">${myAvatarHtml()}</button>
+ <button class="pnamebtn" onclick="editNameSheet()" aria-label="玩家名稱 ${esc(myName())}，輕觸以修改名稱" title="修改名稱">
  <span class="pmeta"><b>${esc(myName())}</b>
  <span>${sub||envShort()+"環境"}</span></span></button>
  ${langSegHtml(false,false)}
@@ -8897,11 +8873,11 @@ window.settingsSheet=function(){
  const ai=ANIM_SPEEDS.findIndex(s=>s[0]===animSpeed);
  const row=(icon,title,sub,val,onclick)=>`<button class="approw" onclick="${onclick}"><span class="ricon">${tabIcon(icon)}</span><span class="rmain"><b>${title}</b><span class="rsub">${sub}</span></span>${val?`<span class="rval">${val}</span>`:""}<span class="chev">›</span></button>`;
  showModal(`<div class="sheettitle">設定</div>
- <div class="setprofile"><button class="pava" onclick="avatarSheet(true)" aria-label="頭像，撳嚟揀傳奇做頭像">${myAvatarHtml()}</button>
- <button class="pnamebtn" onclick="editNameSheet()" aria-label="玩家名稱 ${esc(myName())}，撳嚟修改名稱"><span class="pmain" style="display:block"><b>${esc(myName())}</b>
+ <div class="setprofile"><button class="pava" onclick="avatarSheet(true)" aria-label="頭像，輕觸以選擇傳奇做頭像">${myAvatarHtml()}</button>
+ <button class="pnamebtn" onclick="editNameSheet()" aria-label="玩家名稱 ${esc(myName())}，輕觸以修改名稱"><span class="pmain" style="display:block"><b>${esc(myName())}</b>
  <span>教學 ${tutDoneCount()}/${TUT_LEVELS.length} 課・我的牌組 ${userDecks.length} 副</span>
  <span>符文戰場練習 v1.3 beta・${envName()}</span>
- <span>撳頭像換傳奇・撳名改名</span></span></button></div>
+ <span>輕觸頭像換傳奇・輕觸名改名</span></span></button></div>
  <div class="setgroup"><h3>語言 Language</h3><div class="setcard" style="padding:16px 18px">
  ${langSegHtml(true,true)}
  <p class="small mut" style="line-height:1.65;margin:12px 0 0">英文會翻譯介面、提示、教學同按鈕；卡名同卡文保留卡牌語言。English translates the interface, hints, tutorial and buttons; card names and card text stay in the card language.</p>
@@ -8938,17 +8914,17 @@ window.settingsSheet=function(){
  <div class="acts"><button class="primary" onclick="closeModal()">完成</button></div>`)}
 function largeTitleHtml(title,sub){return `<div class="largetitle"><h1>${title}</h1>${sub?`<p>${sub}</p>`:""}</div>`}
 window.deckPicker=function(which){const cur=which==="ai"?aiDeckIdx:playerDeckIdx;
- ask(`<h2>${which==="ai"?"揀 AI 牌組":"揀你嘅牌組"}</h2><p class="small mut">${envName()}・撳一副即刻換</p>
+ ask(`<h2>${which==="ai"?"選擇 AI 牌組":"選擇你的牌組"}</h2><p class="small mut">${envName()}・輕觸一副立即換</p>
  ${deckPool.map((d,i)=>{const l=LEGENDS[d.legend];const errs=validateDeck(d);
   return `<button class="pickrow" onclick="pickDeck('${which}',${i})"><img src="${legendImg(l)}" alt="${esc(l.zh)}" loading="lazy">
   <span class="pmain"><b>${esc(d.name)}</b><span class="psub">${l.zh}・指定英雄 ${CARDS[d.champion].zh}${d.custom?"・我的牌組":d.auto?"・自動組牌":""}・${deckEnvTag(d)}${errs.length?'・<span class="err">不合法</span>':""}</span></span>
   ${i===cur?'<span class="check">✓</span>':""}</button>`}).join("")}
  <div class="acts"><button onclick="answer(null)">取消</button></div>`)};
 window.pickDeck=function(which,i){if(which==="ai")aiDeckIdx=i;else playerDeckIdx=i;answer(null);render()};
-window.legendSheet=function(){ask(`<h2>全部傳奇</h2><p class="small mut">${envName()}・撳一位即刻用佢嘅牌組去對戰設定</p>
+window.legendSheet=function(){ask(`<h2>全部傳奇</h2><p class="small mut">${envName()}・輕觸一位立即用其牌組去對戰設定</p>
  ${envDef().legendSets.map(set=>`<h3 style="font-family:var(--serif);letter-spacing:.1em">${set}</h3>
  <div class="legtilegrid">${Object.values(LEGENDS).filter(l=>l.set===set).map(l=>{const on=deckPool[playerDeckIdx]&&deckPool[playerDeckIdx].legend===l.id;
-  return `<button class="legtile ${on?"on":""}" onclick="answer(null);pickLegend('${l.id}')" aria-label="用${esc(l.zh)}嘅牌組">
+  return `<button class="legtile ${on?"on":""}" onclick="answer(null);pickLegend('${l.id}')" aria-label="用${esc(l.zh)}的牌組">
   <img src="${legendImg(l)}" alt="${esc(l.zh)} 真卡圖" loading="lazy">${on?'<span class="selmark">✓</span>':""}
   <span class="lname">${l.zh}</span></button>`}).join("")}</div>`).join("")}
  <div class="acts"><button onclick="answer(null)">關閉</button></div>`)};
@@ -9008,15 +8984,15 @@ function runesZone(pi){const p=P(pi);
  return zoneBox(`符文 <b>${readyRunes(p)}/${p.runes.length} 活躍</b>`,
  `<div class="runes">${runeHtml(p)}</div>
  <div class="statrow"><span class="xpspan" title="經驗：狩獵同卡牌效果獲得，等級效果同付經驗異能用">經驗 <b>${p.xp||0}</b></span>${p.gold||p.goldExh?`<span class="goldtok" data-zoom="token:gold" title="金幣衍生物（長按放大）">${p.gold?`<span class="goldthumb"><img src="${tokenImg("gold")}" alt="金幣衍生物卡圖"></span>金幣 <b>×${p.gold}</b>`:""}${p.goldExh?`<span class="goldthumb exh"><img src="${tokenImg("gold")}" alt="休眠金幣衍生物卡圖"></span><span class="mut">休眠金幣 <b>×${p.goldExh}</b></span>`:""}</span>`:""}${p.energyPool?`<span>額外能量 <b>${p.energyPool}</b></span>`:""}${p.energyPoolSpell?`<span>法術能量 <b>${p.energyPoolSpell}</b></span>`:""}${allHidden(p).length?`<span>暗藏 <b>×${allHidden(p).length}</b></span>`:""}${pi===1?`<span class="opphandbacks" title="${oppLabel()}手牌 ${p.hand.length} 張（卡背朝上）"><span class="ohfan">${Array.from({length:Math.min(p.hand.length,7)},()=>cardBackHtml("main","")).join("")}</span>${oppLabel()}手牌 <b>${p.hand.length}</b></span>`:""}</div>`)}
-function hiddenBacksHtml(pi,bf){return hiddenIds(P(pi),bf).map(id=>`<span class="hiddenback" ${pi===0&&id?`data-zoom="card:${id}" title="你嘅暗藏牌（面朝下，長按睇卡面）"`:`title="暗藏牌（面朝下）"`} role="img" aria-label="${pi===0?"你嘅":""+oppLabel()}暗藏牌，面朝下">${cardBackHtml("main","暗藏牌卡背")}<i>暗藏</i></span>`).join("")}
+function hiddenBacksHtml(pi,bf){return hiddenIds(P(pi),bf).map(id=>`<span class="hiddenback" ${pi===0&&id?`data-zoom="card:${id}" title="你的暗藏牌（面朝下，長按查看卡面）"`:`title="暗藏牌（面朝下）"`} role="img" aria-label="${pi===0?"你的":""+oppLabel()}暗藏牌，面朝下">${cardBackHtml("main","暗藏牌卡背")}<i>暗藏</i></span>`).join("")}
 function bfZone(i){const bf=G.bfs[i],b=BFS[bf.id];
 const dest=moveDests().includes(i);
 const contested=bfContested(i),inShowdown=!!(G.combat&&G.combat.bf===i);
 const myT=bfMight(i,0),foeT=bfMight(i,1);
 return `<div class="bfbox ${bf.controller===0?"ctrl0":bf.controller===1?"ctrl1":""} ${dest?"desthl":""} ${contested?"contested":""} ${inShowdown?"showdownbf":""}"
 data-zoom="bf:${bf.id}" onclick="bfTap(event,${i})" role="button"
-aria-label="戰場「${esc(b.zh)}」${bf.controller!==null?(bf.controller===0?"，你控制":"，"+oppLabel()+" 控制"):"，無人控制"}${contested?"，爭奪中，你總戰力"+myT+"，"+oppLabel()+"總戰力"+foeT:""}${dest?"，撳呢度移動單位到呢個戰場":"，長按睇詳細效果"}"
-title="長按放大戰場卡睇詳細效果">
+aria-label="戰場「${esc(b.zh)}」${bf.controller!==null?(bf.controller===0?"，你控制":"，"+oppLabel()+" 控制"):"，無人控制"}${contested?"，爭奪中，你總戰力"+myT+"，"+oppLabel()+"總戰力"+foeT:""}${dest?"，輕觸此處移動單位到此戰場":"，長按查看詳細效果"}"
+title="長按放大戰場卡查看詳細效果">
 <img class="bfbg" src="${bfImg(b)}" alt="${esc(b.zh)} 戰場卡" loading="lazy"><div class="bfshade"></div>
 ${contested?`<div class="contesttag">${inShowdown?"法術對決中":"爭奪中"}</div>`:""}
 <div class="bfinner">
@@ -9024,9 +9000,9 @@ ${contested?`<div class="contesttag">${inShowdown?"法術對決中":"爭奪中"}
 <span class="ctrlbadge ${bf.controller===0?"me":bf.controller===1?"foe":""}">${bf.controller!==null?(bf.controller===0?"你控制":oppLabel()+" 控制"):"無人控制"}</span></div>
 <div class="bfside foe"><span class="sidechip foe${contested&&foeT>myT?" win":""}" title="${oppLabel()} 單位總戰力"><span class="sidewho">${oppLabel()}</span><b>${foeT}</b></span>
 <div class="matunits">${hiddenBacksHtml(1,i)}${bfUnits(i,1).map(unitHtml).join("")}</div></div>
-<div class="bfside me"><span class="sidechip me${contested&&myT>foeT?" win":""}" title="你嘅單位總戰力"><span class="sidewho">你</span><b>${myT}</b></span>
+<div class="bfside me"><span class="sidechip me${contested&&myT>foeT?" win":""}" title="你的單位總戰力"><span class="sidewho">你</span><b>${myT}</b></span>
 <div class="matunits">${hiddenBacksHtml(0,i)}${bfUnits(i,0).map(unitHtml).join("")}</div></div>
-</div>${dest?'<div class="bfdest">撳呢度移動到呢個戰場</div>':""}</div>`}
+</div>${dest?'<div class="bfdest">輕觸此處移動到此戰場</div>':""}</div>`}
 function scoreTracker(){const a=P(1).score,b=P(0).score;
  const grid=(nums,score,cls)=>`<div class="scoregrid">${nums.map(n=>`<i class="${n<=score?"on "+cls:""}">${n}</i>`).join("")}</div>`;
  return `<div class="scoretrack"><div class="who foe">${oppLabel()} ${a}分</div>
@@ -9047,18 +9023,18 @@ const rxIds=foc&&foc.holder===0&&foc.kind==="reaction"
 ?p.hand.filter(id=>CARDS[id].timing.includes("reaction")&&canAffordCard(p,CARDS[id])):[];
 if(G.over)status="對局結束";
 else if(foc&&(foc.kind==="showdown"||foc.kind==="reaction"||foc.kind==="chain")){
-status=foc.holder===0?"焦點喺你手：打出牌或者傳遞焦點"
-:"焦點喺"+oppLabel()+"手：等佢行動或者傳遞焦點";
+status=foc.holder===0?"你持有焦點：打出牌或傳遞焦點"
+:"焦點在"+oppLabel()+"手：等該單位行動或傳遞焦點";
 actions=`<button onclick="toggleLog(true)">戰況</button>`}
- else if(sel.length){status=`已選${sel.length}名（戰力${sel.reduce((t,u)=>t+might(u,"atk"),0)}）撳目的地移動`;
+ else if(sel.length){status=`已選${sel.length}名（戰力${sel.reduce((t,u)=>t+might(u,"atk"),0)}）輕觸目的地移動`;
   actions=dests.map(d=>`<button class="primary" onclick="moveSelected(${d==="base"?"'base'":d})">${d==="base"?"返回基地":"前往"+BFS[G.bfs[d].id].zh+(bfUnits(d,1).length?"（敵方戰力"+bfUnits(d,1).reduce((t,u)=>t+might(u,"def"),0)+"）":"（空）")}</button>`).join("")
    +`<button onclick="clearSelection()">取消選擇</button>`}
- else if(myTurn){status=playable?`你回合：${playable}張可打出・撳單位移動`:"你回合：無牌打得起・移動或結束";
+ else if(myTurn){status=playable?`你的回合：${playable}張可打出・輕觸單位移動`:"你的回合：沒有可打出的手牌・移動或結束";
   actions=`${p.trash.includes("unl025")&&legionReady(p)&&canPay(p,3,1,"Fury")?'<button class="primary" onclick="playUndying()">軍團：棄牌區打出不死軍團（3能量+狂怒符能）</button>':""}<button onclick="toggleLog(true)">戰況</button><button class="gold endturn" onclick="endTurn()">結束回合</button>`}
- else if(G.turn===0)status="處理緊……";
- else{status=oppLabel()+" 回合行動緊……";
+ else if(G.turn===0)status="處理中……";
+ else{status=oppLabel()+" 回合正在行動……";
   actions=`<button onclick="toggleLog(true)">戰況</button><button class="gold endturn" disabled>結束回合</button>`}
- if(G.over)actions=online?`<button onclick="toggleLog(true)">戰況</button><button class="primary" onclick="view='online';render()">返線上大廳</button>`
+ if(G.over)actions=online?`<button onclick="toggleLog(true)">戰況</button><button class="primary" onclick="view='online';render()">返回連線大廳</button>`
   :`<button onclick="toggleLog(true)">戰況</button><button class="primary" onclick="startGame()">再來一局</button>`;
  return`<div class="game ${G.combat?"cam-combat"+G.combat.bf:G.turn===0?"cam-me":"cam-ai"} phase-${G.phase}">
  <div class="topbar">${navBrand("符文戰場對戰")}
@@ -9073,7 +9049,7 @@ actions=`<button onclick="toggleLog(true)">戰況</button>`}
  <button onclick="view='online';render()">大廳</button>`
  :'<button onclick="view=\'home\';render()">離開</button>'}</div>
  ${hintBarHtml()}
-${online&&!online.connected?`<div class="banner">⚠ 同${esc(online.oppName||"對手")}斷線咗，對局暫停。${online.role==="guest"?"撳「大廳」重新連線入同一房號接返。":"等對方用同一房號重新加入就會接返。"}</div>`:""}
+${online&&!online.connected?`<div class="banner">⚠ 同${esc(online.oppName||"對手")}的連線已中斷，對局暫停。${online.role==="guest"?"輕觸「大廳」並使用相同房號重新加入。":"請等待對方使用相同房號重新加入，以恢復對局。"}</div>`:""}
  ${G.banner?`<div class="banner">${esc(G.banner)}</div>`:""}
  <div class="board3d"><div class="mat" aria-label="對戰地圖（半3D牌桌）">
   <div class="mrow opp1">${trashZone(ai,1)}${runesZone(1)}${deckZone(ai.runeDeck.length,"符文堆","","rune")}</div>
@@ -9083,7 +9059,7 @@ ${online&&!online.connected?`<div class="banner">⚠ 同${esc(online.oppName||"�
   <div class="mrow me2">${deckZone(p.runeDeck.length,"符文堆","","rune")}${runesZone(0)}${trashZone(p,0)}</div>
  </div></div>
  <div class="handstrip${handSelValid()?" selecting":""}"><div class="handlabel"><span>手牌（${p.hand.length}）</span>
- <span class="hint">${handSelValid()?"已揀「"+esc(CARDS[handSel.id].zh)+"」・拉去發光位置放手，或者撳掣打出":"撳手牌放大・撳住拉去戰場打出・長按睇詳情"}</span><span class="sp"></span>
+ <span class="hint">${handSelValid()?"已選擇「"+esc(CARDS[handSel.id].zh)+"」・拉去發光位置放手，或輕觸掣打出":"輕觸手牌放大・拖曳至戰場即可打出・長按查看詳情"}</span><span class="sp"></span>
  ${myTurn?`<span class="playcount">${playable} 張可打出</span>`:""}</div>
  <div class="hand">${p.hand.map((id,i)=>{const c=CARDS[id];const afford=myTurn&&canAffordCard(p,c);
 const sdOk=sdIds.includes(id),rxOk=rxIds.includes(id);
@@ -9093,7 +9069,7 @@ const sdOk=sdIds.includes(id),rxOk=rxIds.includes(id);
    const selCls=(handSelValid()?(i===handSel.idx?" selpick":" handdim"):"")
     +(fxHideHandIdx===i?" dragsrc":"")
     +(typeof fxDrawHideIdx!=="undefined"&&fxDrawHideIdx.has(i)?" drawpending":"");
-   return`<div class="hcard2 ${sdOk||rxOk?"sdplayable":afford?"playable":myTurn?"dim":""}${selCls}" style="--fan:${fanDeg}deg;--fany:${fanY}px" data-hidx="${i}" data-zoom="card:${id}" onclick="playHand(${i})" role="button" tabindex="0" aria-pressed="${handSelValid()&&i===handSel.idx}" aria-label="${esc(c.zh)}，${cardCost(p,c)}費${sdOk?"，法術對決可打出":rxOk?"，反應窗口可打出":afford?"，打得起":""}，撳放大，撳住拉去戰場打出，長按睇詳情">
+   return`<div class="hcard2 ${sdOk||rxOk?"sdplayable":afford?"playable":myTurn?"dim":""}${selCls}" style="--fan:${fanDeg}deg;--fany:${fanY}px" data-hidx="${i}" data-zoom="card:${id}" onclick="playHand(${i})" role="button" tabindex="0" aria-pressed="${handSelValid()&&i===handSel.idx}" aria-label="${esc(c.zh)}，${cardCost(p,c)}費${sdOk?"，法術對決可打出":rxOk?"，反應窗口可打出":afford?"，費用足夠":""}，輕觸放大，拖曳至戰場即可打出，長按查看詳情">
 <img src="${cardImg(c)}" alt="${esc(c.zh)} 真卡圖" loading="lazy">
 <span class="costchip">${cardCost(p,c)}</span>${sdOk?'<span class="sdtag">對決可打</span>':rxOk?'<span class="sdtag">可反應</span>':afford?'<span class="playtag">可打出</span>':""}
   <div class="hname">${esc(c.zh)}${cardPowerCost(p,c)?" +"+cardPowerCost(p,c)+"符能":""}</div></div>`}).join("")||'<div class="emptyzone">無手牌</div>'}</div></div>
@@ -9102,7 +9078,7 @@ const sdOk=sdIds.includes(id),rxOk=rxIds.includes(id);
  </div>`}
 function deckOptions(sel){return deckPool.map((d,i)=>`<option value="${i}" ${i===sel?"selected":""}>${esc(d.name)}（${LEGENDS[d.legend].zh}）</option>`).join("")}
 function fighterHtml(idx,who,cls){const d=deckPool[idx],l=LEGENDS[d.legend],v=LEGVIS[d.legend];
- return`<div class="fighter ${cls}" style="${legVars(d.legend)}" onclick="deckPicker('${cls==="foe"?"ai":"me"}')" role="button" aria-label="${who}：${esc(d.name)}，撳嚟換牌組"><div class="who">${who}</div>
+ return`<div class="fighter ${cls}" style="${legVars(d.legend)}" onclick="deckPicker('${cls==="foe"?"ai":"me"}')" role="button" aria-label="${who}：${esc(d.name)}，輕觸以換牌組"><div class="who">${who}</div>
  <div class="medallion"><img src="${legendImg(l)}" alt="${esc(l.zh)}"></div><div class="fname">${l.zh}</div>
  <div class="fdeck">${esc(d.name)}</div><div class="fdom">${domChips(l.domains)}</div>
  <div><span class="changehint">換牌組</span></div></div>`}
@@ -9117,7 +9093,7 @@ function renderHome(){const d=deckPool[playerDeckIdx];
  ${envSegHtml("setEnv",true)}</div>
  <div class="cattiles">
  <button class="cattile" onclick="goTab('battle')"><span class="cbadge">${diffLabel}</span>
- <span class="cicon">${tabIcon("battle")}</span><span><b>對戰</b><span class="csub">AI 練習・揀牌組同難度</span></span></button>
+ <span class="cicon">${tabIcon("battle")}</span><span><b>對戰</b><span class="csub">AI 練習・選擇牌組及難度</span></span></button>
  <button class="cattile" onclick="goTab('library')"><span class="cbadge">${deckPool.length} 副</span>
  <span class="cicon">${tabIcon("deck")}</span><span><b>牌組</b><span class="csub">預組、流行構築、我的 ${userDecks.length} 副</span></span></button>
  <button class="cattile" onclick="goTab('tutorial')"><span class="cbadge">${tutDoneCount()}/${TUT_LEVELS.length} 課</span>
@@ -9126,19 +9102,19 @@ function renderHome(){const d=deckPool[playerDeckIdx];
  <span class="cicon">${tabIcon("online")}</span><span><b>連線</b><span class="csub">房號入房・好友・聊天</span></span></button>
  </div>
  <div class="sechead"><h2>牌組精選</h2><button onclick="goTab('library')">全部牌組</button></div>
- <div class="deckrail" aria-label="牌組精選，左右碌睇更多">${showcase.map(i=>deckTileHtml(deckPool[i],i)).join("")}</div>
+ <div class="deckrail" aria-label="牌組精選，左右碌查看更多">${showcase.map(i=>deckTileHtml(deckPool[i],i)).join("")}</div>
  </div>
  <div class="sechead"><h2>傳奇精選</h2><button onclick="legendSheet()">全部傳奇</button></div>
- <div class="legrail" aria-label="傳奇精選，左右碌睇更多">${featured.map(x=>{const on=d.legend===x.id;
-  return `<button class="legtile ${on?"on":""}" onclick="pickLegend('${x.id}')" aria-label="用${esc(x.zh)}嘅牌組">
+ <div class="legrail" aria-label="傳奇精選，左右碌查看更多">${featured.map(x=>{const on=d.legend===x.id;
+  return `<button class="legtile ${on?"on":""}" onclick="pickLegend('${x.id}')" aria-label="用${esc(x.zh)}的牌組">
   <img src="${legendImg(x)}" alt="${esc(x.zh)} 真卡圖" loading="lazy">${on?'<span class="selmark">✓</span>':""}
   <span class="lname">${x.zh}</span></button>`}).join("")}</div>
 `}
 function renderBattle(){
  return`${appBarHtml("AI 對戰")}
- ${largeTitleHtml("對戰","揀好雙方牌組同難度，撳開始即刻開打，先到 8 分贏。")}
+ ${largeTitleHtml("對戰","請選擇雙方的牌組及難度，再輕觸「開始對戰」。率先取得 8 分者獲勝。")}
  <div class="matchcard">
- <h3>雙方牌組（撳嚟換）</h3>
+ <h3>雙方牌組（輕觸以換）</h3>
  <div class="matchup">${fighterHtml(playerDeckIdx,"你","me")}<div class="vsdiamond">VS</div>${fighterHtml(aiDeckIdx,"AI 對手","foe")}</div>
  <h3>AI 難度</h3>
  <div class="seg">
@@ -9158,7 +9134,7 @@ function renderBattle(){
 window.pickLegend=function(id){const i=deckPool.findIndex(d=>d.legend===id);if(i>=0)playerDeckIdx=i;view='battle';render();window.scrollTo(0,0)};
 function renderLibrary(){
  return`${appBarHtml(envShort()+"環境・"+deckPool.length+" 副")}
- ${largeTitleHtml("牌組",envShort()+"環境全部牌組，撳一副睇牌表，或者自己組一副。")}
+ ${largeTitleHtml("牌組",envShort()+"環境全部牌組，輕觸一副查看牌表，或自己組一副。")}
  <div class="libhead"><div class="libsearch"><input id="libdeckq" placeholder="搜尋牌組名／傳奇…" value="${esc(libDeckQ)}" oninput="libDeckQ=this.value;document.querySelector('#liblist').innerHTML=libraryListHtml()"></div>
  <button class="primary" onclick="openBuilder()">＋ 新建</button></div>
  <div class="libactions">
@@ -9168,15 +9144,15 @@ function renderLibrary(){
  <div id="liblist">${libraryListHtml()}</div>`}
 window.backupSheet=function(){showModal(`<div class="sheettitle">匯入／備份</div>
  <p class="small mut" style="line-height:1.7;margin-top:0">${storageState==="blocked"
-  ?"⚠ 而家儲存被封鎖，牌組只留喺今次開啟；匯出備份碼保存好，下次貼返嚟匯入就還原到。"
-  :"自組牌組會自動保存喺呢部裝置。備份碼俾你搬去另一部裝置，或者由 Muse 搬去主屏幕 app（兩邊儲存分開）；匯入會還原全部我的牌組。"}</p>
- <textarea id="importcode" rows="4" style="width:100%" placeholder="貼上牌組碼或者全部備份碼"></textarea>
+  ?"⚠ 目前無法儲存，牌組僅供本次使用；請匯出並保存備份碼，日後可透過匯入功能還原。"
+  :"自組牌組會自動保存在此裝置。備份碼給你搬去另一部裝置，或由 Muse 搬去主屏幕 app（兩邊儲存分開）；匯入會還原全部我的牌組。"}</p>
+ <textarea id="importcode" rows="4" style="width:100%" placeholder="貼上牌組碼或全部備份碼"></textarea>
  <div class="acts"><button class="primary" onclick="importDeck()">匯入到牌組庫</button></div>
  <div class="acts"><button onclick="exportAllDecks()" ${userDecks.length?"":"disabled"}>匯出全部我的牌組（${userDecks.length} 副）</button>
  <button onclick="closeModal();showBanList()">禁卡表</button></div>
  <div class="acts"><button onclick="closeModal()">關閉</button></div>`)};
 function deckTileHtml(d,i){const l=LEGENDS[d.legend],errs=validateDeck(d);
- return `<button class="decktile ${i===playerDeckIdx?"sel":""}" onclick="deckDetail(${i})" aria-label="${esc(d.name)}，撳嚟睇牌表">
+ return `<button class="decktile ${i===playerDeckIdx?"sel":""}" onclick="deckDetail(${i})" aria-label="${esc(d.name)}，輕觸以查看牌表">
  <img class="cover" src="${legendImg(l)}" alt="${esc(l.zh)} 真卡圖" loading="lazy"><span class="shade"></span>
  <span class="dbadges">${d.custom?'<span>我的牌組</span>':d.auto?'<span>自動組牌</span>':""}<span>${deckEnvTag(d)}</span>${i===playerDeckIdx?'<span>使用中</span>':""}${errs.length?'<span class="bad">不合法</span>':""}</span>
  <span class="inner"><span class="dname">${esc(d.name)}</span>
@@ -9190,9 +9166,9 @@ function deckDetailHtml(i){const d=deckPool[i],l=LEGENDS[d.legend],errs=validate
  <div style="margin-top:7px">${domChips(l.domains)}<span class="badge set">${deckEnvTag(d)}</span>${d.custom?'<span class="badge set">我的牌組</span>':""}</div></div></div>
  ${d.note?`<p class="small" style="line-height:1.7">${esc(d.note)} ${d.src?`<a href="${d.src.url}" target="_blank" rel="noopener">${esc(d.src.label)}</a>`:""}</p>`:""}
  <p class="small mut" style="line-height:1.7">戰場：${d.bfs.map(b=>BFS[b].zh).join("、")}<br>${errs.length?'<span class="err">'+errs.join("；")+"</span>":'<span class="ok">✓ 合法牌組</span>'}</p>
- <div class="acts"><button class="primary" onclick="answer(null);playerDeckIdx=${i};view='battle';render();window.scrollTo(0,0)">用呢副打 AI</button>
- <button onclick="answer(null);aiDeckIdx=${i};view='battle';render();window.scrollTo(0,0)">俾 AI 用</button></div>
- <div class="acts">${d.custom?`<button onclick="answer(null);openEditDeck(${i})">編輯呢副</button><button onclick="answer(null);openBuilder(${i})">複製一份</button>`
+ <div class="acts"><button class="primary" onclick="answer(null);playerDeckIdx=${i};view='battle';render();window.scrollTo(0,0)">用這副打 AI</button>
+ <button onclick="answer(null);aiDeckIdx=${i};view='battle';render();window.scrollTo(0,0)">給 AI 用</button></div>
+ <div class="acts">${d.custom?`<button onclick="answer(null);openEditDeck(${i})">編輯這副</button><button onclick="answer(null);openBuilder(${i})">複製一份</button>`
   :`<button onclick="answer(null);openBuilder(${i})">複製到組牌器</button>`}
  <button onclick="exportDeck(${i})">匯出牌組碼</button>
  ${d.custom?`<button class="danger" onclick="deleteUserDeck(${i})">刪除</button>`:""}</div>
@@ -9206,16 +9182,16 @@ function deckDetailHtml(i){const d=deckPool[i],l=LEGENDS[d.legend],errs=validate
   <img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}" data-zoom="card:${id}" loading="lazy">
   <span class="cmain">${CARDS[id].zh} ${isBannedCard(CARDS[id])?banBadge():""}<br><span class="mut small">${CARDS[id].en} ${CARDS[id].code}・${CARDS[id].energy}費${CARDS[id].power?"+"+CARDS[id].power+"符能":""}${CARDS[id].type==="unit"?"・戰力"+CARDS[id].might:""}</span></span>
   <span class="cqty">×${n}</span></div>`).join("")
-  :'<p class="small mut" style="line-height:1.6">未設定副牌。複製到組牌器，切換「副牌 Side Deck」加最多10張針對牌；對戰前會問你玩唔玩換牌。</p>'}
+  :'<p class="small mut" style="line-height:1.6">未設定副牌。複製到組牌器，切換「副牌 Side Deck」加最多10張針對牌；對戰前會問你是否進行換牌。</p>'}
  <div class="acts"><button onclick="answer(null)">關閉</button></div>`}
 function libraryListHtml(){const q=libDeckQ.trim().toLowerCase();
  const match=d=>!q||d.name.toLowerCase().includes(q)||LEGENDS[d.legend].zh.includes(libDeckQ.trim())||LEGENDS[d.legend].en.toLowerCase().includes(q);
  const main=deckPool.map((d,i)=>!d.auto&&match(d)?deckTileHtml(d,i):"").join("");
  const auto=deckPool.map((d,i)=>d.auto&&match(d)?deckTileHtml(d,i):"").join("");
  return`
- ${main?`<div class="deckgrid">${main}</div>`:'<p class="mut">搵唔到符合嘅牌組。</p>'}
+ ${main?`<div class="deckgrid">${main}</div>`:'<p class="mut">找不到符合的牌組。</p>'}
  ${auto?`<div class="sechead"><h2>全卡池自動組牌</h2></div>
- <p class="small mut" style="margin-top:-4px">其餘傳奇每位一副合法牌組，可以直接打或者複製去組牌器改。</p>
+ <p class="small mut" style="margin-top:-4px">其餘傳奇每位一副合法牌組，可以直接打或複製去組牌器改。</p>
  <div class="deckgrid">${auto}</div>`:""}
 `}
 window.exportDeck=async function(i){const code=deckCode(deckPool[i]);
@@ -9223,36 +9199,36 @@ window.exportDeck=async function(i){const code=deckCode(deckPool[i]);
  await ask(`<h3>牌組碼（已嘗試複製）</h3><textarea rows="5" style="width:100%" readonly onclick="this.select()">${code}</textarea>
  <div class="acts"><button class="primary" onclick="answer(null)">完成</button></div>`)};
 window.exportAllDecks=async function(){
- if(!userDecks.length){alert2("未有我的牌組可以匯出");return}
+ if(!userDecks.length){alert2("尚無我的牌組可以匯出");return}
  const code=deckCode({app:"riftbound-practice",v:1,env:formatEnv,decks:userDecks});
  try{await navigator.clipboard.writeText(code)}catch(e){}
  await ask(`<h3>全部我的牌組備份碼（${userDecks.length} 副，已嘗試複製）</h3>
- <p class="small mut">保存好條碼；喺另一部裝置／主屏幕 app 嘅牌組庫貼上匯入，就還原全部牌組。</p>
+ <p class="small mut">保存好條碼；在另一部裝置／主屏幕 app 的牌組庫貼上匯入，就還原全部牌組。</p>
  <textarea rows="5" style="width:100%" readonly onclick="this.select()">${code}</textarea>
  <div class="acts"><button class="primary" onclick="answer(null)">完成</button></div>`)};
 window.importDeck=function(){const raw=parseDeckCode($("#importcode").value);
  const list=Array.isArray(raw)?raw:(raw&&Array.isArray(raw.decks)?raw.decks:(raw?[raw]:null));
- if(!list||!list.length){alert2("牌組碼唔正確");return}
+ if(!list||!list.length){alert2("牌組碼不正確");return}
  let added=0,updated=0,skipped=0;const imported=[];
  list.forEach(r=>{const d=sanitizeDeck(r);if(!d){skipped++;return}
   imported.push(d);
   const i=userDecks.findIndex(x=>x.id===d.id);
   d.updatedAt=Date.now();
   if(i>=0){userDecks[i]=d;updated++}else{userDecks.push(d);added++}});
- if(!added&&!updated){alert2("牌組碼唔正確，入面冇可用牌組");return}
+ if(!added&&!updated){alert2("牌組碼不正確，內沒有可用牌組");return}
  /* 匯入嘅牌組喺而家環境見唔到就切去啱嘅環境（第一彈牌組唔使切、第二彈切第二彈、第三彈切第三彈），唔好入完見唔到 */
  {const need=imported.filter(d=>!deckInEnv(d)).map(d=>deckMinEnv(d));
   if(need.length)formatEnv=need.sort((a,b)=>ENV_ORDER.indexOf(b)-ENV_ORDER.indexOf(a))[0]}
  persistState("import");rebuildDeckPool();closeModal();render();
  showToast(storageState==="blocked"
-  ?"⚠ 已匯入 "+(added+updated)+" 副，但儲存被封鎖，關閉後會唔見，請保存備份碼"
-  :"✓ 已匯入 "+added+" 副"+(updated?"、更新 "+updated+" 副":"")+(skipped?"（跳過 "+skipped+" 副唔正確）":"")+"，下次開返仲喺度")};
+  ?"⚠ 已匯入 "+(added+updated)+" 副，但儲存被封鎖，關閉後會遺失，請保存備份碼"
+  :"✓ 已匯入 "+added+" 副"+(updated?"、更新 "+updated+" 副":"")+(skipped?"（跳過 "+skipped+" 副不正確）":"")+"，下次開啟遊戲時仍可使用")};
 window.openEditDeck=function(i){const d=deckPool[i];if(!d||!d.custom)return;
  builder=cloneDeck(d);builder.side=builder.side||{};builderZone="main";
  builderEditId=d.id;view="builder";render()};
 window.deleteUserDeck=async function(i){const d=deckPool[i];if(!d||!d.custom)return;
  const ok=await ask(`<h3>刪除「${esc(d.name)}」？</h3>
- <p class="small mut">刪咗之後下次開都唔會再出現，冇得復原（有備份碼就可以匯入返）。</p>
+ <p class="small mut">刪除後只能透過備份碼還原。</p>
  <div class="acts"><button onclick="answer(null)">取消</button>
  <button class="primary" onclick="answer(true)">刪除</button></div>`);
  if(!ok)return;
@@ -9265,35 +9241,35 @@ window.showBanList=function(){
  const cardRow=c=>`<div class="librow"><img class="libthumb" src="${cardImg(c)}" alt="${esc(c.zh)} 真卡圖" data-zoom="card:${c.id}" loading="lazy"><div class="grow"><b>${c.zh}</b> ${banBadge()}<div class="small mut">${c.en}・${setName(c.set)} ${c.code}・${c.rarity}</div></div></div>`;
  const bfRow=b=>`<div class="librow"><img class="libthumb" src="${bfImg(b)}" alt="${esc(b.zh)} 戰場卡" loading="lazy"><div class="grow"><b>${b.zh}</b> ${banBadge()}<div class="small mut">${b.en}・${b.set} ${b.code}</div></div></div>`;
  ask(`<h2>⛔ 官方禁卡表（${envShort()}環境・繁體中文賽區第二賽季）</h2>
- ${formatEnv==="set1"?'<p class="ok"><b>第一彈環境：禁卡表未生效。</b>你而家玩緊起源＋試煉之地時期，下面呢張第二賽季禁卡表（2026-11-23 生效）嗰陣仲未出，所以第一彈環境全部卡同戰場都可以用，組牌器唔會封鎖。下面列出嚟俾你對照第二／三彈環境。</p>':""}
+ ${formatEnv==="set1"?'<p class="ok"><b>第一彈環境：禁卡表未生效。</b>你目前使用的是起源＋試煉之地時期，下面這張第二賽季禁卡表（2026-11-23 生效）當時尚未公布，所以第一彈環境的所有卡牌及戰場均可使用，組牌器不會封鎖。下面列出嚟給你對照第二／三彈環境。</p>':""}
  <div class="small" style="line-height:1.7">
  <p><b>生效日期：2026-11-23</b>（鑄魂淬鍊時期）。來源：官方粉專公告（2026-11-14）《符文戰場》繁體中文賽區禁卡表調整；整理頁 <a href="https://riftbound.chroniclecore.com/rules/banned-list" target="_blank" rel="noopener">符文戰場編年史・禁卡表</a>。與官方公告不符時以官方為準。</p>
- <p>構築賽（Constructed）禁用以下 <b>4 張卡 + 3 個戰場</b>，唔可以放入主牌／副牌／戰場。呢度嘅牌組庫同組牌器會標示「⛔ 禁卡」並阻止加入；牌組含禁卡會判為不合法。</p>
+ <p>構築賽（Constructed）禁用以下 <b>4 張卡 + 3 個戰場</b>，不可放入主牌／副牌／戰場。此處的牌組庫同組牌器會標示「⛔ 禁卡」並阻止加入；牌組含禁卡會判為不合法。</p>
  <h3>禁用卡牌（4）</h3>
  ${Object.values(CARDS).filter(isBannedCardAnyEnv).sort((a,b)=>a.code.localeCompare(b.code)).map(cardRow).join("")}
  <h3>禁用戰場（3）</h3>
  ${Object.values(BFS).filter(isBannedBFAnyEnv).sort((a,b)=>a.code.localeCompare(b.code)).map(bfRow).join("")}
- <p class="mut">第三彈「潛能怒放」繁中 2026-12-25 發售<b>冇新禁卡表</b>，第二彈同第三彈環境都跟上面呢張表；第一彈環境係禁卡表生效之前嘅時期，唔跟呢張表。未生效（繁中目前可用）：國際賽區已禁嘅艾克・回溯、匿蹤追獵者、卡牌騙術、競技場之巔、登峰之路，要等第四彈喺繁中發售後先加入；中婭沙漏、星角獸牧人、夜曲・夢魘、割魂手喇煞、布琳希爾・雷霆之歌、耀眼極光、誘餌鉤、神皇座台、<b>燦星之泉（UNL-215，國際賽區已禁）</b>等，要等第五彈喺繁中發售後先加入——即係燦星之泉喺繁中第三彈環境仍然可用。易大師・無極劍聖只係國際賽區 2v2 禁用，1v1 可用。</p>
+ <p class="mut">第三彈「潛能怒放」繁中 2026-12-25 發售<b>沒有新禁卡表</b>，第二彈與第三彈環境均適用上述禁卡表；第一彈環境是禁卡表生效之前的時期，不適用此表。未生效（繁中目前可用）：國際賽區已禁的艾克・回溯、匿蹤追獵者、卡牌騙術、競技場之巔、登峰之路，要等第四彈在繁中發售後先加入；中婭沙漏、星角獸牧人、夜曲・夢魘、割魂手喇煞、布琳希爾・雷霆之歌、耀眼極光、誘餌鉤、神皇座台、<b>燦星之泉（UNL-215，國際賽區已禁）</b>等，要等第五彈在繁中發售後先加入——即是燦星之泉在繁中第三彈環境仍然可用。易大師・無極劍聖只是國際賽區 2v2 禁用，1v1 可用。</p>
  </div>
  <div class="acts"><button class="primary" onclick="answer(null)">明白</button></div>`)};
 window.showRules=function(){ask(`<h2>符文戰場規則（練習版跟足核心規則）</h2>
  <div class="small" style="line-height:1.7">
- <p><b>組牌：</b>1張傳奇、至少40張主牌（同名最多3張，含1張指定英雄）、剛好12張符文、3張不同名戰場。所有卡流派須符合傳奇兩個流派；專屬卡最多3張。</p><p><b>副牌（Side Deck）：</b>每副牌組可以另外帶最多10張副牌，只可以放單位/法術/裝備（唔可以放符文、傳奇、戰場），主牌+副牌同名合共最多3張、專屬卡合共最多3張，流派/禁卡/環境規則同主牌一樣。組牌器上面切換「副牌 Side Deck」就組到，保存/匯出會一齊帶埋。對戰前（AI 同連線都係）會問你玩唔玩 Side Deck；玩就喺開局抽牌之前同主牌堆一換一（主牌堆保持40張），可以換指定英雄，確認好先開始；唔玩就照原牌組直接打。連線要雙方都同意玩、各自換好確認先開局。</p><p><b>反應法術可以唔打：</b>對手打出法術結算之前，如果你手上有付得起嘅【反應】法術或反制牌，會彈窗俾你揀打邊張（之後揀目標）或者「唔打／跳過」。唔打就俾對手法術照常結算，同一窗口唔會再彈；反應牌永遠唔會自動幫你打出。對決入面打行動/反應/暗藏牌一樣可以揀唔打，撳「傳遞焦點」俾對方。</p><p><b>瞬息（Temporary）：</b>有瞬息嘅單位/裝備，喺控制者起始階段開始、據守計分之前被消滅（喚醒之後先觸發），所以唔可以靠自己據守得分。瞬息係觸發式異能，會上連鎖：雙方可以打反應法術回應，唔打就讓過結算。消滅係真消滅，亡語照觸發，守護天使/中婭沙漏等替代效應照適用；多個瞬息只觸發一次。裝備住嘅裝備文字不生效，佢嘅瞬息唔會觸發，甩咗裝備先會。精靈/映像衍生物都有瞬息。</p><p><b>禁卡：</b>第二、三彈環境跟繁體中文賽區第二賽季官方禁卡表（2026-11-23 生效）：打擊宣言、達瑞文・征服勇士、戰或逃、廢料堆，同戰場夢境之樹、力量方尖碑、掠奪者船頭禁用，唔可以放入牌組；第一彈環境係禁卡表生效之前，呢啲卡照用得。撳設定或者對戰頁「禁卡表」睇全表同來源。</p>
- <p><b>教學模式：</b>底部「教學」分類有易大師章節教學（7 章 21 課，第四章專講法術對決），同正常對戰分開，進度存喺本機，順序解鎖、可以重玩。</p><p><b>開局：</b>傳奇與指定英雄放場邊，雙方各隨機1張戰場放中間（共2張），抽4張，可調度換最多2張。後攻首回合導引3張符文（平時2張）。</p>
+ <p><b>組牌：</b>1張傳奇、至少40張主牌（同名最多3張，含1張指定英雄）、剛好12張符文、3張不同名戰場。所有卡流派須符合傳奇兩個流派；專屬卡最多3張。</p><p><b>副牌（Side Deck）：</b>每副牌組可以另外帶最多10張副牌，僅可放入單位/法術/裝備（不可放符文、傳奇、戰場），主牌+副牌同名合共最多3張、專屬卡合共最多3張，流派/禁卡/環境規則與主牌一樣。組牌器上面切換「副牌 Side Deck」就組到，保存/匯出會一起帶埋。對戰前（AI 同連線都是）會問你是否進行 Side Deck；玩就在開局抽牌之前與主牌堆一換一（主牌堆保持40張），可以換指定英雄，確認好先開始；不玩就照原牌組直接打。連線要雙方都同意玩、各自換好確認先開局。</p><p><b>反應法術可以不打出：</b>對手打出法術結算之前，如果你手上有付得起的【反應】法術或反制牌，會彈窗給你選擇打邊張（之後選擇目標）或「不打出／跳過」。不打出就給對手法術照常結算，同一窗口不會再彈；反應牌永遠不會自動幫你打出。對決內打行動/反應/暗藏牌一樣可以選擇不打出，輕觸「傳遞焦點」給對方。</p><p><b>瞬息（Temporary）：</b>有瞬息的單位/裝備，在控制者起始階段開始、據守計分之前被消滅（喚醒之後先觸發），所以不可靠自己據守得分。瞬息是觸發式異能，會上連鎖：雙方可以打反應法術回應，不打出就讓過結算。消滅是真消滅，亡語照觸發，守護天使/中婭沙漏等替代效應照適用；多個瞬息只觸發一次。裝備住的裝備文字不生效，其瞬息不會觸發，甩了裝備才會。精靈/映像衍生物都有瞬息。</p><p><b>禁卡：</b>第二、三彈環境適用繁體中文賽區第二賽季官方禁卡表（2026-11-23 生效）：打擊宣言、達瑞文・征服勇士、戰或逃、廢料堆，及戰場夢境之樹、力量方尖碑、掠奪者船頭禁用，不可放入牌組；第一彈環境是禁卡表生效之前，呢啲卡照用得。輕觸設定或對戰頁「禁卡表」查看全表同來源。</p>
+ <p><b>教學模式：</b>底部「教學」分類有易大師章節教學（7 章 21 課，第四章專講法術對決），同正常對戰分開，進度存在本機，順序解鎖、可以重玩。</p><p><b>開局：</b>傳奇與指定英雄放場邊，雙方各隨機1張戰場放中間（共2張），抽4張，可調度換最多2張。後攻首回合導引3張符文（平時2張）。</p>
  <p><b>回合：</b>喚醒 → 起始（據守計分）→ 導引2符文 → 抽1 → 主階段 → 結束（單位回復）。</p>
  <p><b>費用：</b>能量費用靠休眠符文；符能費用靠回收對應流派符文到符文堆底。同一符文可先休眠再回收。</p>
  <p><b>單位：</b>休眠進場到基地或你控制的戰場。移動須休眠，基地↔戰場；遊走可戰場↔戰場。強攻=進攻戰力+，堅守=防守戰力+，坦克=戰鬥傷害先分配，暈眩=本回合戰鬥傷害0，增益=永久戰力+1（消耗後消失）。</p>
- <p><b>法術對決與戰鬥：</b>移動到有人嘅戰場開啟法術對決，進攻方先持有<b>焦點</b>。持有焦點一方可以打出行動／反應／暗藏牌，打完焦點傳俾對方；唔打就撳「傳遞焦點」。雙方連續傳遞，法術對決先結束、結算戰鬥：雙方總戰力同時分配傷害，致命先、坦克先、不可過量分配。存活者回復；防守方存活則進攻方返回基地。對戰畫面頂部提示欄會一直顯示而家咩階段、焦點喺邊個手、下一步做到乜；爭奪中嘅戰場會泛紅光，雙方總戰力徽章並排顯示。</p><p><b>動畫速度：</b>設定 Sheet 滑桿或者對戰提示欄右邊可以揀慢／正常／快／即時；即時會跳過過場同節奏等待，結果照入戰況紀錄。</p>
+ <p><b>法術對決與戰鬥：</b>移動到有人的戰場開啟法術對決，進攻方先持有<b>焦點</b>。持有焦點一方可以打出行動／反應／暗藏牌，打完焦點轉移至對方；不打出就輕觸「傳遞焦點」。雙方連續傳遞，法術對決先結束、結算戰鬥：雙方總戰力同時分配傷害，致命先、坦克先、不可過量分配。存活者回復；防守方存活則進攻方返回基地。對戰畫面頂部提示欄會一直顯示目前咩階段、焦點在哪個手、下一步做到乜；爭奪中的戰場會泛紅光，雙方總戰力徽章並排顯示。</p><p><b>動畫速度：</b>設定 Sheet 滑桿或對戰提示欄右邊可以選擇慢／正常／快／即時；即時會跳過過場同節奏等待，結果照入戰況紀錄。</p>
  <p><b>得分：</b>征服（取得控制）1分；自己回合開始據守每個戰場1分；同一戰場同一回合最多1分。先到8分贏；<b>最後一分</b>不能靠單一征服取得（改抽1張），須靠據守或同回合兩個戰場都得分。主牌堆抽空燃盡，對手得1分並洗回棄牌區。</p>
- <p><b>連線對戰：</b>底部「連線」分類開房拎房號，朋友入房號加入，唔使帳號。雙方揀牌組、環境要一致（第一彈／第二彈／第三彈），撳準備後房主開打。房主部機跑規則，客人只睇到自己手牌同公開資訊，對手手牌同牌堆次序唔會外洩。大廳同對局中都可以聊天；斷線後用同一房號重新加入會接返對局。好友名單存喺本機，邀請即係開房並複製房號俾你傳俾朋友。</p><p><b>我的牌組保存：</b>組牌器保存、編輯、刪除同匯入嘅牌組會自動存入呢部裝置呢個 app／瀏覽器，下次開返仲喺牌組庫，揀咗嘅環境都會記低。Muse 入面同主屏幕 app 係兩個分開嘅儲存，唔會自動同步；搬牌組去另一邊要用牌組庫嘅「匯出全部我的牌組（備份碼）」再喺另一邊匯入。如果瀏覽器封鎖儲存，牌組庫會出警告，嗰陣要靠備份碼保存。</p><p><b>環境：</b>主頁或者設定揀第一彈環境（起源＋試煉之地，272主牌／16傳奇／24戰場，禁卡表未生效）、第二彈環境（再加鑄魂淬鍊，466主牌／28傳奇／39戰場）或第三彈環境（再加潛能怒放，658主牌／40傳奇／54戰場）。牌組庫、組牌器、預組、AI 牌組同連線都跟環境；第二、三彈環境禁卡表相同（繁中第二賽季），第一彈環境唔跟禁卡表。你自己組嘅牌組會標示「第幾彈起可用」，喺唔啱嘅環境會暫時唔顯示，切換環境就見返，唔會唔見。</p>
- <p><b>潛能怒放新機制：</b>經驗（XP）靠狩獵同卡牌效果獲得，唔會自動消失；狩獵N＝征服／據守時獲得N經驗；等級N＝經驗夠N先有該效果；伏擊＝單位可當反應打到有己方單位嘅戰場（對決中）；後排＝戰鬥傷害最後分配；預知N＝睇牌堆頂N張，可回收任意數量。巴龍可以開第三個戰場「巴龍巢穴」，單位可由任意位置移動過去。</p>
+ <p><b>連線對戰：</b>底部「連線」分類建立房間並取得房號，朋友入房號加入，無須帳號。雙方選擇牌組、環境要一致（第一彈／第二彈／第三彈），輕觸準備後房主開打。房主部機跑規則，客人只看到自己手牌同公開資訊，對手手牌同牌堆次序不會外洩。大廳同對局中都可以聊天；斷線後用相同的房號重新加入，即可繼續對局對局。好友名單存在本機，邀請即是開房並複製房號給你傳給朋友。</p><p><b>我的牌組保存：</b>組牌器保存、編輯、刪除同匯入的牌組會自動存入此裝置此 app／瀏覽器，下次開啟時仍會保留牌組及環境設定。Muse 內同主屏幕 app 是兩個分開的儲存，不會自動同步；搬牌組去另一邊要用牌組庫的「匯出全部我的牌組（備份碼）」再在另一邊匯入。如果瀏覽器封鎖儲存，牌組庫會出警告，時要靠備份碼保存。</p><p><b>環境：</b>主頁或設定選擇第一彈環境（起源＋試煉之地，272主牌／16傳奇／24戰場，禁卡表未生效）、第二彈環境（再加鑄魂淬鍊，466主牌／28傳奇／39戰場）或第三彈環境（再加潛能怒放，658主牌／40傳奇／54戰場）。牌組庫、組牌器、預組、AI 牌組及連線對戰均適用所選環境；第二、三彈環境禁卡表相同（繁中第二賽季），第一彈環境不適用禁卡表。你自己組的牌組會標示「第幾彈起可用」，在不符的環境會暫時不顯示，切換環境就見返，不會遺失。</p>
+ <p><b>潛能怒放新機制：</b>經驗（XP）靠狩獵同卡牌效果獲得，不會自動消失；狩獵N＝征服／據守時獲得N經驗；等級N＝經驗夠N先有該效果；伏擊＝單位可當反應打到有己方單位的戰場（對決中）；後排＝戰鬥傷害最後分配；預知N＝查看牌堆頂N張，可回收任意數量。巴龍可以開第三個戰場「巴龍巢穴」，單位可由任意位置移動過去。</p>
  <p><b>暗藏：</b>付任意符能將暗藏牌面朝下放你控制的戰場，之後免費以反應打出。金幣衍生物休眠進場，活躍後可消耗產生任意符能。偏折：敵方以法術/異能選擇該單位須額外付符能。增益每名單位最多一個（+1戰力，可消耗）。</p>
- <p><b>半3D牌桌＋2.5D企牌：</b>成個對局係斜視牌桌，基地同戰場嘅單位以全張真卡圖做企牌，垂直企喺卡座上面，角度同牌桌斜度一致，有厚度同接觸影；傳奇區只係卡牌。召喚會升起現形，戰鬥同對決有企牌過場（衝鋒前傾、受擊震動閃光、傷害數字、陣亡倒下淡出）；專屬技能、傳奇異能、英雄登場、征服同據守就用圖標橫幅清晰顯示（例如「征服戰場 +1分」），唔遮牌桌。撳任何位置可跳過，頂欄「3D」掣可成套關閉。</p>
- <p><b>真卡圖：</b>手牌、場上單位、牌組庫同組牌器都用繁中真卡圖；<b>長按任何卡牌</b>（手牌、單位、傳奇、戰場、棄牌區頂）可以放大睇全圖同技能描述，唔會誤觸出牌。對戰畫面跟現實 playmat 佈局：對手喺上（棄牌／符文／符文牌堆、主牌堆／基地／英雄／傳奇），中間左右兩個戰場夾住 0–8 分計分軌，你喺下（傳奇／英雄／基地／主牌堆、符文牌堆／符文／棄牌）。</p><p class="mut">卡池：起源（OGN）＋試煉之地（OGS）＋鑄魂淬鍊（SFD）＋潛能怒放（UNL 219編號：180主牌＋12傳奇＋12專屬＋15戰場）全部卡——658張主牌、40位傳奇、54張戰場，異畫／簽名版同名不重複計。潛能怒放繁中名同卡文跟編年史繁中對照，卡圖暫用簡中卡面，繁中 2026-12-25 發售。全部卡效果跟真卡文實作，包括打出/征服/據守/亡語/移動/進攻防守觸發、啟動異能、裝備費用、偏折收費、暗藏/反應/反制窗口、替代死亡、奪取控制、放逐，同經驗/狩獵/等級/伏擊/後排/預知。</p></div>
+ <p><b>半3D牌桌＋2.5D企牌：</b>成個對局是斜視牌桌，基地同戰場的單位以全張真卡圖做企牌，垂直企在卡座上面，角度同牌桌斜度一致，有厚度同接觸影；傳奇區只是卡牌。召喚會升起現形，戰鬥同對決有企牌過場（衝鋒前傾、受擊震動閃光、傷害數字、陣亡倒下淡出）；專屬技能、傳奇異能、英雄登場、征服同據守就用圖標橫幅清晰顯示（例如「征服戰場 +1分」），不遮牌桌。輕觸任何位置可跳過，頂欄「3D」掣可成套關閉。</p>
+ <p><b>真卡圖：</b>手牌、場上單位、牌組庫同組牌器都用繁中真卡圖；<b>長按任何卡牌</b>（手牌、單位、傳奇、戰場、棄牌區頂）可以放大查看全圖同技能描述，不會誤觸出牌。對戰畫面跟現實 playmat 佈局：對手在上（棄牌／符文／符文牌堆、主牌堆／基地／英雄／傳奇），中間左右兩個戰場夾住 0–8 分計分軌，你在下（傳奇／英雄／基地／主牌堆、符文牌堆／符文／棄牌）。</p><p class="mut">卡池：起源（OGN）＋試煉之地（OGS）＋鑄魂淬鍊（SFD）＋潛能怒放（UNL 219編號：180主牌＋12傳奇＋12專屬＋15戰場）全部卡——658張主牌、40位傳奇、54張戰場，異畫／簽名版同名不重複計。潛能怒放繁中名同卡文跟編年史繁中對照，卡圖暫用簡中卡面，繁中 2026-12-25 發售。全部卡效果跟真卡文實作，包括打出/征服/據守/亡語/移動/進攻防守觸發、啟動異能、裝備費用、偏折收費、暗藏/反應/反制窗口、替代死亡、奪取控制、放逐，同經驗/狩獵/等級/伏擊/後排/預知。</p></div>
  <div class="acts"><button class="primary" onclick="answer(null)">明白</button></div>`)};
 /* ===== 組牌器 ===== */
 window.openBuilder=function(idx){builderEditId=null;
- builder=idx!==undefined?cloneDeck(deckPool[idx]):deck("我嘅牌組","jinx","jinxDemo",{jinxDemo:1},["zaun","targon","void"],{Fury:6,Chaos:6},"自組牌組");
+ builder=idx!==undefined?cloneDeck(deckPool[idx]):deck("我的牌組","jinx","jinxDemo",{jinxDemo:1},["zaun","targon","void"],{Fury:6,Chaos:6},"自組牌組");
  delete builder.id;delete builder.custom; /* 複製／新建：保存嗰陣當新牌組，唔覆蓋原本嗰副 */
  builder.side=builder.side||{};builderZone="main";
  view="builder";render()};
@@ -9305,8 +9281,8 @@ function builderCards(){const legend=LEGENDS[builder.legend];
   .filter(c=>!libFilter.rarity||c.rarity===libFilter.rarity)
   .filter(c=>!libFilter.q||c.zh.includes(libFilter.q)||c.en.toLowerCase().includes(libFilter.q.toLowerCase())||c.code.toLowerCase().includes(libFilter.q.toLowerCase()))
   .sort((a,b)=>a.energy-b.energy||a.zh.localeCompare(b.zh))}
-window.builderLegendSheet=function(){showModal(`<div class="sheettitle">揀傳奇</div>
- <p class="small mut" style="text-align:center;margin-top:-8px">${envName()}・換傳奇會清走唔啱流派嘅卡</p>
+window.builderLegendSheet=function(){showModal(`<div class="sheettitle">選擇傳奇</div>
+ <p class="small mut" style="text-align:center;margin-top:-8px">${envName()}・換傳奇會清走不符流派的卡</p>
  <div class="legtilegrid">${Object.values(LEGENDS).filter(inEnvLegend).map(l=>{const on=builder.legend===l.id;
   return `<button class="legtile ${on?"on":""}" onclick="closeModal();setLegend('${l.id}')" aria-label="用${esc(l.zh)}做傳奇">
   <img src="${legendImg(l)}" alt="${esc(l.zh)} 真卡圖" loading="lazy">${on?'<span class="selmark">✓</span>':""}
@@ -9321,8 +9297,8 @@ window.builderChampSheet=function(){const legend=LEGENDS[builder.legend];
  ${c.id===builder.champion?'<span class="check">✓</span>':""}</button>`).join("")}
  <div class="acts"><button onclick="closeModal()">取消</button></div>`)};
 window.builderBfSheet=function(){const d=builder;
- showModal(`<div class="sheettitle">揀戰場（${d.bfs.length}/3）</div>
- <p class="small mut" style="text-align:center;margin-top:-8px">全${envStats().bfs}張${formatEnv==="set1"?"・第一彈環境無禁卡":"・禁卡唔揀得"}</p>
+ showModal(`<div class="sheettitle">選擇戰場（${d.bfs.length}/3）</div>
+ <p class="small mut" style="text-align:center;margin-top:-8px">全${envStats().bfs}張${formatEnv==="set1"?"・第一彈環境無禁卡":"・禁卡不選擇得"}</p>
  <div class="chiprow bfchips">${Object.entries(BFS).filter(([id,b])=>inEnvBF(b)&&id!=="baronpit"&&id!=="brushbf").map(([id,b])=>`<button class="${d.bfs.includes(id)?"gold":""}" ${isBannedBF(b)?"disabled":""} onclick="toggleBF('${id}');builderBfSheet()" title="${esc(b.text)}">${isBannedBF(b)?"⛔ ":""}${b.zh}<span class="small"> ${b.code}${isBannedBF(b)?" 禁卡":""}</span></button>`).join("")}</div>
  <div class="acts"><button class="primary" onclick="closeModal()">完成</button></div>`)};
 window.builderFilterSheet=function(){const legend=LEGENDS[builder.legend];
@@ -9339,19 +9315,19 @@ function renderBuilder(){const d=builder,legend=LEGENDS[d.legend],errs=validateD
  const champ=CARDS[d.champion];
  const curve={};Object.entries(d.cards).forEach(([id,n])=>{curve[CARDS[id].energy]=(curve[CARDS[id].energy]||0)+n});
  const typeChip=(v,label)=>`<button class="${libFilter.type===v?"on":""}" onclick="libFilter.type='${v}';render()">${label}</button>`;
- return`<div class="backhead"><button class="iconbtn" onclick="goTab('library')" aria-label="返牌組庫">‹</button>
- <div class="btitle"><b>組牌器</b><span>${builderEditId?"編輯緊我的牌組":"組一副新牌組"}・${envShort()}環境</span></div>
+ return`<div class="backhead"><button class="iconbtn" onclick="goTab('library')" aria-label="返回牌組庫">‹</button>
+ <div class="btitle"><b>組牌器</b><span>${builderEditId?"正在編輯我的牌組":"組一副新牌組"}・${envShort()}環境</span></div>
  <button class="iconbtn" onclick="showBanList()" aria-label="禁卡表" title="禁卡表">${tabIcon("ban")}</button></div>
  <div class="modecard">
- ${storageState==="blocked"?`<p class="small" style="margin-top:0;color:#ff9d9a">⚠ 儲存被封鎖，保存嘅牌組關閉後會唔見；保存後去牌組庫匯出備份碼。</p>`:""}
+ ${storageState==="blocked"?`<p class="small" style="margin-top:0;color:#ff9d9a">⚠ 儲存被封鎖，保存的牌組關閉後會遺失；保存後去牌組庫匯出備份碼。</p>`:""}
  <input style="width:100%;font-size:18px;font-weight:900" value="${esc(d.name)}" onchange="builder.name=this.value" aria-label="牌組名" placeholder="牌組名">
  <h3>傳奇</h3>
- <button class="deckpickrow" onclick="builderLegendSheet()" aria-label="傳奇 ${esc(legend.zh)}，撳嚟換">
+ <button class="deckpickrow" onclick="builderLegendSheet()" aria-label="傳奇 ${esc(legend.zh)}，輕觸以換">
  <img src="${legendImg(legend)}" alt="${esc(legend.zh)}">
  <span class="pmain"><b>${legend.zh}</b><span class="psub">${legend.domains.map(x=>DOM[x]).join("／")}・${legend.set}</span></span>
  <span class="chev">›</span></button>
  <h3>指定英雄</h3>
- <button class="deckpickrow" onclick="builderChampSheet()" aria-label="指定英雄 ${esc(champ.zh)}，撳嚟換">
+ <button class="deckpickrow" onclick="builderChampSheet()" aria-label="指定英雄 ${esc(champ.zh)}，輕觸以換">
  <img src="${cardImg(champ)}" alt="${esc(champ.zh)}">
  <span class="pmain"><b>${champ.zh}</b><span class="psub">${champ.energy}費・戰力${champ.might}</span></span>
  <span class="chev">›</span></button>
@@ -9361,13 +9337,13 @@ function renderBuilder(){const d=builder,legend=LEGENDS[d.legend],errs=validateD
  <button class="qtybtn" onclick="adjRune('${dom}',-1)" aria-label="減${DOM[dom]}符文">−</button><b>${d.runes[dom]||0}</b>
  <button class="qtybtn" onclick="adjRune('${dom}',1)" aria-label="加${DOM[dom]}符文">+</button></div>`).join("")}
  <h3>戰場（${d.bfs.length}/3）</h3>
- <button class="deckpickrow" onclick="builderBfSheet()" aria-label="戰場，撳嚟揀">
- <span class="pmain"><b>${d.bfs.map(b=>BFS[b].zh).join("、")||"未揀戰場"}</b>
- <span class="psub">撳嚟揀3張${formatEnv==="set1"?"":"・禁卡唔揀得"}</span></span>
+ <button class="deckpickrow" onclick="builderBfSheet()" aria-label="戰場，輕觸以選擇">
+ <span class="pmain"><b>${d.bfs.map(b=>BFS[b].zh).join("、")||"未選擇戰場"}</b>
+ <span class="psub">輕觸以選擇3張${formatEnv==="set1"?"":"・禁卡不選擇得"}</span></span>
  <span class="chev">›</span></button>
- <div class="${errs.length?"err":"ok"}" style="margin-top:16px"><b>${errs.length?"未合法："+errs.join("；"):"✓ 合法牌組，可以開打"}</b></div>
+ <div class="${errs.length?"err":"ok"}" style="margin-top:16px"><b>${errs.length?"未合法："+errs.join("；"):"✓ 合法牌組，可以開始對戰"}</b></div>
  <div class="small mut" style="margin-top:6px">主牌 ${deckCount(d)} 張・副牌 ${sideCount(d)}/10・費用曲線 ${Object.entries(curve).sort().map(([k,v])=>k+"費×"+v).join("、")||"—"}</div>
- <button class="primary bigcta" ${errs.length?"disabled":""} onclick="saveBuilder(true)">保存並開打</button>
+ <button class="primary bigcta" ${errs.length?"disabled":""} onclick="saveBuilder(true)">儲存並對戰</button>
  <div class="libactions"><button ${errs.length?"disabled":""} onclick="saveBuilder(false)">保存到牌組庫</button>
  <button onclick="exportBuilder()">匯出牌組碼</button></div>
  </div>
@@ -9376,8 +9352,8 @@ function renderBuilder(){const d=builder,legend=LEGENDS[d.legend],errs=validateD
  <button class="${builderZone==="main"?"on":""}" onclick="builderZone='main';render()">主牌堆（${deckCount(d)}）</button>
  <button class="${builderZone==="side"?"on":""}" onclick="builderZone='side';render()">副牌（${sideCount(d)}/10）</button></div>
  <p class="small mut" style="line-height:1.65">${builderZone==="side"
-  ?"加緊入<b>副牌</b>：最多10張，主+副同名合共最多3張。"
-  :"加緊入<b>主牌堆</b>，主+副同名合共最多3張。"}</p>
+  ?"正在加入<b>副牌</b>：最多10張，主+副同名合共最多3張。"
+  :"正在加入<b>主牌堆</b>，主+副同名合共最多3張。"}</p>
  <div class="libhead" style="margin-top:10px"><div class="libsearch">
  <input placeholder="搜尋卡名／編號" value="${esc(libFilter.q)}" oninput="libFilter.q=this.value;renderBuilderList()" aria-label="搜尋卡牌"></div>
  <button onclick="builderFilterSheet()">篩選</button></div>
@@ -9390,13 +9366,13 @@ function renderBuilder(){const d=builder,legend=LEGENDS[d.legend],errs=validateD
  <button class="qtybtn" onclick="adjCard('${id}',-1,'main')">−</button><b>${n}</b><button class="qtybtn" onclick="adjCard('${id}',1,'main')">+</button></div>`).join("")||'<p class="mut">未加卡</p>'}
  <h3>副牌 Side Deck（${sideCount(d)}/10）</h3>
  ${Object.entries(d.side||{}).sort((a,b)=>CARDS[a[0]].energy-CARDS[b[0]].energy).map(([id,n])=>`<div class="librow"><img class="libthumb" src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}" data-zoom="card:${id}" loading="lazy"><div class="grow"><b>${CARDS[id].zh}</b> ${isBannedCard(CARDS[id])?banBadge():""} <span class="mut small">${CARDS[id].energy}費${CARDS[id].type==="unit"?"・戰力"+CARDS[id].might:""}・副牌</span></div>
- <button class="qtybtn" onclick="adjCard('${id}',-1,'side')">−</button><b>${n}</b><button class="qtybtn" onclick="adjCard('${id}',1,'side')">+</button></div>`).join("")||'<p class="mut small" style="line-height:1.65">未有副牌。切換去「副牌」加針對牌，對戰前可以選擇玩唔玩換牌。</p>'}
+ <button class="qtybtn" onclick="adjCard('${id}',-1,'side')">−</button><b>${n}</b><button class="qtybtn" onclick="adjCard('${id}',1,'side')">+</button></div>`).join("")||'<p class="mut small" style="line-height:1.65">尚無副牌。切換去「副牌」加針對牌，對戰前可以選擇是否進行換牌。</p>'}
  </div>
  <div class="builderbar"><span class="bstat ${errs.length?"err":"ok"}">${errs.length?"未合法":"✓ 合法"}</span>
  <span class="small mut">主牌 ${deckCount(d)}/40・副牌 ${sideCount(d)}/10・符文 ${Object.values(d.runes).reduce((a,b)=>a+b,0)}/12・戰場 ${d.bfs.length}/3</span>
  <span class="sp"></span>
  <button ${errs.length?"disabled":""} onclick="saveBuilder(false)">保存</button>
- <button class="primary" ${errs.length?"disabled":""} onclick="saveBuilder(true)">保存並開打</button></div>`}
+ <button class="primary" ${errs.length?"disabled":""} onclick="saveBuilder(true)">儲存並對戰</button></div>`}
 function builderListHtml(){const list=builderCards();const lc=$("#libcount");if(lc)lc.textContent="顯示 "+list.length+" 張（"+envShort()+"環境全卡池 "+envStats().cards+" 張主牌）";
  return list.map(c=>{const mainN=builder.cards[c.id]||0,sideN=(builder.side||{})[c.id]||0;
  const n=builderZone==="side"?sideN:mainN;
@@ -9405,26 +9381,26 @@ function builderListHtml(){const list=builderCards();const lc=$("#libcount");if(
  <div style="margin:3px 0">${cardBadges(c)}<span class="badge set">主×${mainN} 副×${sideN}</span></div>
  <div class="small mut" data-noi18n="1">${esc(c.text)}</div></div>
  <button class="qtybtn" onclick="adjCard('${c.id}',-1)" ${n?"":"disabled"}>−</button><b>${n}</b>
- <button class="qtybtn" onclick="adjCard('${c.id}',1)" ${full||isBannedCard(c)?"disabled":""} title="${isBannedCard(c)?"禁卡，唔可以加入牌組":mainN+sideN>=3?"主牌+副牌同名合共最多3張":builderZone==="side"&&sideCount(builder)>=10?"副牌最多10張":""}">+</button></div>`}).join("")||'<p class="mut">無符合嘅卡</p>'}
+ <button class="qtybtn" onclick="adjCard('${c.id}',1)" ${full||isBannedCard(c)?"disabled":""} title="${isBannedCard(c)?"禁卡，不可加入牌組":mainN+sideN>=3?"主牌+副牌同名合共最多3張":builderZone==="side"&&sideCount(builder)>=10?"副牌最多10張":""}">+</button></div>`}).join("")||'<p class="mut">無符合的卡</p>'}
 window.renderBuilderList=function(){const el=$("#builderlist");if(el)el.innerHTML=builderListHtml()};
 window.adjCard=function(id,delta,zone){zone=zone||builderZone;
  builder.side=builder.side||{};
  const map=zone==="side"?builder.side:builder.cards;
- if(delta>0&&isBannedCard(CARDS[id])){showToast("⛔「"+CARDS[id].zh+"」係禁卡，構築賽唔可以加入牌組");return}
- if(delta>0&&!inEnvCard(CARDS[id])){showToast(cardEnvHint(CARDS[id])+"，唔可以加入");return}
+ if(delta>0&&isBannedCard(CARDS[id])){showToast("⛔「"+CARDS[id].zh+"」是禁卡，構築賽不可加入牌組");return}
+ if(delta>0&&!inEnvCard(CARDS[id])){showToast(cardEnvHint(CARDS[id])+"，不可加入");return}
  if(delta>0&&(builder.cards[id]||0)+(builder.side[id]||0)>=3){
   showToast("「"+CARDS[id].zh+"」主牌+副牌同名合共最多3張");return}
  if(delta>0&&zone==="side"&&sideCount(builder)>=10){
-  showToast("副牌最多10張，拎走一張先再加");return}
+  showToast("副牌最多10張，請先移除一張牌");return}
  const n=(map[id]||0)+delta;
  if(n<=0)delete map[id];else map[id]=Math.min(3,n);render()};
 window.adjRune=function(dom,delta){builder.runes[dom]=Math.max(0,(builder.runes[dom]||0)+delta);render()};
-window.toggleBF=function(id){if(isBannedBF(BFS[id])){showToast("⛔ 戰場「"+BFS[id].zh+"」係禁卡，構築賽唔可以揀");return}
- if(!inEnvBF(BFS[id])){showToast("戰場「"+BFS[id].zh+"」係"+BFS[id].set+"戰場，"+envName()+"唔可以揀");return}
+window.toggleBF=function(id){if(isBannedBF(BFS[id])){showToast("⛔ 戰場「"+BFS[id].zh+"」是禁卡，構築賽不可選擇");return}
+ if(!inEnvBF(BFS[id])){showToast("戰場「"+BFS[id].zh+"」是"+BFS[id].set+"戰場，"+envName()+"不可選擇");return}
  const i=builder.bfs.indexOf(id);
  if(i>=0)builder.bfs.splice(i,1);else if(builder.bfs.length<3)builder.bfs.push(id);render()};
 window.setLegend=function(id){const l=LEGENDS[id];
- if(!inEnvLegend(l)){showToast("傳奇「"+l.zh+"」係"+l.set+"傳奇，"+envName()+"唔可以用");render();return}
+ if(!inEnvLegend(l)){showToast("傳奇「"+l.zh+"」是"+l.set+"傳奇，"+envName()+"不可用");render();return}
  builder.legend=id;
  builder.runes={};builder.runes[l.domains[0]]=6;builder.runes[l.domains[1]]=6;
  Object.keys(builder.cards).forEach(cid=>{if(!CARDS[cid].domains.every(x=>l.domains.includes(x)))delete builder.cards[cid]});
@@ -9437,7 +9413,7 @@ window.saveBuilder=function(play){
  const toSave=cloneDeck(builder);
  if(builderEditId)toSave.id=builderEditId;
  const saved=upsertUserDeck(toSave);
- if(!saved){alert2("牌組資料唔完整，保存唔到");return}
+ if(!saved){alert2("牌組資料不完整，無法儲存");return}
  builderEditId=saved.id;builder=cloneDeck(saved);
  rebuildDeckPool();
  const i=deckPool.findIndex(d=>d.id===saved.id);
