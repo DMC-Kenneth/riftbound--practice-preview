@@ -1,4 +1,4 @@
-// v20a-fix1
+// v20b-aligned
 const FORMAL='https://dmc-kenneth.github.io/riftbound-practice';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
