@@ -4506,7 +4506,7 @@ const FULL_SPELL={
   log("時間線倒置：雙方棄手牌，抽4張。")},
  ogn203:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi&&typeof u.loc==="number","附身：奪取戰場敵方單位並召回",{spell:true});
   if(t)await takeControl(pi,t,"base")},
- ogn207:async pi=>{const t=await chooseUnit(pi,u=>true,"榮耀召喚：令一名單位戰力+3",{spell:true});if(t)await tempMight(pi,t,3)},
+ ogn207:async pi=>{const t=await chooseUnit(pi,u=>P(pi).isAI?u.owner===pi:true,"榮耀召喚：令一名單位戰力+3",{spell:true});if(t)await tempMight(pi,t,3)},
  ogn233:async pi=>{for(const t of[...P(pi).units])await tempMight(pi,t,5)},
  ogn237:async pi=>{const chosen=new Set();
   const t=await chooseUnit(opp(pi),u=>u.owner!==pi&&!chosen.has(u.uid),"國王敕令：對手選擇一名你不控制的單位消滅",{spell:true});
@@ -4653,7 +4653,7 @@ const FULL_SPELL={
  sfd194:async pi=>{const t=await chooseUnit(pi,u=>true,"反擊風暴：選擇單位，下次受傷防止",{spell:true});
   if(t){t.preventDamage=true;log(`「${unitName(t)}」下次受傷會被防止。`)}
   drawCard(P(pi))},
- sfd196:async pi=>{const a=await chooseUnit(pi,u=>true,"不屈祕舞：令一名單位戰力+2",{spell:true});
+ sfd196:async pi=>{const a=await chooseUnit(pi,u=>P(pi).isAI?u.owner===pi:true,"不屈祕舞：令一名單位戰力+2",{spell:true});
   if(a)await tempMight(pi,a,2);
   const b=await chooseUnit(pi,u=>!a||u.uid!==a.uid,"不屈祕舞：令另一單位戰力-2",{spell:true});
   if(b)await tempMight(pi,b,-2)},
@@ -5320,7 +5320,7 @@ Object.assign(FULL_SPELL,{
    if(!canPay(P(owner),0,1,"any"))break;
    if(!await askYes(owner,"曼舞手雷","支付任意符能，再次打出曼舞手雷？（傷害按本回合已造成次數增加）",owner!==caster))break;
    await pay(P(owner),0,1,"any");caster=owner;log("曼舞手雷被再次打出。")}},
- unl031:async pi=>{const t=await chooseUnit(pi,x=>true,"實戰經驗：讓一名單位本回合戰力增加",{spell:true});
+ unl031:async pi=>{const t=await chooseUnit(pi,x=>P(pi).isAI?x.owner===pi:true,"實戰經驗：讓一名單位本回合戰力增加",{spell:true});
   if(t)await tempMight(pi,t,P(pi).xp>=6?3:1)},
  unl032:async pi=>{let again=true;
   while(again){const p=P(pi);const ids=await lookTop(pi,3);
@@ -5343,7 +5343,7 @@ Object.assign(FULL_SPELL,{
   for(let i=0;i<4;i++)spawnToken(pi,"bird",loc);
   log("羽刃風暴打出四名戰鷹衍生物。")},
  unl046:async pi=>{const n=distinctAnimalTags(pi).size;
-  const t=await chooseUnit(pi,x=>true,`動物之友：選擇一名單位，本回合戰力+${n}`,{spell:true});
+  const t=await chooseUnit(pi,x=>P(pi).isAI?x.owner===pi:true,`動物之友：選擇一名單位，本回合戰力+${n}`,{spell:true});
   if(t)await tempMight(pi,t,n)},
  unl054:async pi=>{const foes=allUnits().filter(x=>x.owner!==pi);
   if(!foes.length)return;
@@ -7490,6 +7490,12 @@ async function useGearAbility(pi,g){const p=P(pi),card=CARDS[g.cardId];
   return true}
  return false}
 /* ===== AI ===== */
+/* AI 增益法術分類：呢類牌只可以俾友方單位，唔可以當解場牌
+   喺主階段/法術對決打俾敵方（實戰經驗 R-X48C5X2Y 同類）。 */
+function isAiBuffSpell(id){const c=CARDS[id];if(!c)return false;
+ return ["buff5","buff2draw","enGarde","giveAssault3","giveAssault2","block","dangerZone","siphon","combatExp","friendship","grimResolve","heroicCharge"].some(f=>c.fx.includes(f))
+  ||["sfd001","sfd194","sfd196","ogs024","ogs008","ogn207","unl031","unl046","unl095","unl155"].includes(id)
+  ||fxOps(c,"sp").some(o=>/^(tempAny|tempFriendly|buffFriendly|giveAssault|giveGanking|giveShieldTank)/.test(o))}
 function aiCharmPlan(pi){
  /* AI 傾城進攻用法：將敵方基地單位拉入自己有單位駐守、且總戰力
     高過佢嘅戰場，開法術對決打贏佢（順便征服／守住戰場）。
@@ -7552,15 +7558,14 @@ async function aiTurn(pi){if(typeof tutorial!=="undefined"&&tutorial&&tutorial.a
   const spells=p.hand.filter(id=>CARDS[id].type==="spell"&&afford(id)&&
    !["ogn080","sfd045","sfd136","ogn082"].includes(id)&&
    !CARDS[id].fx.some(f=>f.startsWith("counter"))&&!CARDS[id].fx.includes("riposte")&&
-   !CARDS[id].fx.some(f=>["buff5","buff2draw","enGarde","giveAssault2","giveAssault3","block","dangerZone","siphon"].includes(f))&&
-   !fxOps(CARDS[id],"sp").some(o=>/^(tempAny|tempFriendly|buffFriendly|giveAssault|giveGanking|giveShieldTank)/.test(o))&&
+   !isAiBuffSpell(id)&&
    !(fxOps(CARDS[id],"sp").includes("moveEnemyBase")&&
      !allUnits().some(u=>u.owner!==pi&&typeof u.loc==="number")&&!aiCharmPlan(pi)));
   if(!spells.length)break;
   const enemies=allUnits().filter(u=>u.owner!==pi&&typeof u.loc==="number");
-  const removal=spells.find(id=>(FULL_SPELL[id]&&!["ogs011","ogs020","ogs015","ogs024"].includes(id))||CARDS[id].fx.some(f=>
+  const removal=spells.find(id=>!isAiBuffSpell(id)&&((FULL_SPELL[id]&&!["ogs011","ogs020","ogs015","ogs024","sfd163"].includes(id))||CARDS[id].fx.some(f=>
    ["dmgBF3","dmgAny5","killBFdraw2","cull","bounceBF"].includes(f))||
-   fxOps(CARDS[id],"sp").some(o=>/^(dmgBF|dmgAny|kill|bounce|stun)/.test(o)));
+   fxOps(CARDS[id],"sp").some(o=>/^(dmgBF|dmgAny|kill|bounce|stun)/.test(o))));
   const pick=removal&&(enemies.length||difficulty==="hard")?removal:
    spells.find(id=>!CARDS[id].timing.includes("reaction"));
   if(!pick)break;
@@ -7610,12 +7615,12 @@ async function aiShowdown(pi,bf){const p=P(pi);
  const myTotal=mine.reduce((s,u)=>s+might(u,"atk"),0);
  const theirTotal=theirs.reduce((s,u)=>s+might(u,"def"),0);
  const cards=playableInShowdown(pi);
- const buff=cards.find(id=>["buff5","buff2draw","enGarde","giveAssault3","giveAssault2","block","dangerZone","siphon","sfd001","sfd194","sfd196","ogs024","ogs008"].some(f=>CARDS[id].fx.includes(f)||id===f));
+ const buff=cards.find(id=>isAiBuffSpell(id));
  if(buff&&mine.length&&theirs.length&&myTotal<=theirTotal&&myTotal+3>theirTotal){
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,buff,{target:mine[0],bf}))||p.playedThisTurn>before}
  if(cards.includes("ogs020")&&mine.length&&myTotal<=theirTotal){
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,"ogs020",{bf}))||p.playedThisTurn>before}
- const removal=cards.find(id=>(FULL_SPELL[id]&&!["ogs011","ogs020","ogs015","sfd163"].includes(id))||["dmgBF3","dmgBF4draw","killBFdraw2","bounceBF","bounceSmall","debuff4","debuff2","stupefy"].some(f=>CARDS[id].fx.includes(f)));
+ const removal=cards.find(id=>!isAiBuffSpell(id)&&((FULL_SPELL[id]&&!["ogs011","ogs020","ogs015","sfd163"].includes(id))||["dmgBF3","dmgBF4draw","killBFdraw2","bounceBF","bounceSmall","debuff4","debuff2","stupefy"].some(f=>CARDS[id].fx.includes(f))));
  if(removal&&theirs.length){const t=theirs.sort((a,b)=>might(b)-might(a))[0];
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,removal,{target:t,bf}))||p.playedThisTurn>before}
  const hidden=flippableHidden(pi);

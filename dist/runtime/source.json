@@ -1,7 +1,7 @@
 {
  "commit": "755e071",
  "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
- "runtime_sha256": "1b67d9d285e85a051bee2635fc6f7734392ca53e24b6b159b9766cbc99458b94",
+ "runtime_sha256": "a544a69a4e5514950450ca9f9b3908e048b65ba724e16974822ef227bb072fec",
  "patches": [
   "uncontested-showdown-focus-344.2",
   "unoccupied-battlefield-control-187.4.c-323.6",
@@ -35,6 +35,7 @@
   "reaction-window-shows-target",
   "practice-objectives-and-traditional-chinese-prompts",
   "deathgrip-ai-not-removal-weakest-sacrifice",
-  "mixed-origin-standard-move-144.3"
+  "mixed-origin-standard-move-144.3",
+  "ai-buff-spell-not-removal-friendly-target"
  ]
 }
