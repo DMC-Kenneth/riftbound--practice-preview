@@ -12,14 +12,16 @@ let auMusicVol=0.35,auSfxVol=0.55;
 try{const saved=JSON.parse(localStorage.getItem("arcane-royal:audio:v2")||"null");
  if(saved&&isFinite(saved.music)&&isFinite(saved.sfx)){auMusicVol=Math.min(1,Math.max(0,saved.music));auSfxVol=Math.min(1,Math.max(0,saved.sfx))}
  else{const old=localStorage.getItem("arcane-royal:audio:v1");if(old==="0"){auMusicVol=0;auSfxVol=0}else if(old==="2"){auMusicVol=0.7;auSfxVol=0.9}}}catch(e){}
-let auVerbGain=null,auMusicFilter=null,auBattleMode=false,auMusicLoading=false,auSfxLoading=false;const auTracks={},auSfxBuf={},auSfxLast={},auSfxActive={};
+let auVerbGain=null,auMusicFilter=null,auBattleMode=false,auMusicLoading=false,auSfxLoading=false,auDuckMul=1,auDuckTimer=null;const auTracks={},auSfxBuf={},auSfxLast={},auSfxActive={};
 function auApply(){if(!auCtx)return;const t=auCtx.currentTime;
- if(auMusic)auMusic.gain.setTargetAtTime(auMusicVol*0.55,t,.03);
+ if(auMusic)auMusic.gain.setTargetAtTime(auMusicVol*0.55*auDuckMul,t,.03);
  if(auSfx)auSfx.gain.setTargetAtTime(auSfxVol*0.9,t,.03);
  if(auVerbGain)auVerbGain.gain.setTargetAtTime(0.32*Math.max(auMusicVol,auSfxVol),t,.03)}
 function auSave(){try{localStorage.setItem("arcane-royal:audio:v2",JSON.stringify({music:auMusicVol,sfx:auSfxVol}))}catch(e){}}
 function auInit(){
  if(auCtx){if(auCtx.state!=="running"&&!document.hidden)auCtx.resume().catch(()=>{});auLoadMusic();auLoadSfx();return true}
+ /* iOS Safari：AudioContext 必須喺 user gesture 內建立兼 resume，
+    再播一格靜音 buffer 解鎖，之後 lazy decode 完先播都唔會被擋。 */
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   auCtx=new AC();
@@ -46,9 +48,16 @@ function auInit(){
   auNoiseBuf=auCtx.createBuffer(1,auCtx.sampleRate,auCtx.sampleRate);
   const nd=auNoiseBuf.getChannelData(0);let lp2=0;
   for(let i=0;i<nd.length;i++){const w=Math.random()*2-1;lp2+=0.55*(w-lp2);nd[i]=lp2*1.4}
+  try{const b=auCtx.createBuffer(1,1,auCtx.sampleRate),s=auCtx.createBufferSource();
+   s.buffer=b;s.connect(auCtx.destination);s.start(0)}catch(e){}
+  if(auCtx.state!=="running")auCtx.resume().catch(()=>{});
   auLoadMusic();auLoadSfx();
   return true;
  }catch(e){return false}}
+/* 重要音效（征服／勝利等）播嗰陣音樂輕微 ducking 讓位，之後回復 */
+function auDuck(mul,ms){if(!auCtx||auMusicVol===0)return;
+ auDuckMul=mul;auApply();clearTimeout(auDuckTimer);
+ auDuckTimer=setTimeout(()=>{auDuckMul=1;auApply()},ms)}
 function auWet(node,wet){if(!(wet>0))return;const g=auCtx.createGain();g.gain.value=wet;node.connect(g);g.connect(auVerb)}
 function auSend(node,wet){node.connect(auSfx);auWet(node,wet)}
 /* 基本音：柔和 attack，唔好有 click */
@@ -117,7 +126,7 @@ function auStartTrack(name,buffer){
  src.connect(g);g.connect(auMusic);src.start();
  auTracks[name]={src,gain:g};auCrossfade(true)}
 function auCrossfade(fast){
- if(!auCtx)return;const t=auCtx.currentTime,tau=fast?0.35:0.9;
+ if(!auCtx)return;const t=auCtx.currentTime,tau=fast?0.5:1.1;
  if(auTracks.menu)auTracks.menu.gain.gain.setTargetAtTime(auBattleMode?0:0.95,t,tau);
  if(auTracks.battle)auTracks.battle.gain.gain.setTargetAtTime(auBattleMode?0.9:0,t,tau);
  if(auMusicFilter)auMusicFilter.frequency.setTargetAtTime(auBattleMode?9500:5600,t,tau)}
@@ -171,6 +180,8 @@ function auPlaySample(name){
 /* 音效：分層合成，音高跟 D 小調（D F G A C） */
 function sfx(name){
  if(auSfxVol===0||!auCtx||auCtx.state!=="running")return;
+ if(name==="conquer"||name==="hold")auDuck(0.55,1400);
+ else if(name==="victory"||name==="defeat")auDuck(0.45,2200);
  try{if(auPlaySample(name))return}catch(e){}
  sfxSynth(name)}
 function sfxSynth(name){
@@ -240,10 +251,39 @@ function sfxSynth(name){
 
 function setChannelVol(kind,v){v=Math.min(1,Math.max(0,Number(v)||0));
  if(kind==="music")auMusicVol=v;else auSfxVol=v;auSave();if(v)auInit();auApply()}
-window.royalAudio={unlock:auInit,play:sfx,battle(on){auBattleMode=!!on;auInit();auCrossfade()},
+window.royalAudio={unlock:auInit,play:sfx,state:()=>auCtx?auCtx.state:"none",battle(on){auBattleMode=!!on;auInit();auCrossfade()},
  music:()=>auMusicVol,musicTracks:()=>Object.keys(auTracks),sfxReady:()=>Object.keys(auSfxBuf).filter(n=>auSfxBuf[n].length&&auSfxBuf[n].every(l=>l)).length,sfxVol:()=>auSfxVol,setMusic:v=>setChannelVol("music",v),setSfx:v=>setChannelVol("sfx",v)};
-document.addEventListener("pointerdown",e=>{auInit();if(e.target.closest?.("button"))sfx("click")},{capture:true,passive:true});
+/* 第一次撳任何位置就起音樂。主頁 UI 係 Godot iframe（#sanctuary 入面），
+   iframe 入面嘅撳掣事件唔會傳到外層 document——之前要去設定（外層 HTML）
+   調音量先觸發就係咁。所以要同時監聽 iframe 入面嘅事件（同源），
+   兼喺 iframe 載入後補綁；外層 canvas fallback 同一般按鈕就靠 document。 */
+function auGesture(e){auInit();if(e&&e.target&&e.target.closest&&e.target.closest("button"))sfx("click")}
+for(const ev of["pointerdown","touchstart","click"])
+ document.addEventListener(ev,auGesture,{capture:true,passive:true});
 document.addEventListener("keydown",()=>auInit(),{capture:true});
+function auBindFrame(frame){
+ if(!frame||frame.dataset.auBound)return;frame.dataset.auBound="1";
+ const bind=()=>{try{const d=frame.contentDocument;if(!d||d.__auBound)return;d.__auBound=true;
+  for(const ev of["pointerdown","touchstart","click"])
+   d.addEventListener(ev,()=>auInit(),{capture:true,passive:true});
+ }catch(e){}};
+ frame.addEventListener("load",bind);bind()}
+try{new MutationObserver(()=>document.querySelectorAll("iframe").forEach(auBindFrame))
+ .observe(document.documentElement,{childList:true,subtree:true});
+ document.querySelectorAll("iframe").forEach(auBindFrame)}catch(e){}
+/* Idle 預載音樂／音效 data（只載入 base64 字串，唔建 AudioContext，
+   唔阻塞開局）；第一次撳掣時 decode 即播，減少無聲空窗。 */
+function auPreloadData(){
+ if(document.hidden)return;
+ const load=(src,done)=>{const sc=document.createElement("script");
+  sc.src=src;sc.async=true;sc.onload=done||null;sc.onerror=done||null;
+  document.head.appendChild(sc)};
+ if(auSfxVol>0&&!window.royalSfxData)load(AU_BASE+"sfx-data.js?rev=sfx1");
+ if(auMusicVol>0&&!window.royalMusicData)
+  setTimeout(()=>{if(!document.hidden&&!window.royalMusicData)
+   load(AU_BASE+"music-data.js?rev=mus1")},1200)}
+try{if(window.requestIdleCallback)requestIdleCallback(auPreloadData,{timeout:4000});
+ else setTimeout(auPreloadData,2500)}catch(e){}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)auCtx?.suspend().catch(()=>{});else if(auMusicVol||auSfxVol)auInit()});
 window.auVolInput=function(kind,el){const v=Number(el.value)/100;setChannelVol(kind,v);
  el.style.setProperty("--fill",el.value+"%");const out=el.closest(".vol-row")?.querySelector(".vol-pct");if(out)out.textContent=el.value+"%"};

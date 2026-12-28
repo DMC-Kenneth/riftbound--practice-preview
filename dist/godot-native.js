@@ -30,7 +30,7 @@
  }
  function getModel(){
  const s=page==='play'&&(mode||lobbyState().waiting)?'queue':page,online=lobbyState().online,op=t('在線','online');
- let m={screen:s,...theme(),avatar:pic(leg(avatar)),username,onlineCount:'●  '+(online??'—')+' '+op,lang:en?'繁中':'EN',set:envNames()[level-1],setSub:envSubtitles()[level-1],title:t('符文戰場','Riftbound'),brand:url('art/icon-192.png'),wordmark:'R I F T B O U N D',prepare:t('準備對戰','Prepare'),notice:t('v2.0a  ·  非官方非牟利練習版','v2.0a  ·  Unofficial practice'),active:page,mine:fullName(me),mineLabel:t('出戰牌組','YOUR DECK'),mineSub:domain(me),mineArt:pic(leg(me)),legendId:leg(me).slice(2)};
+ let m={screen:s,...theme(),avatar:pic(leg(avatar)),username,onlineCount:'●  '+(online??'—')+' '+op,lang:en?'繁中':'EN',set:envNames()[level-1],setSub:envSubtitles()[level-1],title:t('符文戰場','Riftbound'),brand:url('art/icon-192.png'),wordmark:'R I F T B O U N D',prepare:t('準備對戰','Prepare'),notice:t('v2.0d  ·  非官方非牟利練習版','v2.0d  ·  Unofficial practice'),active:page,mine:fullName(me),mineLabel:t('出戰牌組','YOUR DECK'),mineSub:domain(me),mineArt:pic(leg(me)),legendId:leg(me).slice(2)};
  if(atTitle&&s==='home'){
   return {...m,screen:'intro',openingEpoch,homeBackdrop:m.backdrop,backdrop:url('royal/legends-wide.webp?rev=v20a'),poster:url('royal/legends-tall.webp?rev=v20a'),titleMark:url('royal/title-mark.png'),enter:t('輕  觸  開  始','T A P   T O   S T A R T')};
  }
@@ -93,6 +93,7 @@
   if(TUT_FLAT[i]?.chapter===studyChapter&&tutUnlockedNew(i,tutProgressNew()))startGuided(i)
  }
  function dispatch(key,id){
+ window.royalAudio?.unlock(); /* iframe 撳掣都要起音樂，唔使去設定調音量 */
  if(model?.screen==='intro'){if(key==='enter'){veil?.remove();atTitle=false;sync()}return}
  if(model?.screen==='review')return royalReview.act(key,id);
  if(key==='acceptOpening')return acceptOpening(id);
