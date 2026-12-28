@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Arcane Royal · Godot UI</title><style>html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}canvas{width:100%;height:100%;display:block;outline:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style></head><body><canvas id="native" tabindex="0"></canvas><script>
+window.unpackForge=async()=>{const r=await fetch('kernel.bin');if(!r.ok)throw Error('Godot engine unavailable');if(!window.DecompressionStream)throw Error('Gzip decompression unavailable');return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':'application/wasm'}})};
+let stopped=false;
+function fail(e){if(stopped)return;stopped=true;try{parent.godotNativeFail(window,String(e))}catch(_){}}
+window.nativeReady=()=>setTimeout(()=>{try{parent.godotNativeReady(window)}catch(e){fail(e)}},0);
+window.nativePainted=()=>parent.royalFirstFrame(window);window.nativeAction=(id,op,value)=>parent.godotNativeAction(window,id,op,value);
+// Some catalog hosts permit ordinary image display but do not supply readable
+// texture bytes. Keep those images display-only and let Godot place/clip them.
+const printImages=new Map(),printLayers=[[],[]];
+function requestPrint(src){
+  if(printImages.has(src))return;
+  const image=new Image();
+  image.draggable=false;
+  image.onload=()=>{
+    printImages.set(src,image);
+    if(printImages.size>48)printImages.delete(printImages.keys().next().value);
+    window.godotUiPrint?.(src)
+  };
+  image.src=src
+}
+window.printAvailable=src=>printImages.has(src);
+window.clearPrints=rows=>{
+  const layer=printLayers[Number(rows)];
+  for(const el of layer)el.remove();
+  layer.length=0
+};
+window.nativePrint=(src,rows,width,x,y,w,h,top,bottom,style,alpha,angle)=>{
+  const im=printImages.get(src);
+  if(!im)return false;
+  const scale=innerWidth/width;
+  const el=im.isConnected?im.cloneNode(false):im;
+  const face=style==='avatar'||style==='face';
+  el.style.cssText='position:absolute;pointer-events:none;user-select:none;z-index:1;';
+  Object.assign(el.style,{left:x*scale+'px',top:y*scale+'px',width:w*scale+'px',height:h*scale+'px',
+    objectFit:face?'cover':'contain',objectPosition:face?'50% 22%':'center',opacity:String(alpha),
+    clipPath:'inset('+top*scale+'px 0 '+bottom*scale+'px 0)',borderRadius:style==='avatar'?'50%':'0',
+    transform:'rotate('+angle+'rad)'});
+  printLayers[Number(rows)].push(el);
+  document.body.append(el);
+  return true
+};
+const imgCache=new Map();
+window.nativeImage=async(id,url,fallback)=>{
+  async function get(u,remote=false){
+    if(!u)throw Error('no image');
+    if(imgCache.has(u))return imgCache.get(u);
+    const controller=remote?new AbortController():null;
+    const timeout=remote?setTimeout(()=>controller.abort(),6500):null;
+    try{
+      const r=await fetch(u,remote?{mode:'cors',signal:controller.signal}:{mode:'cors',cache:'force-cache'});
+      if(!r.ok)throw Error(r.status);
+      const bytes=new Uint8Array(await r.arrayBuffer());
+      if(remote){
+        if(![137,255,82].includes(bytes[0]))throw Error('Unknown art format');
+        const probe=new Image(),src=URL.createObjectURL(new Blob([bytes]));
+        try{probe.src=src;await probe.decode()}finally{URL.revokeObjectURL(src)}
+      }
+      let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));
+      const v=btoa(s);
+      if(imgCache.size>=30)imgCache.delete(imgCache.keys().next().value);
+      imgCache.set(u,v);return v
+    }finally{clearTimeout(timeout)}
+  }
+  // Show the bundled print while waiting for a slow alternate. A late
+  // response must never replace a successful alternate with the base.
+  const local=parent.royalBaseArt?.(url);
+  const base=local||fallback;
+  const hasBackup=base&&base!==url;
+  let finished=false,backup;
+  async function showBase(){
+    try{
+      backup??=get(base);
+      const data=await backup;
+      if(!finished)window.godotUiImage?.(id,data,true)
+    }catch(_){if(!finished)window.godotUiImage?.(id,'',true)}
+  }
+  if(local&&window.printAvailable(url)){await showBase();return}
+  const placeholder=local?setTimeout(showBase,240):null;
+  try{
+    const data=await get(url,!!local);
+    finished=true;
+    window.godotUiImage?.(id,data,false);
+  }catch(_){
+    if(local&&window.godotUiPrint)requestPrint(url);
+    if(hasBackup)await showBase();
+    else window.godotUiImage?.(id,'',false);
+  }finally{finished=true;clearTimeout(placeholder)}
+};
+</script><script src="forge.js?rev=responsive5"></script><script>
+(async()=>{try{
+if(typeof Engine==='undefined'||Engine.getMissingFeatures({threads:false}).length)throw Error('WebGL 2 unavailable');
+const canvas=document.getElementById('native');
+canvas.addEventListener('webglcontextlost',()=>fail('Context lost'));
+const engine=new Engine({executable:'forge',mainPack:'sanctum-ui.pck',canvas,canvasResizePolicy:2,focusCanvas:false,persistentPaths:[],ensureCrossOriginIsolationHeaders:false,onExit:fail,onAbort:fail});// Keep the virtual filename valid for Godot while invalidating older mobile HTTP caches.
+await Promise.all([engine.init('forge'),engine.preloadFile('sanctum-ui.pck?rev=v20a','sanctum-ui.pck')]);
+await engine.start({args:['--main-pack','sanctum-ui.pck']});
+}catch(e){fail(e)}})();
+</script></body></html>

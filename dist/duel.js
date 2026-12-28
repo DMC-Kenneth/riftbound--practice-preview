@@ -1,3 +1,8 @@
+/* 文字選取修正：非輸入元素禁止瀏覽器選取/長按選單，輸入位照常 */
+(()=>{const editable=t=>t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]');
+document.addEventListener('selectstart',e=>{if(!editable(e.target))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(!editable(e.target))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()});})();
 const pieces=$('#pieces'),hud=$('#hud'),canvas=$('#canvas')
 let engineState='cold',engine,game,frame=null,selected=-1,drag=null,holdTimer,seq=0,portrait=false,lastSize=''
 window.unpackForge=async()=>{let r=await fetch('kernel.bin');if(!r.ok)throw Error('Engine data unavailable');return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'content-type':'application/wasm'}})}
@@ -101,7 +106,7 @@ function startBattle(opts=null){
  remembered.delete(pieces);remembered.delete(hud);
  window.royalAudio?.battle(true);cueTimers.clear();cancelOpeningHand();resetRuneBurns();++seq;frame?.remove();frame=null;game=previous=null;selected=-1;starting=true;closeSheet();lobby.hidden=true;document.body.classList.add('match');battle.hidden=false;lastSize='';resize();init3D();
  pieces.innerHTML='';hud.innerHTML='<div class="engine-loading"><b>'+tr('準備戰場','Preparing arena')+'</b><small>'+(opts?.online?tr('連線對戰載入中','Loading online duel'):tr('載入原版規則及 AI','Loading original rules and AI'))+'</small></div><div class="loading-exit">'+btn(tr('返回','Back'),'leave()')+'</div>';
- let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='/riftbound--practice-preview/dist/runtime/index.html?rev=v20c-fix1';battle.append(f);
+ let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='https://dmc-kenneth.github.io/riftbound--practice-preview/dist/runtime/index.html?rev=sel1';battle.append(f);
  const token=seq;setTimeout(()=>{if(seq===token&&starting)notify(tr('載入需時，請稍候或返回重試','Loading is taking longer; wait or retry'))},12000);
 }
 function leave(){

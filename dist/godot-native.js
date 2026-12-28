@@ -197,7 +197,7 @@
  if(!failed&&!pane)boot()
  }
  function boot(){
- pane=document.createElement('iframe');pane.title='Arcane Royal · Godot';pane.src=url('godot-ui.html?rev=v20a');shell.append(pane);
+ pane=document.createElement('iframe');pane.title='Arcane Royal · Godot';pane.src='https://dmc-kenneth.github.io/riftbound--practice-preview/dist/godot-ui.html?rev=sel1';shell.append(pane);
  const target=pane;setTimeout(()=>{if(pane===target&&!shell.classList.contains('native'))fallback()},32000)
  }
  function fallback(){failed=true;ready=false;pane?.remove();pane=null;shell.classList.remove('native');window.royalCanvas?.update(model)}

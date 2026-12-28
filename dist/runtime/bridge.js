@@ -1,3 +1,8 @@
+/* 文字選取修正：非輸入元素禁止瀏覽器選取/長按選單，輸入位照常 */
+(()=>{const editable=t=>t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]');
+document.addEventListener('selectstart',e=>{if(!editable(e.target))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(!editable(e.target))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target&&e.target.tagName==='IMG')e.preventDefault()});})();
 /* The v1.3 rule runtime owns all decisions. The host owns presentation only. */
 (()=>{
 'use strict';
@@ -39,10 +44,10 @@ let queued=false,started=false;function emit(){if(queued)return;queued=true;queu
  /* bridge 覆蓋咗 render，原版 render 入面嘅 scheduleSnapshot 唔會行：
     房主每次狀態變化都要排快照俾客人，唔係客人會停喺 setup。 */
  if(typeof online!=='undefined'&&online&&online.role==='host'&&online.inMatch)scheduleSnapshot();
- try{const g=snapshot();if(g)host()?.state(window,g);else if(started&&view!=='game'&&(G?.over||view==='tutorial'))host()?.exit(window)}catch(e){host()?.error(window,e.message);console.error(e)}})}
+ try{if(tutorial&&!busy&&!modalResolve&&G?.phase==="main"&&view==="game"&&endTurnResolve&&!tutorial.done&&!tutorial.failing) tutCheck();const g=snapshot();if(g)host()?.state(window,g);else if(started&&view!=='game'&&(G?.over||view==='tutorial'))host()?.exit(window)}catch(e){host()?.error(window,e.message);console.error(e)}})}
 const originalLog=log;log=function(msg){originalLog(msg);emit()};
 render=emit;
-function prompt(){const m=document.querySelector('#modal');const visible=!!(m.children.length||document.querySelector('#zoom').children.length);const h=m.innerHTML||'';const kind=h.includes('tut-rpg')||h.includes('開始呢課')?'intro':h.includes('tutdone')?'done':h.includes('focusprompt')?'focus':'';host()?.prompt(window,visible,kind);emit()}
+function prompt(){const m=document.querySelector('#modal');const visible=!!(m.children.length||document.querySelector('#zoom').children.length);const h=m.innerHTML||'';const kind=h.includes('tut-rpg')||h.includes('開始本課')?'intro':h.includes('tutdone')?'done':h.includes('focusprompt')?'focus':'';host()?.prompt(window,visible,kind);emit()}
 new MutationObserver(prompt).observe(document.querySelector('#modal'),{childList:true,subtree:true});
 new MutationObserver(prompt).observe(document.querySelector('#zoom'),{childList:true,subtree:true});
 const originalShow=showModal;showModal=html=>{originalShow(html);if(uiLang==='en')try{translateDom(document.querySelector('#modal'))}catch(e){};prompt()};
@@ -64,7 +69,7 @@ playCutscene=async spec=>{emit();await fx('event',{kind:spec.kind,title:text(spe
 const originalAsk=ask;
 ask=html=>{if(typeof online!=='undefined'&&online&&online.oppName)html=html.replaceAll('AI 對手',online.oppName).replaceAll('AI opponent',online.oppName);return html.includes('prep-screen pre-mull mullscreen')&&host()?.mulligan
  ?host().mulligan(window,{hand:[...P(0).hand],first:G.first===0})
- :html.includes('開始呢課')&&typeof tutorial!=='undefined'&&tutorial
+ :html.includes('開始本課')&&typeof tutorial!=='undefined'&&tutorial
  ?originalAsk(tutRpgHtml(TUT_LEVELS[tutorial.idx],TUT_CHAPTERS[TUT_LEVELS[tutorial.idx].chapter]))
  :originalAsk(html)};
 const originalRunTurns=runTurns;
@@ -73,27 +78,70 @@ runTurns=async()=>{emit();await host()?.finishMulligan?.(window,[...P(0).hand]);
 /* Tutorial sequencing guard: showdown/focus is taught in chapter 4. Before
    that, auto-pass focus for the player with a coach note so early lessons
    end at their task instead of forcing an unexplained showdown. */
+// The lesson timer can advance between board renders. Publish each new
+// step immediately so the touch guard always follows the active task.
+const checkLesson=tutCheck;
+tutCheck=function(){
+ const step=tutorial?.step;
+ checkLesson();
+ if(tutorial&&tutorial.step!==step)emit()
+};
 const originalShowdownAction=showdownAction;
 showdownAction=async function(pi,bf,passes){
  if(typeof tutorial!=='undefined'&&tutorial&&pi===0&&TUT_LEVELS[tutorial.idx].chapter<3){
-  showToast('法術對決第四章先學——今課自動傳遞焦點，直接結算。');return false}
+  showToast('第四章將介紹法術對決。本課會自動傳遞焦點。');return false}
  return originalShowdownAction(pi,bf,passes)};
 /* RPG dialogue intro: Yi/Garen lines one at a time, tap to continue,
    quest card at the end. Replaces wall-of-text lesson intro. */
 let tutDlg=null,tutDlgTimer=null;
+// A practice partner asks one question per lesson. Keep the engine's
+// explanations, with short pages and explicit speaker ownership.
+const partnerQuestions={
+ "setup": "手上有兩張高費用的牌，應該保留還是更換？",
+ "turnflow": "普羅已經恢復活躍，還有哪些變化？",
+ "runes": "同一枚符文，休眠與回收有甚麼分別？",
+ "enter": "剛打出的普羅為何無法移動？",
+ "playunit": "有辦法讓剛進場的單位立即移動嗎？",
+ "conquer": "左方的戰場無人駐守，可以直接得分嗎？",
+ "hold": "如果我不進攻，你如何繼續得分？",
+ "combat": "多個單位一同進攻時，如何分配傷害？",
+ "defend": "我的大膽普羅進攻時，你的普羅能守住嗎？",
+ "buff": "如何在本回合提高御水者的戰力？",
+ "focus": "雙方都在戰場上，誰先行動？",
+ "showdown": "雙方戰力同為 4，如何讓御水者存活？",
+ "bothpass": "你傳遞焦點後，如果我打出一張牌，接下來由誰行動？",
+ "hiddenflip": "「暗巷酒館」有一張面朝下的牌，何時可以使用？",
+ "counter": "如果我用「袖劍」消滅你的普羅，你會如何回應？",
+ "timing": "使用「冥想」時，可以抽多少張牌？",
+ "keywords": "從一個戰場前往另一個戰場，一定要先回基地嗎？",
+ "equip": "如何讓御水者使用這件武器？",
+ "finalpoint": "你已有 7 分，再征服一個戰場便能獲勝嗎？",
+ "burn": "抽走最後一張牌時，會立即觸發燃盡嗎？",
+ "fullgame": "這次我會全力以赴。你準備好接受挑戰了嗎？"
+};
 function tutDlgLines(lv,ch){
- const plain=h=>text(h).replace(/\s+/g,' ').trim();
- const split=t=>plain(t).split(/(?<=。|！|？)/).map(x=>x.trim()).filter(x=>x.length>1);
  const lines=[];
- split(ch.story).slice(0,2).forEach(t=>lines.push({who:t.includes('蓋倫')&&t.includes('「')?'garen':'yi',t}));
- if(lv.yi)lines.push({who:'yi',t:plain(lv.yi)});
- lv.intro.forEach(p=>split(p).forEach(t=>lines.push({who:'yi',t})));
- return lines.slice(0,10)}
+ function add(who,content){
+  let s=text(content).replace(/\s+/g,' ').trim().replace(/^「(.*)」$/,'$1')
+;
+  while(s.length>54){
+   const stop=s.slice(0,Math.min(54,s.length-12)).search(/[。！？；，、](?!.*[。！？；，、])/);
+   const cut=stop>=22?stop+1:52;
+   lines.push({who,t:s.slice(0,cut)});s=s.slice(cut).trim()
+  }
+  if(s)lines.push({who,t:s})
+ }
+ if(lv.yi)add('yi',lv.yi);
+ add('garen',partnerQuestions[lv.id]||lv.sub);
+ lv.intro.forEach(p=>add('yi',p));
+ return lines
+}
 function tutDlgRender(){
  const el=document.querySelector('.tut-rpg');if(!el||!tutDlg)return;
  const {lines,i,lv,ch}=tutDlg,quest=i>=lines.length;
  const line=quest?null:lines[i];
  const who=quest?'yi':line.who;
+ el.dataset.index=i;el.dataset.pages=lines.length;el.dataset.lesson=lv.flatIdx;
  const A=window.TUT_ART||{};
  el.innerHTML=`<img class="tut-vn-bg" src="${A.dojo||''}" alt="">
  <img class="tut-vn-char yi ${who==='yi'?'speaking':'dim'}" src="${A.yi||''}" alt="">
@@ -103,12 +151,12 @@ function tutDlgRender(){
  <div class="tut-rpg-box" onclick="tutDlgNext()" role="button" aria-label="繼續對話">
   <div class="tut-rpg-name ${who}">${who==='garen'?'陪練蓋倫':'易大師'}</div>
   <p class="tut-rpg-text"></p>
-  <div class="tut-rpg-foot"><span>${quest?'準備好就開始啦。':(i+1)+' / '+lines.length}</span><span class="tut-rpg-next">${quest?'':'撳一下繼續 ▼'}</span></div>
+  <div class="tut-rpg-foot"><span>${quest?'準備完成後即可開始。':(i+1)+' / '+lines.length}</span><span class="tut-rpg-next">${quest?'':'輕觸以繼續 ▼'}</span></div>
  </div>
- <div class="tut-vn-acts">${quest?`<button class="primary" onclick="answer('go')">開始呢課</button>`:`<button onclick="tutDlgSkip()">跳過對話</button>`}
- <button onclick="answer('list')">返章節列表</button></div>`;
+ <button hidden class="prev-line" onclick="tutDlgPrev()">上一句</button><div class="tut-vn-acts">${quest?`<button class="primary" onclick="answer('go')">開始本課</button>`:`<button onclick="tutDlgSkip()">跳過對話</button>`}
+ <button onclick="answer('list')">返回章節列表</button></div>`;
  const txt=el.querySelector('.tut-rpg-text');
- const full=quest?'記住任務目標，照住發光位置一步步做就得。':line.t;
+ const full=quest?'請依照畫面上標示的位置，逐步完成任務。':line.t;
  clearInterval(tutDlgTimer);let n=0;tutDlg.typing=true;tutDlg.full=full;
  tutDlgTimer=setInterval(()=>{n+=2;txt.textContent=full.slice(0,n);
   if(n>=full.length){clearInterval(tutDlgTimer);tutDlg.typing=false}},24);
@@ -117,10 +165,11 @@ window.tutDlgNext=function(){if(!tutDlg)return;
  if(tutDlg.typing){clearInterval(tutDlgTimer);tutDlg.typing=false;
   const txt=document.querySelector('.tut-rpg-text');if(txt)txt.textContent=tutDlg.full;return}
  if(tutDlg.i<tutDlg.lines.length){tutDlg.i++;tutDlgRender()}};
+window.tutDlgPrev=function(){if(tutDlg&&tutDlg.i>0){tutDlg.i--;tutDlgRender()}};
 window.tutDlgSkip=function(){if(!tutDlg)return;tutDlg.i=tutDlg.lines.length;tutDlgRender()};
 function tutRpgHtml(lv,ch){
  tutDlg={lines:tutDlgLines(lv,ch),i:0,lv,ch};
- setTimeout(tutDlgRender,30);
+ queueMicrotask(tutDlgRender);
  return `<div class="tut-rpg"></div>`}
 
 /* ===== 連線對戰接駁（新版主頁揸 Peer 連線，呢度揸引擎狀態） =====
@@ -193,15 +242,15 @@ window.royalEngine={
     唔觸發亡語/征服/打出等觸發——純局面覆寫，俾玩家跟住正確局面打落去。 */
  correct(op){
   const no=msg=>({ok:false,msg});
-  if(!G||view!=='game')return no('未入對戰，改唔到局面');
-  if(typeof online!=='undefined'&&online&&online.inMatch)return no('連線模式只記錄糾正，唔改雙方局面');
-  if(typeof tutorial!=='undefined'&&tutorial)return no('教學模式只記錄糾正，唔改局面');
+  if(!G||view!=='game')return no('尚未進入對戰，無法修改局面');
+  if(typeof online!=='undefined'&&online&&online.inMatch)return no('連線模式只記錄糾正，不修改雙方局面');
+  if(typeof tutorial!=='undefined'&&tutorial)return no('教學模式只記錄糾正，不修改局面');
   if(G.over)return no('對局已結束');
-  if(busy||modalResolve||G.focus||G.combat)return no('結算/對決進行中，等窗口完結先改（標記記錄隨時得）');
-  if(!(G.turn===0&&G.phase==='main'&&endTurnResolve))return no('要等你主階段先可以手動修正（標記記錄隨時得）');
+  if(busy||modalResolve||G.focus||G.combat)return no('正在結算或進行對決，請在結束後修改。目前仍可標記問題。');
+  if(!(G.turn===0&&G.phase==='main'&&endTurnResolve))return no('僅可在己方主階段手動修正，仍可隨時標記問題');
   if(op.kind==='undo'||op.kind==='undoAll'||op.kind==='undoTo'){
-   if(op.kind==='undoTo'&&!(Number.isInteger(op.index)&&op.index>=0&&op.index<corrUndoStack.length))return no('揀唔到嗰一步');
-   if(!corrUndoStack.length)return no('冇步數可以回退');
+   if(op.kind==='undoTo'&&!(Number.isInteger(op.index)&&op.index>=0&&op.index<corrUndoStack.length))return no('無法選擇該步驟');
+   if(!corrUndoStack.length)return no('沒有可回退的步驟');
    const snap=op.kind==='undoAll'?corrUndoStack[0]:op.kind==='undoTo'?corrUndoStack[op.index]:corrUndoStack[corrUndoStack.length-1];
    const undone=op.kind==='undoAll'?corrUndoStack.length:op.kind==='undoTo'?corrUndoStack.length-op.index:1;
    const manualUndone=corrUndoStack.slice(corrUndoStack.length-undone).filter(x=>x.kind==='manual').length;
@@ -232,67 +281,67 @@ window.royalEngine={
   const u=op.uid!=null?unitByUid(op.uid):null;
   const p=op.pi!=null?P(op.pi):null;
   switch(op.kind){
-   case 'damage':if(!u)return no('搵唔到單位');u.damage=clamp((u.damage||0)+(op.delta||0),0,99);
+   case 'damage':if(!u)return no('找不到單位');u.damage=clamp((u.damage||0)+(op.delta||0),0,99);
     msg='「'+unitName(u)+'」傷害改為 '+u.damage;break;
-   case 'buff':if(!u)return no('搵唔到單位');u.buffs=clamp((u.buffs||0)+(op.delta||0),0,99);
+   case 'buff':if(!u)return no('找不到單位');u.buffs=clamp((u.buffs||0)+(op.delta||0),0,99);
     msg='「'+unitName(u)+'」增益改為 +'+u.buffs+'（戰力 '+might(u)+'）';break;
-   case 'ready':if(!u)return no('搵唔到單位');u.ready=!u.ready;
+   case 'ready':if(!u)return no('找不到單位');u.ready=!u.ready;
     msg='「'+unitName(u)+'」改為'+(u.ready?'活躍':'休眠');break;
-   case 'stun':if(!u)return no('搵唔到單位');u.stunned=!u.stunned;
+   case 'stun':if(!u)return no('找不到單位');u.stunned=!u.stunned;
     msg='「'+unitName(u)+'」'+(u.stunned?'加上暈眩':'解除暈眩');break;
-   case 'move':if(!u)return no('搵唔到單位');
-    if(!(op.loc==='base'||(Number.isInteger(op.loc)&&G.bfs[op.loc])))return no('位置唔合法');
+   case 'move':if(!u)return no('找不到單位');
+    if(!(op.loc==='base'||(Number.isInteger(op.loc)&&G.bfs[op.loc])))return no('位置不合法');
     u.loc=op.loc;fixControl();
-    msg='「'+unitName(u)+'」移動到'+locName(op.loc)+'（唔計征服/據守觸發）';break;
-   case 'kill':{if(!u)return no('搵唔到單位');const owner=P(u.owner);
+    msg='「'+unitName(u)+'」移動到'+locName(op.loc)+'（不計算征服/據守觸發）';break;
+   case 'kill':{if(!u)return no('找不到單位');const owner=P(u.owner);
     owner.units.splice(owner.units.indexOf(u),1);
     owner.gear.forEach(g=>{if(g.attached===u.uid)detachGear(g)});
     if(!u.token)owner.trash.push(u.cardId);fixControl();
-    msg='「'+unitName(u)+'」被手動消滅（唔觸發亡語）';break}
-   case 'bounce':{if(!u)return no('搵唔到單位');const owner=P(u.owner);
+    msg='「'+unitName(u)+'」被手動消滅（不會觸發亡語）';break}
+   case 'bounce':{if(!u)return no('找不到單位');const owner=P(u.owner);
     owner.units.splice(owner.units.indexOf(u),1);
     owner.gear.forEach(g=>{if(g.attached===u.uid)detachGear(g)});
     if(!u.token)owner.hand.push(u.cardId);fixControl();
     msg='「'+unitName(u)+'」'+(u.token?'被手動移除':'手動收回手牌');break}
-   case 'score':if(!p)return no('搵唔到玩家');p.score=clamp(p.score+(op.delta||0),0,99);
+   case 'score':if(!p)return no('找不到玩家');p.score=clamp(p.score+(op.delta||0),0,99);
     msg=whoOf(p)+'分數改為 '+p.score;break;
-   case 'draw':if(!p)return no('搵唔到玩家');if(!drawCard(p,true))return no('抽唔到牌');
+   case 'draw':if(!p)return no('找不到玩家');if(!drawCard(p,true))return no('無法抽牌');
     msg=whoOf(p)+'手動抽1張牌';break;
-   case 'discard':{if(!p||!p.hand.length)return no('冇手牌可棄');
+   case 'discard':{if(!p||!p.hand.length)return no('沒有手牌可棄');
     const idx=op.pi===0?op.idx:Math.floor(Math.random()*p.hand.length);
-    if(idx<0||idx>=p.hand.length)return no('手牌位置唔合法');
+    if(idx<0||idx>=p.hand.length)return no('手牌位置不合法');
     const id=p.hand.splice(idx,1)[0];p.trash.push(id);
     msg=whoOf(p)+'手動棄掉「'+CARDS[id].zh+'」';break}
-   case 'energy':if(!p)return no('搵唔到玩家');p.energyPool=clamp((p.energyPool||0)+(op.delta||0),0,99);
+   case 'energy':if(!p)return no('找不到玩家');p.energyPool=clamp((p.energyPool||0)+(op.delta||0),0,99);
     msg=whoOf(p)+'額外能量改為 '+p.energyPool;break;
-   case 'xp':if(!p)return no('搵唔到玩家');p.xp=clamp((p.xp||0)+(op.delta||0),0,999);
+   case 'xp':if(!p)return no('找不到玩家');p.xp=clamp((p.xp||0)+(op.delta||0),0,999);
     msg=whoOf(p)+'經驗改為 '+p.xp;break;
-   case 'gold':if(!p)return no('搵唔到玩家');p.gold=clamp((p.gold||0)+(op.delta||0),0,99);
+   case 'gold':if(!p)return no('找不到玩家');p.gold=clamp((p.gold||0)+(op.delta||0),0,99);
     msg=whoOf(p)+'活躍金幣改為 '+p.gold;break;
-   case 'runeReady':{if(!p)return no('搵唔到玩家');const r=p.runes.find(r=>!r.ready);
-    if(!r)return no('冇休眠符文');r.ready=true;msg=whoOf(p)+'手動活躍1張符文';break}
-   case 'runeExhaust':{if(!p)return no('搵唔到玩家');const r=p.runes.find(r=>r.ready);
-    if(!r)return no('冇活躍符文');r.ready=false;msg=whoOf(p)+'手動休眠1張符文';break}
-   case 'channel':if(!p)return no('搵唔到玩家');if(!channel(p,1,false))return no('符文堆已空');
+   case 'runeReady':{if(!p)return no('找不到玩家');const r=p.runes.find(r=>!r.ready);
+    if(!r)return no('沒有休眠符文');r.ready=true;msg=whoOf(p)+'手動活躍1張符文';break}
+   case 'runeExhaust':{if(!p)return no('找不到玩家');const r=p.runes.find(r=>r.ready);
+    if(!r)return no('沒有活躍符文');r.ready=false;msg=whoOf(p)+'手動休眠1張符文';break}
+   case 'channel':if(!p)return no('找不到玩家');if(!channel(p,1,false))return no('符文堆已空');
     msg=whoOf(p)+'手動導引1張符文（活躍）';break;
-   case 'recycleRune':{if(!p||!p.runes.length)return no('冇符文可回收');
+   case 'recycleRune':{if(!p||!p.runes.length)return no('沒有符文可回收');
     const r=p.runes.pop();p.runeDeck.push(r.domain);
     msg=whoOf(p)+'手動回收1張符文';break}
-   case 'legendReady':if(!p)return no('搵唔到玩家');p.legendReady=!p.legendReady;
+   case 'legendReady':if(!p)return no('找不到玩家');p.legendReady=!p.legendReady;
     msg=whoOf(p)+'傳奇改為'+(p.legendReady?'活躍':'休眠');break;
-   case 'revive':{if(!p)return no('搵唔到玩家');const card=CARDS[op.cardId];
+   case 'revive':{if(!p)return no('找不到玩家');const card=CARDS[op.cardId];
     if(!card||card.type!=='unit')return no('只可以復活單位卡');
-    const ti=p.trash.indexOf(op.cardId);if(ti<0)return no('棄牌區冇呢張卡');
-    if(!(op.loc==='base'||(Number.isInteger(op.loc)&&G.bfs[op.loc])))return no('位置唔合法');
+    const ti=p.trash.indexOf(op.cardId);if(ti<0)return no('棄牌區沒有這張卡');
+    if(!(op.loc==='base'||(Number.isInteger(op.loc)&&G.bfs[op.loc])))return no('位置不合法');
     p.trash.splice(ti,1);
     p.units.push({uid:uidSeq++,cardId:op.cardId,owner:op.pi,loc:op.loc,ready:!!op.ready,
      damage:0,buffs:0,temp:0,equip:0,stunned:false,temporary:card.fx.includes('temporary')});
     fixControl();
-    msg='「'+card.zh+'」由棄牌區手動復活到'+locName(op.loc)+'（唔觸發打出效果）';break}
-   case 'trashToHand':{if(!p)return no('搵唔到玩家');
-    const ti=p.trash.indexOf(op.cardId);if(ti<0)return no('棄牌區冇呢張卡');
+    msg='「'+card.zh+'」由棄牌區手動復活到'+locName(op.loc)+'（不會觸發打出效果）';break}
+   case 'trashToHand':{if(!p)return no('找不到玩家');
+    const ti=p.trash.indexOf(op.cardId);if(ti<0)return no('棄牌區沒有這張卡');
     p.trash.splice(ti,1);p.hand.push(op.cardId);
-    msg=whoOf(p)+'將「'+CARDS[op.cardId].zh+'」由棄牌區手動攞返手牌';break}
+    msg=whoOf(p)+'將「'+CARDS[op.cardId].zh+'」由棄牌區手動取回手牌';break}
    default:return no('未知修正操作');
   }
   corrSnap.label=msg;corrUndoStack.push(corrSnap);if(corrUndoStack.length>50)corrUndoStack.shift();
@@ -301,7 +350,7 @@ window.royalEngine={
   render();emit();
   return {ok:true,msg,undoDepth:corrUndoStack.length};
  },
- startTutorial(idx,opts={}){if(started)return;started=true;formatEnv=opts.env||formatEnv;difficulty='easy';uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name||social.nickname;animSpeed='normal';if(opts.bypass&&idx>0&&!tutProgress.done.includes(idx-1))tutProgress.done.push(idx-1),tutSaveProgress();Promise.resolve(window.startTutorial(idx)).catch(e=>{console.error(e);host()?.error(window,e.message)})},
+ startTutorial(idx,opts={}){if(started)return;started=true;formatEnv=opts.env||formatEnv;difficulty='easy';uiLang=opts.en?'en':'zh';document.documentElement.lang=opts.en?'en':'zh-Hant';social.nickname=opts.name||social.nickname;animSpeed='normal';if(!tutUnlocked(idx)){started=false;host()?.exit(window);return}Promise.resolve(window.startTutorial(idx)).catch(e=>{console.error(e);host()?.error(window,e.message)})},
  action(name,arg){if(!active())return;
   const undoSnap=['play','move','end','legend','champion','unit','equip','gear','undying','flipHidden'].includes(name)&&!(typeof online!=='undefined'&&online&&online.inMatch)&&!(typeof tutorial!=='undefined'&&tutorial)
    ?{g:structuredClone(G),uidSeq,kind:'action',label:{play:'打出卡牌',move:'移動單位',end:'結束回合',legend:'傳奇異能',champion:'打出冠軍',unit:'單位異能',equip:'裝備',gear:'裝備異能',undying:'不滅',flipHidden:'翻開暗藏'}[name]||name,logLen:G.log.length}:null;

@@ -16,7 +16,8 @@ body{background:
  linear-gradient(180deg,var(--bg2),var(--bg) 340px);
  background-attachment:fixed;min-height:100vh;
  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-::selection{background:rgba(200,170,110,.45)}
+::selection{background:transparent}
+input::selection,textarea::selection{background:rgba(200,170,110,.45)}
 button{font:inherit;min-height:40px;border:1px solid var(--line2);background:linear-gradient(180deg,#182d47,#101f33);color:var(--ink);border-radius:11px;padding:8px 14px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s,filter .15s}
 button:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 button:active:not(:disabled){transform:translateY(0) scale(.985)}
@@ -1823,3 +1824,8 @@ body:not(.in-game) .iconbtn{padding:0}
  .homefill .decktile .dname{font-size:14.5px;-webkit-line-clamp:1}
  .homefill .decktile .dmeta{font-size:11px;line-height:1.4}
 }
+
+/* 文字選取修正：規則 iframe 全域唔俾選取/長按 callout，輸入位保留 */
+*,*::before,*::after{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;user-drag:none}
+input,textarea,select,[contenteditable="true"]{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
