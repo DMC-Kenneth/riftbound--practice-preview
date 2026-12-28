@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "a7f452c6d260d389e007c8d131d22ba1dd86c5c91102cc1f46e2bed662ebb844",
+  "runtime_sha256": "8f651ccc46ffc58e03a365229f96aacfb873becb7472719e00bc02b493579980",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -38,6 +38,8 @@
     "mixed-origin-standard-move-144.3",
     "ai-buff-spell-not-removal-friendly-target",
     "showdown-cancel-keeps-focus-347",
-    "black-market-broker-face-down-gold-all-paths"
+    "black-market-broker-face-down-gold-all-paths",
+    "chain-control-retained-187.4.c-hook-glasc",
+    "repeat-energy-counts-spent-jhin"
   ]
 }

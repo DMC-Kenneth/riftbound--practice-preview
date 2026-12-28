@@ -3800,9 +3800,14 @@ async function killUnit(u,cause,opts){opts=opts||{};const p=P(u.owner);const idx
 /* Open-state cleanup: a player who no longer has units at a battlefield
    loses control unless a Showdown/Combat is ongoing there. Unleashed FAQ 187.4.c / 323.6.
    Hidden cards that no longer belong to the controller go to their owner's Trash. */
+let chainDepth=0;
+async function withChain(fn){chainDepth++;try{return await fn()}
+ finally{chainDepth--;if(chainDepth===0&&G)updateControl()}}
 function cleanupBattlefieldControl(i){
  const bf=G.bfs[i];
- if(!bf||G.focus||G.combat?.bf===i||(G._entryStages||[]).some(s=>s.bf===i))return;
+ /* Core Rules 187.4.c：連鎖上有項目結算期間唔可以失去戰場控制權，
+    所以誘餌鉤殺走唯一單位後打出嘅單位仍然可以落返該戰場。 */
+ if(!bf||(typeof chainDepth!=="undefined"&&chainDepth>0)||G.focus||G.combat?.bf===i||(G._entryStages||[]).some(s=>s.bf===i))return;
  if(bf.controller!==null&&!bfUnits(i,bf.controller).length){
   log(`${whoOf(P(bf.controller))}失去${BFS[bf.id].zh}控制權：已無單位留守。`);
   bf.controller=null;
@@ -4844,7 +4849,8 @@ async function equipConqHold(pi,u,g,kind){const p=P(pi);
   if(g.cardId==="sfd086")addGold(pi,2);
   if(g.cardId==="sfd115")gainPoint(pi,"三相之力據守");
  }}
-async function deathTriggers(u,opts){opts=opts||{};const pi=u.owner,p=P(pi),loc=u.loc;
+async function deathTriggers(u,opts){return withChain(()=>deathTriggersInner(u,opts))}
+async function deathTriggersInner(u,opts){opts=opts||{};const pi=u.owner,p=P(pi),loc=u.loc;
  const run=async()=>{
   switch(u.cardId){
    case "ogn075":channel(p,2,true);drawCard(p);break;
@@ -5211,11 +5217,13 @@ function ezHas(pi){return P(pi).units.some(u=>u.cardId==="sfd149")}
 function ezOptionalCost(pi,e,pw){e=Math.max(0,e||0);pw=Math.max(0,pw||0);
  if(ezHas(pi)&&(e>0||pw>0)){if(e>0)e--;else pw--}
  return[e,pw]}
-async function repeatAsk(pi,e,pw,dom,label){const p=P(pi);
+async function repeatAsk(pi,e,pw,dom,label,countAsSpellSpend=true){const p=P(pi);
  [e,pw]=ezOptionalCost(pi,e,pw);
  if(!canPay(p,e,pw,dom))return false;
  if(!await askYes(pi,label||"重複",`付 ${e} 能量${pw?"＋"+pw+"符能":""}重複此法術效果？`,true))return false;
- await pay(p,e,pw,dom);return true}
+ await pay(p,e,pw,dom);
+ if(countAsSpellSpend&&G._repeatSpent!==undefined)G._repeatSpent+=e;
+ return true}
 async function ivernLook(pi,self){const p=P(pi);const ids=await lookTop(pi,3);
  const units=ids.filter(id=>CARDS[id].type==="unit");
  let pick=null;
@@ -5755,7 +5763,8 @@ async function prepareScopedSpell(pi,card,opts){
  return {scopedTargets:batches,extra}
 }
 function spellNeedsTarget(card){if(fxOps(card,"sp").some(o=>/^(dmg|kill|bounce|stun|debuff|temp|buff|ready|move|give)/.test(o)))return true;return["dmgBF3","dmgBF4draw","dmgBF3killDraw","dmgAny5","bounceSmall","bounceBF","debuff1draw","debuff4","debuff2","buff2draw","buff5","enGarde","giveAssault3","giveAssault2","killBFdraw2","killAny","block","getExcited","challenge","dragonRage","siphon","bellows","dmgBF3gold","moveToBase"].some(f=>card.fx.includes(f))}
-async function castSpell(pi,cardId,opts){opts=opts||{};const p=P(pi),card=CARDS[cardId];
+async function castSpell(pi,cardId,opts){return withChain(()=>castSpellInner(pi,cardId,opts))}
+async function castSpellInner(pi,cardId,opts){opts=opts||{};const p=P(pi),card=CARDS[cardId];
  log(`${whoOf(p)}打出法術「${card.zh}」。`);
  p.playedSpellThisTurn=true;
  let spentE=opts.spentEnergy!==undefined?opts.spentEnergy:card.energy;
@@ -5774,7 +5783,15 @@ async function castSpell(pi,cardId,opts){opts=opts||{};const p=P(pi),card=CARDS[
  if(card.fx.includes("signature"))await playCutscene({kind:"skill",kindLabel:"專屬技能",title:card.zh,
   subtitle:p.legend.zh+"・"+(whoOf(p))+"打出",left:[csHeroFig(pi)],right:[],duration:2050,result:card.zh+"！"});
  else if(!opts.flew)showPlayFx(card,"法術");
+ /* 重施係額外費用，計入「消耗能量打出法術」總額（燼傳奇/匠心索命/雷芙納等睇消耗，唔係印刷費用） */
+ const prevRepeatSpent=G._repeatSpent;G._repeatSpent=0;
  await resolveSpell(pi,card,opts);
+ if(p.nextSpellDiscount)p.nextSpellDiscount=0;
+ if(p.nextSpellBonus)p.nextSpellBonus=0;
+ if(p.tempRepeatNext){p.tempRepeatNext=false;
+  await maybeRepeat(pi,card,cardCost(p,card),cardPowerCost(p,card),powerDomain(card))}
+ spentE+=G._repeatSpent;G._repeatSpent=prevRepeatSpent;
+ if(spentE>=4)p.spentSpell4ThisTurn=true;
  if(p.legend.id==="jhin"&&spentE>=4&&await askYes(pi,"燼・炫技大師",`放逐「${card.zh}」？集齊四張法術時導引四枚符文並抽一張牌。`,true)){
   p.banishedSpells=p.banishedSpells||[];
   p.banishedSpells.push(cardId);p.banished.push(cardId);
@@ -5791,12 +5808,8 @@ async function castSpell(pi,cardId,opts){opts=opts||{};const p=P(pi),card=CARDS[
    if(i>=0){p.trash.splice(i,1);p.playedThisTurn++;
     await castSpell(pi,cardId,{spentEnergy:0})}}}
  if(G.combat&&p.units.some(u=>hasFx(u,"syndra")&&u.loc===G.combat.bf)&&
-  await repeatAsk(pi,2,1,"Chaos","星朵拉・卓爾不凡：重複此法術")){
+  await repeatAsk(pi,2,1,"Chaos","星朵拉・卓爾不凡：重複此法術",false)){
   await resolveSpell(pi,card,Object.assign({},opts,{repeat:true}))}
- if(p.nextSpellDiscount)p.nextSpellDiscount=0;
- if(p.nextSpellBonus)p.nextSpellBonus=0;
- if(p.tempRepeatNext){p.tempRepeatNext=false;
-  await maybeRepeat(pi,card,cardCost(p,card),cardPowerCost(p,card),powerDomain(card))}
  await afterPlayCard(pi,card,spentE);updateControl();await flushPendingConquers();render();return true}
 /* ===== 反應窗口（法術反應卡可以選擇打出或唔打）=====
    對手打出法術、結算之前開窗口：玩家手上有付得起、有合法目標嘅
@@ -6146,7 +6159,9 @@ async function maybeRepeat(pi,card,energy,power,domain){const p=P(pi);
  [energy,power]=ezOptionalCost(pi,energy,power);
  if(!canPay(p,energy,power,domain))return;
  let yes=p.isAI?(difficulty==="hard"&&Math.random()<0.5):await askP(pi,`<h3>重複</h3><p>付 ${energy} 能量${power?" + "+power+" 符能":""} 重複「${card.zh}」效果？</p><div class="acts"><button class="primary" onclick="answer(true)">重複</button><button onclick="answer(false)">不重複</button></div>`);
- if(yes){await pay(p,energy,power,domain);const c2=Object.assign({},card,{fx:card.fx.filter(f=>!f.startsWith("repeat"))});await resolveSpell(pi,c2,{repeat:true})}}
+ if(yes){await pay(p,energy,power,domain);
+  if(G._repeatSpent!==undefined)G._repeatSpent+=energy;
+  const c2=Object.assign({},card,{fx:card.fx.filter(f=>!f.startsWith("repeat"))});await resolveSpell(pi,c2,{repeat:true})}}
 /* ===== 移動 / 對決 / 戰鬥 / 得分 ===== */
 async function moveUnits(pi,units,dest){const p=P(pi);
  if(!units.length||new Set(units.map(u=>u.uid)).size!==units.length||units.some(u=>u.owner!==pi||!u.ready||!unitByUid(u.uid))||!moveDestsFor(units).includes(dest))return false;
@@ -6589,7 +6604,8 @@ async function playCardFromHand(pi,cardId,opts){
   return await playCardFromHandCore(pi,cardId,opts)}
  finally{p._payPurpose=purpose}
 }
-async function playCardFromHandCore(pi,cardId,opts){opts=opts||{};const p=P(pi),card=CARDS[cardId];
+async function playCardFromHandCore(pi,cardId,opts){return withChain(()=>playCardFromHandCoreInner(pi,cardId,opts))}
+async function playCardFromHandCoreInner(pi,cardId,opts){opts=opts||{};const p=P(pi),card=CARDS[cardId];
  if(cardId==="unl155"&&!allUnits().some(u=>heroicTargetOk(pi,u))){log("英勇衝鋒：需要同一位置有合法友方及敵方單位。");return false}
  /* 出牌飛行起點喺收費／揀目標彈窗之前捕捉（手牌原位／對手手牌區） */
  if(!opts._fromRect)opts._fromRect=playFromRect(pi,cardId,opts);
@@ -7472,11 +7488,11 @@ window.unitAbility=async function(uid,pi){if(onlineGuest()){onlineSend({t:"inten
 async function heimerAbility(pi,u){const p=P(pi);
  const options=[];
  p.gear.forEach(g=>{if(FULL_ACT[g.cardId]&&!FULL_ACT[g.cardId].unit)
-  options.push({label:CARDS[g.cardId].zh+"："+FULL_ACT[g.cardId].label,run:async()=>{await FULL_ACT[g.cardId].run(pi,g)}});
+  options.push({label:CARDS[g.cardId].zh+"："+FULL_ACT[g.cardId].label,run:async()=>{await withChain(()=>FULL_ACT[g.cardId].run(pi,g))}});
   else if(fxOps(CARDS[g.cardId],"gear").length)
   options.push({label:CARDS[g.cardId].zh+"異能",run:async()=>{await execOps(pi,fxOps(CARDS[g.cardId],"gear"),null)}})});
  p.units.forEach(x=>{if(x.uid!==u.uid&&FULL_ACT[x.cardId]&&FULL_ACT[x.cardId].unit)
-  options.push({label:unitName(x)+"："+FULL_ACT[x.cardId].label,run:async()=>{await FULL_ACT[x.cardId].run(pi,u)}})});
+  options.push({label:unitName(x)+"："+FULL_ACT[x.cardId].label,run:async()=>{await withChain(()=>FULL_ACT[x.cardId].run(pi,u))}})});
  if(p.legendReady)options.push({label:"傳奇異能（"+p.legend.zh+"）",run:async()=>{await legendAbility(pi)}});
  if(!options.length){log("黑默丁格無可複製的休眠異能。");return}
  let idx=p.isAI?0:await askP(pi,`<h3>黑默丁格・發明家</h3><p>休眠黑默丁格，使用一項友方休眠異能：</p><div class="acts">${options.map((o,i)=>`<button onclick="answer(${i})">${esc(o.label)}</button>`).join("")}<button onclick="answer(null)">取消</button></div>`);
@@ -7491,7 +7507,8 @@ window.gearAbility=async function(gi,pi){if(onlineGuest()){onlineSend({t:"intent
  const reactionSeal=g&&SEAL_DOMAINS[g.cardId];
  if(busy||(!reactionSeal&&(G.turn!==pi||G.phase!=="main")))return;
  if(!g)return;busy=true;try{await runCancelable(pi,CARDS[g.cardId].zh+"異能",()=>useGearAbility(pi,g))}finally{busy=false;render()}};
-async function useGearAbility(pi,g){const p=P(pi),card=CARDS[g.cardId];
+async function useGearAbility(pi,g){return withChain(()=>useGearAbilityInner(pi,g))}
+async function useGearAbilityInner(pi,g){const p=P(pi),card=CARDS[g.cardId];
  const seals={ogn040:"Fury",ogn081:"Calm",ogn120:"Mind",ogn163:"Body",ogn204:"Chaos",ogn245:"Order"};
  if(seals[g.cardId]){if(!g.ready)return false;g.ready=false;
   p.powerPool[seals[g.cardId]]=(p.powerPool[seals[g.cardId]]||0)+1;
@@ -7561,7 +7578,7 @@ async function aiTurn(pi){if(typeof tutorial!=="undefined"&&tutorial&&tutorial.a
  for(const g of[...p.gear])await useGearAbility(pi,g);
  for(const u of[...p.units]){
   if(FULL_ACT[u.cardId]&&FULL_ACT[u.cardId].unit&&FULL_ACT[u.cardId].can(pi,u))
-   await FULL_ACT[u.cardId].run(pi,u);
+   await withChain(()=>FULL_ACT[u.cardId].run(pi,u));
   if(u.cardId==="ogn111"&&u.ready)await heimerAbility(pi,u)}
  await legendAbility(pi);
  if(p.trash.includes("unl025")&&legionReady(p)&&canPay(p,3,1,"Fury")){
