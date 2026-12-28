@@ -101,7 +101,7 @@ function startBattle(opts=null){
  remembered.delete(pieces);remembered.delete(hud);
  window.royalAudio?.battle(true);cueTimers.clear();cancelOpeningHand();resetRuneBurns();++seq;frame?.remove();frame=null;game=previous=null;selected=-1;starting=true;closeSheet();lobby.hidden=true;document.body.classList.add('match');battle.hidden=false;lastSize='';resize();init3D();
  pieces.innerHTML='';hud.innerHTML='<div class="engine-loading"><b>'+tr('準備戰場','Preparing arena')+'</b><small>'+(opts?.online?tr('連線對戰載入中','Loading online duel'):tr('載入原版規則及 AI','Loading original rules and AI'))+'</small></div><div class="loading-exit">'+btn(tr('返回','Back'),'leave()')+'</div>';
- let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='/riftbound--practice-preview/dist/runtime/index.html?rev=fix2';battle.append(f);
+ let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='/riftbound--practice-preview/dist/runtime/index.html?rev=fix3';battle.append(f);
  const token=seq;setTimeout(()=>{if(seq===token&&starting)notify(tr('載入需時，請稍候或返回重試','Loading is taking longer; wait or retry'))},12000);
 }
 function leave(){

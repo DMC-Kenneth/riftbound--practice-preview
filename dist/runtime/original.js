@@ -450,7 +450,7 @@ const RAW=[
 ["sfd118", "凍骨者", "Boneshiver", "Body", "gear", 3, 0, 0, "", "【裝備】 1能量身軀符能 (1能量身軀符能: Attach this to a unit you control.)  When I conquer, channel 1 rune exhausted.", "", "Equipment", "SFD", "史詩", "SFD-118", 2, 0],
 ["sfd119", "賈克斯・不屈", "Jax, Unrelenting", "Body", "unit", 4, 1, 3, "", "【武器大師】 (When you play me, you may 【裝備】 one of your Equipment to me for 任意符能 less, even if it's already attached.) When you attach an Equipment to me, you may pay 1能量 to draw 1.", "weaponmaster", "Jax,Icathia", "SFD", "史詩", "SFD-119", 0, 0],
 ["sfd120", "希維爾・野心勃勃", "Sivir, Ambitious", "Body", "unit", 6, 3, 7, "", "[Deflect 2] (Opponents must pay 任意符能任意符能 to choose me with a spell or Ability.) When I conquer after an attack, if you assigned 5 or more excess damage to enemy units, you may deal that much to an enemy unit.", "deflect2", "Sivir,Shurima", "SFD", "史詩", "SFD-120", 0, 0],
-["sfd121", "黑市掮客", "Black Market Broker", "Chaos", "unit", 3, 0, 3, "", "When you play a card from face down, play a Gold gear token exhausted.", "", "Zaun", "SFD", "普通", "SFD-121", 0, 0],
+["sfd121", "黑市掮客", "Black Market Broker", "Chaos", "unit", 3, 0, 3, "", "When you play a card from face down, play a Gold gear token exhausted.", "blackMarketBroker", "Zaun", "SFD", "普通", "SFD-121", 0, 0],
 ["sfd122", "打擊宣言", "Called Shot", "Chaos", "spell", 0, 1, 0, "action", "【行動】 (Play on your turn or in showdowns.) [Repeat] 渾沌符能 (You may pay the additional cost to repeat this spell's effect.) Look at the top 2 cards of your Main Deck. Draw one and recycle the other.", "", "", "SFD", "普通", "SFD-122", 0, 0],
 ["sfd123", "腐敗執法者", "Corrupt Enforcer", "Chaos", "unit", 3, 1, 4, "", "When I move to a battlefield, discard 1. When I win a combat, draw 1.", "", "Piltover", "SFD", "普通", "SFD-123", 0, 0],
 ["sfd124", "多蘭之戒", "Doran's Ring", "Chaos", "gear", 1, 0, 0, "", "【裝備】 渾沌符能 (渾沌符能: Attach this to a unit you control.)  When I conquer, discard 1, then draw 1.", "", "Equipment", "SFD", "普通", "SFD-124", 1, 0],
@@ -3457,6 +3457,16 @@ function hasDeflect(u){return deflectAmt(u)>0}
 function assignedLast(u){return u.cardId==="ogn068"||u.cardId==="sfd173"||hasFx(u,"backline")}
 function gearCount(pi){return P(pi).gear.length+P(pi).gold+P(pi).goldExh}
 function addGold(pi,n,exhausted){const p=P(pi);if(exhausted===false)p.gold+=n;else p.goldExh+=n;sfx("goldGain");log(`${whoOf(p)}打出金幣衍生物×${n}${exhausted===false?"":"（休眠）"}。`)}
+/* 從正面朝下打出牌時嘅觸發（黑市掮客 sfd121、卡特蓮娜 unl023、ember）：
+   所有打出路徑（翻暗藏、暗藏反制）都要行，唔好只寫喺 playHiddenInner。
+   每隻掮客各觸發一次，生休眠金幣。 */
+async function faceDownPlayTriggers(pi){const p=P(pi);
+ for(const kat of[...p.units.filter(u=>u.cardId==="unl023")]){
+  const t=await chooseUnit(pi,x=>x.owner!==pi,"卡特蓮娜・暗裡藏刀：對一名敵方單位造成2點傷害");
+  if(t)await dealDamage(t,2,pi,true)}
+ p.units.filter(u=>hasFx(u,"ember")).forEach(u=>u.temp=(u.temp||0)+2);
+ const brokers=p.units.filter(u=>u.cardId==="sfd121").length;
+ if(brokers){log(`黑市掮客觸發${brokers>1?"×"+brokers:""}：從正面朝下打出牌。`);addGold(pi,brokers)}}
 function drawCard(p,silent){
  if(!G||G.over||p._burning)return null;
  let burns=0;
@@ -5896,8 +5906,8 @@ const parts=String(choice).split(":");
   if(parts[0]==="counterHidden"&&CARDS[parts[2]])
    return await resolveCounter(pi,card,parts[2],{bf:Number(parts[1]),id:parts[2]});
   if(parts[0]==="react"&&CARDS[parts[1]]){
-   const ok=await playCardFromHand(oi,parts[1],{reactionWindow:true});
-   if(!ok)tried.add(parts[1]);
+   await playCardFromHand(oi,parts[1],{reactionWindow:true});
+   /* 取消＝無出過牌，唔好封死張牌；玩家可以再揀同一張或傳遞焦點 */
    if(G.over)return false;
    continue}
   if(parts[0]==="reactHidden"&&CARDS[parts[2]]){
@@ -5918,7 +5928,7 @@ async function resolveCounter(pi,card,choice,fromHidden){const oi=opp(pi),o=P(oi
   unl106Target=await chooseUnit(oi,x=>x.owner===oi&&typeof x.loc==="number","擊退：選擇戰場上一名友方單位");
   if(!unl106Target){log("擊退：無選擇友方單位，不反制，法術照常結算。未收任何費用。");return false}}
  if(fromHidden){removeHidden(o,fromHidden.bf,choice);
-  log(`${whoOf(o)}翻開暗藏「${cc.zh}」反制（免費）。`)}
+  log(`${whoOf(o)}翻開暗藏「${cc.zh}」反制（免費）。`);await faceDownPlayTriggers(oi)}
  else{o.hand.splice(o.hand.indexOf(choice),1);await pay(o,cardCost(o,cc),cardPowerCost(o,cc),powerDomain(cc));
   log(`${whoOf(o)}以「${cc.zh}」反制。`)}
  if(choice==="unl106")log(`擊退：無效化以「${unitName(unl106Target)}」為目標的敵方法術。`);
@@ -5982,11 +5992,14 @@ const p=P(cur);
 if(!choice){log(`${whoOf(p)}傳遞焦點（不使用反應牌）。`);passes++;passedBy=cur;fxFocusPass(cur,opp(cur));await animSleep(300);cur=opp(cur);continue}
   const parts=String(choice).split(":");
   if(parts[0]==="react"&&CARDS[parts[1]]){
+   const beforeT=P(cur).playedThisTurn;
    const ok=await playCardFromHand(cur,parts[1],{reactionWindow:true});
-    if(!ok)tried[cur].add(parts[1]);
+   if(!ok&&P(cur).playedThisTurn===beforeT)continue; /* 取消：焦點留喺原玩家重新揀 */
 passes=0;passedBy=null;cur=opp(cur);continue}
   if(parts[0]==="reactHidden"&&CARDS[parts[2]]){
-    await playHidden(cur,Number(parts[1]),parts[2]);
+    const beforeH=P(cur).playedThisTurn;
+    const okH=await playHidden(cur,Number(parts[1]),parts[2]);
+    if(okH===false||P(cur).playedThisTurn===beforeH)continue;
 passes=0;passedBy=null;cur=opp(cur);continue}
 passes++;passedBy=cur;cur=opp(cur)}}finally{G.focus=priorFocus;render()}}
 async function afterPlayCard(pi,card,spentE){const p=P(pi);
@@ -6227,8 +6240,13 @@ function tutFocusHint(){
  }
  return id==="fullgame"?null:"請選擇「傳遞焦點」。雙方連續傳遞後便會結算戰場。";
 }
-async function showdownAction(pi,bf,passes){const p=P(pi);
+async function showdownAction(pi,bf,passes){let p=P(pi);
 if(p.isAI)return aiShowdown(pi,bf);
+/* 取消揀目標＝無出過牌（Core Rules 347：出牌或傳遞焦點二揀一）：
+   返去焦點提示重新揀，唔可以當已出牌／傳遞焦點。注意取消會還原成個 G，
+   之後要用 P(pi) 拎新物件，唔好用還原前嘅 p（playedThisTurn 已被舊物件加過）。 */
+while(true){
+p=P(pi);
 const cards=playableInShowdown(pi);const hidden=flippableHidden(pi);
 const myT=bfMight(bf,pi),foeT=bfMight(bf,opp(pi));
 const endLabel=bfUnits(bf,0).length&&bfUnits(bf,1).length?"結算戰鬥":"結算戰場";
@@ -6241,21 +6259,25 @@ ${cards.length||hidden.length?`<div class="pickgrid">${cards.map(id=>`<button cl
 ${hidden.map(h=>`<button class="pickcard targetcard" onclick="answer('hidden:${h.bf}:${h.id}')"><img src="${cardImg(CARDS[h.id])}" alt="暗藏牌"><span class="plabel">翻開暗藏「${esc(CARDS[h.id].zh)}」<br>${BFS[G.bfs[h.bf].id].zh}・免費</span></button>`).join("")}</div>`:""}
 <div class="acts"><button class="gold passfocus" onclick="answer('pass')">傳遞焦點${passes?"（結束對決・"+endLabel+"）":"給"+whoOf(P(opp(pi)))}</button></div></div>`);
 if(!choice||choice==="pass")return false;
-if(String(choice).startsWith("hidden:")){const[,b,id]=String(choice).split(":");await playHidden(pi,Number(b),id);return true}
-if(!cards.includes(choice))return false;
-const before=p.playedThisTurn;
+if(String(choice).startsWith("hidden:")){const[,b,id]=String(choice).split(":");
+ const beforeH=P(pi).playedThisTurn;const okH=await playHidden(pi,Number(b),id);
+ if(okH!==false&&P(pi).playedThisTurn>beforeH)return true;
+ continue}
+if(!cards.includes(choice))continue;
+const before=P(pi).playedThisTurn;
 const reply=pi===0&&tutorial&&tutLevel().id==="bothpass"&&choice==="discipline"&&tutorial.flags.passedFocus&&P(1).trash.includes("enGarde");
 const ok=await playCardFromHand(pi,choice,{showdownBF:bf});
 if(reply&&tutorial&&bfUnits(bf,0).some(u=>u.cardId==="playful"&&u.temp>=2))tutorial.flags.reply=true;
-return !!ok||p.playedThisTurn>before}
+if(!!ok||P(pi).playedThisTurn>before)return true;
+}}
 async function playHidden(pi,bf,cardId){
  const card0=CARDS[cardId||hiddenIds(P(pi),bf)[0]];
  if(card0&&card0.type==="spell"&&!P(pi).isAI&&!cancelableCtx(pi))
   return runCancelable(pi,card0.zh,()=>playHiddenInner(pi,bf,cardId));
  return playHiddenInner(pi,bf,cardId)}
 async function playHiddenInner(pi,bf,cardId){const p=P(pi);
- const ids=hiddenIds(p,bf);const id=cardId||ids[0];if(!id||!ids.includes(id)||!hiddenReady(p,bf,ids.indexOf(id))||!scopedHiddenOk(pi,id,bf))return;
- if(bfUnits(bf,opp(pi)).some(u=>u.cardId==="ogn018")){log("諾克薩斯破壞者：對手暗藏牌不能在此翻開。");return}
+ const ids=hiddenIds(p,bf);const id=cardId||ids[0];if(!id||!ids.includes(id)||!hiddenReady(p,bf,ids.indexOf(id))||!scopedHiddenOk(pi,id,bf))return false;
+ if(bfUnits(bf,opp(pi)).some(u=>u.cardId==="ogn018")){log("諾克薩斯破壞者：對手暗藏牌不能在此翻開。");return false}
  removeHidden(p,bf,id);
  const card=CARDS[id];
  log(`${whoOf(p)}翻開暗藏牌「${card.zh}」（免費）。`);p.playedThisTurn++;
@@ -6263,18 +6285,15 @@ async function playHiddenInner(pi,bf,cardId){const p=P(pi);
  await fxPlayFlight(pi,card,{kind:card.type,loc:bf,
   fromRect:playFromRect(pi,id,{fromHidden:true,bf}),
   label:card.type==="gear"?"裝備":card.type==="spell"?"法術":"召喚"});
- for(const kat of[...p.units.filter(u=>u.cardId==="unl023")]){
-  const t=await chooseUnit(pi,x=>x.owner!==pi,"卡特蓮娜・暗裡藏刀：對一名敵方單位造成2點傷害");
-  if(t)await dealDamage(t,2,pi,true)}
- p.units.filter(u=>hasFx(u,"ember")).forEach(u=>u.temp=(u.temp||0)+2);
- if(p.units.some(u=>u.cardId==="sfd121"))addGold(pi,1);
+ await faceDownPlayTriggers(pi);
  if(card.type==="unit"){await playUnit(pi,id,bf,{fromHidden:true});await afterPlayCard(pi,card);
   if(bfUnits(bf,opp(pi)).length)await showdown(pi,bf);else await flushPendingConquers()}
  else if(card.type==="gear"){const g={cardId:id,attached:null,might:card.equip||0,ready:true,temporary:card.fx.includes("temporary")};
   p.gear.push(g);await afterPlayCard(pi,card);
   if(FULL_PLAY[id])await FULL_PLAY[id](pi,null,{fromHidden:true,gear:g,bf});
   render()}
- else await castSpell(pi,id,{bf,fromHidden:true})}
+ else await castSpell(pi,id,{bf,fromHidden:true});
+ return true}
 async function combat(attacker,bf){const defender=opp(attacker);
  G.combat={bf,attacker,defender};
  if(P(defender).legend.id==="ahri")for(const u of bfUnits(bf,attacker))
