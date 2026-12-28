@@ -1,4 +1,4 @@
-Background music credits / licence
+Audio credits / licence
 ==================================
 
 Both tracks are CC0 1.0 (public domain dedication):
@@ -24,5 +24,27 @@ voluntarily for provenance.
    loudness adjusted, re-encoded MP3 80 kbps, embedded base64 in
    dist/music-data.js.
 
-Sound effects are original WebAudio synthesis in dist/audio.js.
+3. Sound effects: CC0 samples from Kenney (www.kenney.nl) sound packs,
+   all Creative Commons Zero (CC0), same licence as above. Packs used:
+   - Interface Sounds (1.0): https://kenney.nl/assets/interface-sounds
+     (select_001, confirmation_002/003/004, glass_001/002/003,
+      drop_001, maximize_006, pluck_002)
+   - Casino Audio (1.1): https://kenney.nl/assets/casino-audio
+     (card-slide-2, card-place-1, chips-stack-1)
+   - RPG Audio: https://kenney.nl/assets/rpg-audio
+     (handleCoins, metalLatch, knifeSlice, cloth1)
+   - Impact Sounds (1.0): https://kenney.nl/assets/impact-sounds
+     (impactPunch_heavy_002, impactSoft_heavy_001,
+      impactBell_heavy_001/002)
+   - Digital Audio: https://kenney.nl/assets/digital-audio
+     (phaserUp2, phaserDown1, phaseJump1)
+   - Music Jingles: https://kenney.nl/assets/music-jingles
+     (jingles_PIZZI03, jingles_PIZZI07, jingles_HIT03)
+   Each pack's bundled License.txt states CC0; crediting Kenney is
+   appreciated but not mandatory. Processing in this game: silence
+   trimmed, loudness adjusted, tail faded, re-encoded MP3 64 kbps mono,
+   embedded base64 in dist/sfx-data.js. Some game sounds layer two
+   samples. If samples have not loaded yet, original WebAudio synthesis
+   in dist/audio.js plays as a fallback.
+
 No official League of Legends / Riftbound audio is used.

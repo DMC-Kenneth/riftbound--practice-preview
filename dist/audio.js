@@ -3,7 +3,8 @@
    背景音樂：CC0 真管弦樂（主頁 A Legend Will Rise / CodeManu；
    對戰 Determined Pursuit / Emma_MA，授權見 audio-credits.txt），
    base64 嵌入 music-data.js，第一次撳掣先 lazy load＋decode，唔阻塞開局。
-   音效：分層合成（transient＋body＋tail），唔用官方音軌。
+   音效：CC0 真樣本（Kenney 音效包，見 audio-credits.txt），base64 嵌入
+   sfx-data.js，lazy load＋decode；未載入好之前用分層合成墊底。唔用官方音軌。
    用戶第一次撳掣先啟動（跟手機 autoplay 規則），可調音量或靜音。 */
 const AU_BASE=((document.currentScript&&document.currentScript.src)||"").replace(/audio\.js.*$/,"");
 let auCtx=null,auMaster=null,auMusic=null,auSfx=null,auVerb=null,auNoiseBuf=null;
@@ -11,14 +12,14 @@ let auMusicVol=0.35,auSfxVol=0.55;
 try{const saved=JSON.parse(localStorage.getItem("arcane-royal:audio:v2")||"null");
  if(saved&&isFinite(saved.music)&&isFinite(saved.sfx)){auMusicVol=Math.min(1,Math.max(0,saved.music));auSfxVol=Math.min(1,Math.max(0,saved.sfx))}
  else{const old=localStorage.getItem("arcane-royal:audio:v1");if(old==="0"){auMusicVol=0;auSfxVol=0}else if(old==="2"){auMusicVol=0.7;auSfxVol=0.9}}}catch(e){}
-let auVerbGain=null,auMusicFilter=null,auBattleMode=false,auMusicLoading=false;const auTracks={};
+let auVerbGain=null,auMusicFilter=null,auBattleMode=false,auMusicLoading=false,auSfxLoading=false;const auTracks={},auSfxBuf={},auSfxLast={},auSfxActive={};
 function auApply(){if(!auCtx)return;const t=auCtx.currentTime;
  if(auMusic)auMusic.gain.setTargetAtTime(auMusicVol*0.55,t,.03);
  if(auSfx)auSfx.gain.setTargetAtTime(auSfxVol*0.9,t,.03);
  if(auVerbGain)auVerbGain.gain.setTargetAtTime(0.32*Math.max(auMusicVol,auSfxVol),t,.03)}
 function auSave(){try{localStorage.setItem("arcane-royal:audio:v2",JSON.stringify({music:auMusicVol,sfx:auSfxVol}))}catch(e){}}
 function auInit(){
- if(auCtx){if(auCtx.state!=="running"&&!document.hidden)auCtx.resume().catch(()=>{});auLoadMusic();return true}
+ if(auCtx){if(auCtx.state!=="running"&&!document.hidden)auCtx.resume().catch(()=>{});auLoadMusic();auLoadSfx();return true}
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   auCtx=new AC();
@@ -45,7 +46,7 @@ function auInit(){
   auNoiseBuf=auCtx.createBuffer(1,auCtx.sampleRate,auCtx.sampleRate);
   const nd=auNoiseBuf.getChannelData(0);let lp2=0;
   for(let i=0;i<nd.length;i++){const w=Math.random()*2-1;lp2+=0.55*(w-lp2);nd[i]=lp2*1.4}
-  auLoadMusic();
+  auLoadMusic();auLoadSfx();
   return true;
  }catch(e){return false}}
 function auWet(node,wet){if(!(wet>0))return;const g=auCtx.createGain();g.gain.value=wet;node.connect(g);g.connect(auVerb)}
@@ -134,9 +135,45 @@ function auDecodeMusic(){
  for(const name of["menu","battle"]){
   if(auTracks[name]||!data[name])continue;
   auDecode(auB64Bytes(data[name])).then(buf=>auStartTrack(name,buf)).catch(()=>{})}}
+/* 音效樣本：lazy load sfx-data.js，逐個 decode；播唔到就用合成墊底 */
+function auLoadSfx(){
+ if(!auCtx||auSfxLoading||auSfxVol===0)return;
+ if(window.royalSfxData){auDecodeSfx();return}
+ auSfxLoading=true;
+ const sc=document.createElement("script");
+ sc.src=AU_BASE+"sfx-data.js?rev=sfx1";sc.async=true;
+ sc.onload=()=>{auSfxLoading=false;auDecodeSfx()};
+ sc.onerror=()=>{auSfxLoading=false};
+ document.head.appendChild(sc)}
+function auDecodeSfx(){
+ const data=window.royalSfxData;if(!data||!auCtx)return;
+ for(const name of Object.keys(data)){
+  if(auSfxBuf[name])continue;
+  auSfxBuf[name]=[];
+  data[name].forEach((layer,i)=>{
+   auDecode(auB64Bytes(layer[0])).then(buf=>{auSfxBuf[name][i]={buf,gain:layer[1],delay:layer[2],rate:layer[3],wet:layer[4]}}).catch(()=>{})})}}
+function auPlaySample(name){
+ const layers=auSfxBuf[name];
+ if(!layers||!layers.length||layers.some(l=>!l))return false;
+ const now=auCtx.currentTime,minGap=name==="click"?0.035:0.05;
+ if(auSfxLast[name]&&now-auSfxLast[name]<minGap)return true; /* 限流：太密就跳過，唔疊爆 */
+ auSfxLast[name]=now;
+ const active=auSfxActive[name]||(auSfxActive[name]=[]);
+ while(active.length>=3){try{active.shift().stop()}catch(e){}} /* 同類最多3把聲，截斷最舊 */
+ for(const l of layers){
+  const src=auCtx.createBufferSource();src.buffer=l.buf;src.playbackRate.value=l.rate||1;
+  const g=auCtx.createGain();g.gain.value=l.gain;
+  src.connect(g);auSend(g,l.wet||0);
+  active.push(src);
+  src.onended=()=>{const i=active.indexOf(src);if(i>=0)active.splice(i,1)};
+  src.start(now+0.005+(l.delay||0))}
+ return true}
 /* 音效：分層合成，音高跟 D 小調（D F G A C） */
 function sfx(name){
  if(auSfxVol===0||!auCtx||auCtx.state!=="running")return;
+ try{if(auPlaySample(name))return}catch(e){}
+ sfxSynth(name)}
+function sfxSynth(name){
  const t=auCtx.currentTime+0.01;
  try{
   if(name==="click"){auPluck(1174.66,t,0.045,null,0.18,0.28);
@@ -204,7 +241,7 @@ function sfx(name){
 function setChannelVol(kind,v){v=Math.min(1,Math.max(0,Number(v)||0));
  if(kind==="music")auMusicVol=v;else auSfxVol=v;auSave();if(v)auInit();auApply()}
 window.royalAudio={unlock:auInit,play:sfx,battle(on){auBattleMode=!!on;auInit();auCrossfade()},
- music:()=>auMusicVol,musicTracks:()=>Object.keys(auTracks),sfxVol:()=>auSfxVol,setMusic:v=>setChannelVol("music",v),setSfx:v=>setChannelVol("sfx",v)};
+ music:()=>auMusicVol,musicTracks:()=>Object.keys(auTracks),sfxReady:()=>Object.keys(auSfxBuf).filter(n=>auSfxBuf[n].length&&auSfxBuf[n].every(l=>l)).length,sfxVol:()=>auSfxVol,setMusic:v=>setChannelVol("music",v),setSfx:v=>setChannelVol("sfx",v)};
 document.addEventListener("pointerdown",e=>{auInit();if(e.target.closest?.("button"))sfx("click")},{capture:true,passive:true});
 document.addEventListener("keydown",()=>auInit(),{capture:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)auCtx?.suspend().catch(()=>{});else if(auMusicVol||auSfxVol)auInit()});
@@ -215,7 +252,7 @@ window.audioSettings=function(inBattle=false){
   +'<input class="vol-bar" type="range" min="0" max="100" step="1" value="'+Math.round(val*100)+'" style="--fill:'+Math.round(val*100)+'%" aria-label="'+label+'" oninput="auVolInput(\''+kind+'\',this)" onchange="royalAudio.play(\'click\')"></div>';
  sheet(tr("音樂及音效","Music & sound"),
   row("music",tr("音樂","Music"),"🎵",auMusicVol)+row("sfx",tr("音效","Sound effects"),"🔊",auSfxVol)
-  +'<p class="vol-note" style="opacity:.65;font-size:12px;line-height:1.5">'+tr("背景音樂：A Legend Will Rise（CodeManu）／Determined Pursuit（Emma_MA），CC0 授權，詳見 audio-credits.txt。","Music: A Legend Will Rise (CodeManu) / Determined Pursuit (Emma_MA), CC0. See audio-credits.txt.")+'</p>'
+  +'<p class="vol-note" style="opacity:.65;font-size:12px;line-height:1.5">'+tr("背景音樂：A Legend Will Rise（CodeManu）／Determined Pursuit（Emma_MA）；音效：Kenney 音效包。全部 CC0 授權，詳見 audio-credits.txt。","Music: A Legend Will Rise (CodeManu) / Determined Pursuit (Emma_MA); sound effects: Kenney packs. All CC0. See audio-credits.txt.")+'</p>'
   +btn(tr("返回","Back"),inBattle?'menu()':'settings()'));
 };
 })();
