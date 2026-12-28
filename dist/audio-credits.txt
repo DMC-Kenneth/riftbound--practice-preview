@@ -1,0 +1,28 @@
+Background music credits / licence
+==================================
+
+Both tracks are CC0 1.0 (public domain dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+CC0 allows copying, modification, redistribution and commercial use
+without permission and without attribution. Credits below are given
+voluntarily for provenance.
+
+1. Menu music: "A Legend Will Rise (Orchestral)" by CodeManu
+   Source: https://opengameart.org/content/a-legend-will-rise-orchestral
+   Licence shown on source page: CC0. Author note: "No attribution
+   required but always appreciated."
+   Processing in this game: trimmed/crossfaded into a 67.6s loop,
+   loudness adjusted, re-encoded MP3 80 kbps, embedded base64 in
+   dist/music-data.js.
+
+2. Battle music: "Determined Pursuit (epic orchestra loop)" by Emma_MA
+   Source: https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
+   Licence: CC0 / public domain. Author note on source page: "This
+   track is in the public domain as of January 2017. No attribution
+   necessary."
+   Processing in this game: first 56s crossfaded into a 54s loop,
+   loudness adjusted, re-encoded MP3 80 kbps, embedded base64 in
+   dist/music-data.js.
+
+Sound effects are original WebAudio synthesis in dist/audio.js.
+No official League of Legends / Riftbound audio is used.
