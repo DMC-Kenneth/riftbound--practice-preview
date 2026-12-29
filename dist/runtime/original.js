@@ -3785,11 +3785,13 @@ async function killUnit(u,cause,opts){opts=opts||{};const p=P(u.owner);const idx
  if((!u.token||u.token==="reflection")&&p.units.some(x=>x.cardId==="ogn236")&&fx.some(f=>f.startsWith("death"))){log("卡爾瑟斯：亡語額外觸發。");await deathFx()}
  if(p.units.some(x=>hasFx(x,"viktorLeader"))&&u.token!=="recruit")spawnToken(owner,"recruit","base");
  await deathTriggers(Object.assign(u,{buffs:wasBuffed?1:0,loc}),Object.assign({},opts,{diedAlone}));
- /* 不死鳳凰：法術擊殺 */
+ /* 不死鳳凰：法術擊殺（Core Rules 383.2.c.1：觸發喺入棄牌區之後評估，
+    所以鳳凰自己被自己法術消滅都觸發；棄牌區每隻鳳凰各自觸發） */
  if(opts.bySpell&&opts.killerPi!==undefined){
   const kp=P(opts.killerPi);
-  if(kp.trash.includes("ogn037")&&canPay(kp,1,1,"Fury")&&
-   await askYes(opts.killerPi,"不死鳳凰","付1能量狂怒符能，由棄牌區打出不死鳳凰？")){
+  for(let n=kp.trash.filter(id=>id==="ogn037").length;n>0;n--){
+   if(!kp.trash.includes("ogn037")||!canPay(kp,1,1,"Fury"))break;
+   if(!await askYes(opts.killerPi,"不死鳳凰","付1能量狂怒符能，由棄牌區打出不死鳳凰？"))break;
    await pay(kp,1,1,"Fury");kp.trash.splice(kp.trash.indexOf("ogn037"),1);
    await playFromZone(opts.killerPi,"ogn037",{freeEnergy:true,freePower:true,fromZone:"trash"})}}
  /* 阿克尚奪取裝備：離場歸還 */
@@ -4055,8 +4057,8 @@ async function execOps(pi,ops,self,opts){for(const op of ops)await execOp(pi,op,
 async function execOp(pi,op,self,opts){const p=P(pi);const[kind,a,b]=op.split(":");
  const pick=async(filter,title)=>chooseUnit(pi,filter,title,opts);
  const enemyBF=u=>u.owner!==pi&&typeof u.loc==="number";
- if(kind==="dmgBF"||kind==="dmgAny"){const t=await pick(kind==="dmgBF"?u=>typeof u.loc==="number":u=>u.owner!==pi,"造成"+a+"點傷害");if(t)await dealDamage(t,+a,pi,true)}
- else if(kind==="dmgAllBF"){for(const u of[...allUnits().filter(u=>typeof u.loc==="number")])await dealDamage(u,+a,pi,true)}
+ if(kind==="dmgBF"||kind==="dmgAny"){const t=await pick(kind==="dmgBF"?u=>typeof u.loc==="number":u=>u.owner!==pi,"造成"+a+"點傷害");if(t)await dealDamage(t,+a,pi,true,{fromSpell:!!(opts&&opts.spell)})}
+ else if(kind==="dmgAllBF"){for(const u of[...allUnits().filter(u=>typeof u.loc==="number")])await dealDamage(u,+a,pi,true,{fromSpell:!!(opts&&opts.spell)})}
  else if(kind==="draw"){for(let i=0;i<+a;i++)drawCard(p)}
  else if(kind==="discard")await discardCards(pi,+a,"卡牌效果");
  else if(kind==="buffSelf"&&self)await buffUnit(self);
@@ -4065,7 +4067,7 @@ async function execOp(pi,op,self,opts){const p=P(pi);const[kind,a,b]=op.split(":
  else if(kind==="tempAny"||kind==="tempFriendly"){const t=await pick(u=>kind==="tempFriendly"||p.isAI?u.owner===pi:true,"令單位本回合戰力+"+a);if(t){const bf=isMighty(t);t.temp=(t.temp||0)+ +a;await mightyCheck(t,bf)}}
  else if(kind==="debuffAny"){const t=await pick(u=>true,"令一名單位本回合戰力-"+a+"（最低1）");if(t)await tempMight(pi,t,-Math.min(+a,Math.max(0,might(t)-1)))}
  else if(kind==="stunAny"||kind==="stunEnemy"){const t=await pick(u=>kind==="stunAny"||u.owner!==pi,"暈眩單位");if(t)await stunUnit(t,pi)}
- else if(kind==="killBF"||kind==="killAny"||kind==="killEnemy"){const t=await pick(u=>u.owner!==pi&&(kind!=="killBF"||typeof u.loc==="number"),"消滅敵方單位");if(t)await killUnit(t,"卡牌效果")}
+ else if(kind==="killBF"||kind==="killAny"||kind==="killEnemy"){const t=await pick(u=>u.owner!==pi&&(kind!=="killBF"||typeof u.loc==="number"),"消滅敵方單位");if(t)await killUnit(t,"卡牌效果",opts&&opts.spell?{killerPi:pi,bySpell:true}:{})}
  else if(kind==="killGear"){const x=await chooseGear(pi,(g,q)=>q===opp(pi),"消滅敵方裝備");if(x)await killGear(x.q,x.g,"卡牌效果")}
  else if(kind==="killAllGear"){for(const q of[0,1])for(const g of[...P(q).gear])await killGear(q,g,"卡牌效果")}
  else if(kind==="bounceBF"||kind==="bounceAny"||kind==="bounceSmall"){const t=await pick(u=>u.owner!==pi&&typeof u.loc==="number"&&(kind!=="bounceSmall"||might(u)<=+a),"將敵方單位返回手牌");if(t)await bounceUnit(t)}
@@ -4525,7 +4527,7 @@ const FULL_SPELL={
  ogn233:async pi=>{for(const t of[...P(pi).units])await tempMight(pi,t,5)},
  ogn237:async pi=>{const chosen=new Set();
   const t=await chooseUnit(opp(pi),u=>u.owner!==pi&&!chosen.has(u.uid),"國王敕令：對手選擇一名你不控制的單位消滅",{spell:true});
-  if(t)await killUnit(t,"國王敕令")},
+  if(t)await killUnit(t,"國王敕令",{killerPi:pi,bySpell:true})},
  ogn244:async pi=>{for(const q of[0,1]){const p=P(q);
    while(p.units.length>2){const t=await chooseUnit(q,u=>u.owner===q,"神聖審判：選擇要回收的單位（保留2名）");
     if(!t)break;p.units.splice(p.units.indexOf(t),1);
@@ -4543,14 +4545,14 @@ const FULL_SPELL={
   for(const t of[...bfUnits(bf,opp(pi))])await dealDamage(t,amt,pi,true,{fromSpell:true});
   if(unitByUid(a.uid))await moveUnitTo(pi,a,bf)},
  ogn254:async pi=>{const t=await chooseUnit(pi,u=>true,"諾克薩斯斷頭台：選擇一名單位",{spell:true});if(!t)return;
-  if(legionTriggered(P(pi))){log("軍團觸發：諾克薩斯斷頭台即時消滅目標。");await killUnit(t,"諾克薩斯斷頭台（軍團）")}
+  if(legionTriggered(P(pi))){log("軍團觸發：諾克薩斯斷頭台即時消滅目標。");await killUnit(t,"諾克薩斯斷頭台（軍團）",{killerPi:pi,bySpell:true})}
   else{t.guillotine=true;log(`「${unitName(t)}」本回合下次受傷即被消滅（軍團未觸發：本回合未打過其他卡牌）。`)}},
  ogn256:async(pi,opts)=>{const picked=(opts?.repeat?null:opts?.scopedTargets?.[0])??await selectScopedTargets(pi,"foxfire",opts);
   await resolveScopedTargets(pi,"foxfire",picked)},
  ogn260:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi,"最後一息：活躍友方單位",{spell:true});if(!a)return;
   await readyUnit(pi,a,true);
   const b=await chooseUnit(pi,u=>u.owner!==pi&&typeof u.loc==="number","最後一息：對戰場敵方單位造成等同戰力傷害",{spell:true});
-  if(b)await dealDamage(b,might(a),pi,true,{fromSpell:true})},
+  if(b)await dealDamage(b,might(a),pi,true)},
  ogn262:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi&&typeof u.loc==="number","天頂之刃：暈眩戰場敵方單位",{spell:true});if(!t)return;
   const bf=t.loc;await stunUnit(t,pi);
   const a=await chooseUnit(pi,u=>u.owner===pi&&u.loc!==bf,"天頂之刃：可移動友方單位到該戰場（取消則不移動）",{spell:true});
@@ -4612,8 +4614,8 @@ const FULL_SPELL={
  sfd114:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi,"進軍命令：選擇友方單位",{spell:true});
   const b=await chooseUnit(pi,u=>u.owner!==pi&&typeof u.loc==="number","進軍命令：選擇戰場敵方單位",{spell:true});
   if(a&&b){const ma=might(a),mb=might(b);
-   await dealDamage(b,ma,pi,true,{fromSpell:true});
-   if(unitByUid(a.uid))await dealDamage(a,mb,opp(pi),true,{fromSpell:true})}
+   await dealDamage(b,ma,pi,true);
+   if(unitByUid(a.uid))await dealDamage(a,mb,opp(pi),true)}
   await maybeRepeat(pi,CARDS.sfd114,3,0,"any")},
  sfd122:async pi=>{const p=P(pi);const ids=await lookTop(pi,2);
   if(ids.length){const pick=await chooseCardId(pi,ids,"精準射擊：抽1張，另一張回收");
@@ -4649,13 +4651,13 @@ const FULL_SPELL={
   else log(`血錢：「${unitName(t)}」未被消滅（死亡被防止或被替代效果救回），所以不打出出金幣。`)},
  sfd163:async pi=>{const weak=P(pi).isAI?[...P(pi).units].sort((x,y)=>might(x)-might(y))[0]:null;
   const a=await chooseUnit(pi,u=>u.owner===pi,"死亡之握：消滅友方單位",{spell:true,preferred:weak?.uid});
-  if(a){const amt=might(a);const killed=await killUnit(a,"死亡之握");
+  if(a){const amt=might(a);const killed=await killUnit(a,"死亡之握",{killerPi:pi,bySpell:true});
    if(killed){const b=await chooseUnit(pi,u=>u.owner===pi&&u.uid!==a.uid,"死亡之握：另一友方單位戰力+"+amt,{spell:true});
     if(b)await tempMight(pi,b,amt)}
    else log(`死亡之握：「${unitName(a)}」未被消滅（死亡被防止或被替代），所以無單位獲得戰力。`)}
   drawCard(P(pi))},
  sfd164:async pi=>{const t=await chooseUnit(pi,u=>typeof u.loc==="number","拖入深淵：消滅戰場單位",{spell:true});
-  if(t)await killUnit(t,"拖入深淵")},
+  if(t)await killUnit(t,"拖入深淵",{killerPi:pi,bySpell:true})},
  sfd166:async pi=>{P(pi).rallyBuff=true;drawCard(P(pi));log("本回合打出的友方單位會被增益。")},
  sfd184:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi,"無情追擊：移動友方單位",{spell:true});if(!a)return;
   const dests=a.loc==="base"?[0,1]:["base",1-a.loc];
@@ -4711,8 +4713,8 @@ const FULL_SPELL={
   await tempMight(pi,a,3);
   const b=await chooseUnit(pi,u=>u.owner!==pi,"紳士決鬥：選擇敵方單位互相傷害",{spell:true});if(!b)return;
   const ma=might(a),mb=might(b);
-  await dealDamage(b,ma,pi,true,{fromSpell:true});
-  if(unitByUid(a.uid))await dealDamage(a,mb,opp(pi),true,{fromSpell:true})},
+  await dealDamage(b,ma,pi,true);
+  if(unitByUid(a.uid))await dealDamage(a,mb,opp(pi),true)},
  ogs011:async pi=>{const a=await chooseUnit(pi,u=>u.owner===pi&&typeof u.loc==="number","閃現：將友方單位從戰場移動到基地（最多兩名）",{spell:true});
   if(!a)return;const bf=a.loc;await moveUnitTo(pi,a,"base",{noShowdown:true});
   const b=await chooseUnit(pi,u=>u.owner===pi&&u.loc===bf,"閃現：可再移動同一戰場另一名友方單位（取消則不移動）",{spell:true});
@@ -5436,8 +5438,8 @@ Object.assign(FULL_SPELL,{
   const b=await chooseUnit(pi,x=>x.uid!==a.uid,"巨獸衝突：選擇第二名單位互相傷害",{spell:true});
   if(!b)return;
   const ma=might(a),mb=might(b);
-  await dealDamage(b,ma,a.owner,true,{fromSpell:true});
-  await dealDamage(a,mb,b.owner,true,{fromSpell:true})},
+  await dealDamage(b,ma,a.owner,true);
+  await dealDamage(a,mb,b.owner,true)},
  unl124:async pi=>{const t=await chooseUnit(pi,x=>x.owner!==pi&&typeof x.loc==="number","孤立：將戰場敵方單位移動回基地",{spell:true});
   if(!t)return;const bf=t.loc;const moved=await moveUnitTo(pi,t,"base",{noShowdown:true});
   if(moved&&bfUnits(bf,opp(pi)).length===1)drawCard(P(pi));
@@ -5459,7 +5461,7 @@ Object.assign(FULL_SPELL,{
   if(id){P(pi).trash.splice(P(pi).trash.indexOf(id),1);
    await playFromZone(pi,id,{freeEnergy:true,freePower:true,fromZone:"trash"})}},
  unl159:async pi=>{const t=await chooseUnit(pi,x=>typeof x.loc==="number"&&might(x)<=3,"狩魂：摧毀戰場上一名不高於3戰力的單位",{spell:true});
-  if(t)await killUnit(t,"靈魂收割")},
+  if(t)await killUnit(t,"靈魂收割",{killerPi:pi,bySpell:true})},
  unl165:async pi=>{const t=await chooseUnit(pi,x=>x.owner===pi&&!x.temporary,"暗影召喚：令友方非瞬息單位獲得瞬息",{spell:true});
   if(t){t.temporary=true;log(`「${unitName(t)}」獲得瞬息。`)}
   drawCard(P(pi));drawCard(P(pi))},
@@ -5505,7 +5507,7 @@ Object.assign(FULL_SPELL,{
   if(!G.combat&&bf!==null&&bfUnits(bf,opp(owner)).length)await showdown(owner,bf);
   else await flushPendingConquers()},
  unl186:async(pi,opts)=>{const t=await chooseUnit(pi,x=>typeof x.loc==="number","汪洋死域：摧毀戰場上的一名單位",{spell:true});
-  if(t){const m=might(t);const killed=await killUnit(t,"汪洋死域");
+  if(t){const m=might(t);const killed=await killUnit(t,"汪洋死域",{killerPi:pi,bySpell:true});
    if(killed&&m<=3)P(pi)._deathBelowReplay=true;
    else if(!killed)log(`汪洋死域：「${unitName(t)}」未被消滅（死亡被防止或被替代），不可付費再打出。`)}},
  unl190:async()=>{log("柔沉夢謠是反制法術，須在對手法術打出時使用。")},
@@ -5747,7 +5749,7 @@ async function resolveScopedTargets(pi,kind,ids){
   if(P(pi).isAI)targets=[...subsets].sort((a,b)=>b.length-a.length)[0];
   else{const idx=await askP(pi,`<h3>${name}：目標位置／戰力已改變</h3><p>只可結算其中一組仍然合法的原有目標。</p><div class="acts">${subsets.map((a,i)=>`<button onclick="answer(${i})">${esc(locationLabel(pi,locationKey(a[0])))} · ${a.map(u=>esc(unitName(u))).join("、")}</button>`).join("")}</div>`);targets=subsets[idx]||subsets[0]}
  }
- for(const u of targets){if(!unitByUid(u.uid))continue;if(fox)await killUnit(u,"魅火");else if(recall)await moveUnitTo(pi,u,"base",{noShowdown:true});else await dealDamage(u,1,pi,true,{fromSpell:true})}
+ for(const u of targets){if(!unitByUid(u.uid))continue;if(fox)await killUnit(u,"魅火",{killerPi:pi,bySpell:true});else if(recall)await moveUnitTo(pi,u,"base",{noShowdown:true});else await dealDamage(u,1,pi,true,{fromSpell:true})}
 }
 async function prepareScopedSpell(pi,card,opts){
  const p=P(pi),bellows=card.id==="bellows",kind=bellows?"bellows":card.id==="sfd043"?"recall":"foxfire";
@@ -6075,15 +6077,15 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
   if(t){await dealDamage(t,3,pi,true,{fromSpell:true});if(fx.includes("dmgBF3gold"))addGold(pi,1)}
   else if(fx.includes("dmgBF3gold"))log("痛苦代價：無合法目標，不打出出金幣。")}
  else if(fx.includes("dmgBF4draw")){const t=await T(u=>typeof u.loc==="number","對戰場單位造成4點傷害");
-  if(t){await dealDamage(t,4,pi,true);drawCard(p)}
+  if(t){await dealDamage(t,4,pi,true,{fromSpell:true});drawCard(p)}
   else log("虛空探索者：無合法目標，不抽牌。")}
- else if(fx.includes("dmgBF3killDraw")){const t=await T(u=>typeof u.loc==="number","對戰場單位造成3點傷害");if(t){const before=!!unitByUid(t.uid);await dealDamage(t,3,pi,true);if(before&&!unitByUid(t.uid))drawCard(p)}}
- else if(fx.includes("dmgAny5")){const t=await T(u=>true,"對一名單位造成5點傷害");if(t)await dealDamage(t,5,pi,true)}
+ else if(fx.includes("dmgBF3killDraw")){const t=await T(u=>typeof u.loc==="number","對戰場單位造成3點傷害");if(t){const before=!!unitByUid(t.uid);await dealDamage(t,3,pi,true,{fromSpell:true});if(before&&!unitByUid(t.uid))drawCard(p)}}
+ else if(fx.includes("dmgAny5")){const t=await T(u=>true,"對一名單位造成5點傷害");if(t)await dealDamage(t,5,pi,true,{fromSpell:true})}
  else if(fx.includes("getExcited")){const trashBefore=p.trash.length;
   const done=await discardCards(pi,1,"嗨起來！");
   const discarded=done>=1?p.trash[p.trash.length-1]:null;
   const t=await T(u=>typeof u.loc==="number","造成等同棄牌費用的傷害");
-  if(t&&discarded&&p.trash.length>trashBefore)await dealDamage(t,CARDS[discarded].energy,pi,true);
+  if(t&&discarded&&p.trash.length>trashBefore)await dealDamage(t,CARDS[discarded].energy,pi,true,{fromSpell:true});
   else if(!discarded)log("嗨起來！：未棄牌，不造成傷害。")}
  else if(fx.includes("fallingStar"))await resolveMultiHit(pi,2,3,"降世星辰");
  else if(fx.includes("singularity")){const chosen=new Set(),targets=[];
@@ -6104,13 +6106,15 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
   if(t)t.assaultBonus=(t.assaultBonus||0)+amt;if(fx.includes("repeat1"))await maybeRepeat(pi,card,1,0,"any")}
  else if(fx.includes("block")){const t=await T(u=>p.isAI?u.owner===pi:true,"令一名單位具有堅守3與坦克");if(t){t.shieldBonus=(t.shieldBonus||0)+3;t.tempTank=true}}
  else if(fx.includes("killBFdraw2")){const t=await T(u=>typeof u.loc==="number","消滅戰場一名單位");
-  if(t){const owner=t.owner;const killed=await killUnit(t,"袖劍");
+  if(t){const owner=t.owner;const killed=await killUnit(t,"袖劍",{killerPi:pi,bySpell:true});
    if(killed){drawCard(P(owner));drawCard(P(owner))}
    else log(`袖劍：「${unitName(t)}」未被消滅（死亡被防止或被替代），其控制者不抽牌。`)}
   else log("袖劍：無合法目標，無單位被消滅，不抽牌。")}
- else if(fx.includes("killAny")){const t=await T(u=>true,"消滅一名單位");if(t)await killUnit(t,"復仇")}
+ else if(fx.includes("killAny")){const t=await T(u=>true,"消滅一名單位");if(t)await killUnit(t,"復仇",{killerPi:pi,bySpell:true})}
  else if(fx.includes("cull")){for(const q of[pi,opp(pi)]){const t=await chooseUnit(q,u=>u.owner===q,q===pi?"剷除弱者：消滅你一名單位":"AI 消滅自己一名單位");
-   if(t)await killUnit(t,"剷除弱者")}}
+   /* 每位玩家消滅自己單位：只有法術控制者嗰下算「你用法術消滅單位」，
+      對手嗰下唔會觸發任何一方嘅不死鳳凰（Judge FAQ） */
+   if(t)await killUnit(t,"剷除弱者",q===pi?{killerPi:pi,bySpell:true}:{})}}
  else if(fx.includes("challenge")){const a=await chooseUnit(pi,u=>u.owner===pi,"挑戰：選擇友方單位");const b=await chooseUnit(pi,u=>u.owner!==pi,"挑戰：選擇敵方單位");
   if(a&&b){const ma=might(a),mb=might(b);await dealDamage(b,ma,pi,true);await dealDamage(a,mb,opp(pi),true)}}
  else if(fx.includes("dragonRage")){const t=await T(u=>u.owner!==pi&&typeof u.loc==="number","神龍擺尾：移動敵方單位");
@@ -6149,7 +6153,7 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
  else if(fx.includes("meditation")){const ready=p.units.find(u=>u.ready);if(ready&&(p.isAI||await askP(pi,`<h3>冥想</h3><p>休眠「${unitName(ready)}」抽2張？否則抽1張。</p><div class="acts"><button class="primary" onclick="answer(true)">休眠抽2</button><button onclick="answer(false)">抽1</button></div>`))){ready.ready=false;drawCard(p);drawCard(p)}else drawCard(p)}
  else if(fx.includes("findCenter")){drawCard(p);channel(p,1,true)}
  else if(fx.includes("confront")){p.confront=true;drawCard(p);log("本回合打出的單位活躍進場。")}
- else if(fx.includes("flurry")){for(const u of[...allUnits().filter(u=>typeof u.loc==="number")])await dealDamage(u,1,pi,true)}
+ else if(fx.includes("flurry")){for(const u of[...allUnits().filter(u=>typeof u.loc==="number")])await dealDamage(u,1,pi,true,{fromSpell:true})}
  else if(fx.includes("mobilize")){if(channel(p,1,true)===0)drawCard(p);else log("組織動員：休眠導引1張符文。")}
  else if(fx.includes("wallop")){const t=await chooseUnit(pi,u=>u.owner===pi&&!u.ready,"讓友方單位活躍");if(t)await readyUnit(pi,t,true)}
  else if(fx.includes("unyielding")){p.unyielding=true;log("不滅之靈：本回合防止法術/異能傷害。")}
@@ -6734,13 +6738,13 @@ async function playCardFromHandCoreInner(pi,cardId,opts){opts=opts||{};const p=P
   const t=await chooseUnit(pi,u=>u.owner===pi,"殘酷復活：摧毀一名友方單位作額外費用");
   if(!t)return false;
   const tc=CARDS[t.cardId];heedlessCapE=tc?tc.energy:0;heedlessCapP=tc?tc.power:0;
-  if(!await killUnit(t,"殘酷復活額外費用")){
+  if(!await killUnit(t,"殘酷復活額外費用",{killerPi:pi,bySpell:true})){
    log(`殘酷復活：「${unitName(t)}」未被消滅（死亡被防止或被替代），額外費用未付，無法打出。未收其他費用。`);return false}}
  if(cardId==="unl173"){
   if(!canPay(p,energy,power,domain))return false;
   const t=await chooseUnit(pi,u=>u.owner===pi&&isMighty(u),"犧牲：摧毀一名友方威猛單位作額外費用");
   if(!t)return false;
-  if(!await killUnit(t,"犧牲額外費用")){
+  if(!await killUnit(t,"犧牲額外費用",{killerPi:pi,bySpell:true})){
    log(`犧牲：「${unitName(t)}」未被消滅（死亡被防止或被替代），額外費用未付，無法打出。未收其他費用。`);return false}}
  if(cardId==="unl168"){
   const ids=[...new Set(p.trash.filter(id=>CARDS[id]&&CARDS[id].type==="unit"&&CARDS[id].energy<=2&&CARDS[id].power<=1))];
