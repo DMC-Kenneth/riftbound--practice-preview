@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "c761c249109c0a061623a068b83cbad33038e57d349fa8a70cfa6d7163d308e0",
+  "runtime_sha256": "f2b462867175ded2c2066ee5b572c51de0e038bdc338f6037ed28b0426759798",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -41,6 +41,7 @@
     "black-market-broker-face-down-gold-all-paths",
     "chain-control-retained-187.4.c-hook-glasc",
     "repeat-energy-counts-spent-jhin",
-    "immortal-phoenix-spell-kill-attribution-383.2.c.1"
+    "immortal-phoenix-spell-kill-attribution-383.2.c.1",
+    "reveal-duplicate-copies-rest-after-pick"
   ]
 }

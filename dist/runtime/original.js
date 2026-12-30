@@ -4191,6 +4191,8 @@ async function spendBuff(u){if(!u||u.buffs<=0)return false;u.buffs--;
  if(P(u.owner).units.some(x=>x.cardId==="sfd101"))addGold(u.owner,1);
  return true}
 function recycleToBottom(pi,ids){const p=P(pi);ids.forEach(id=>p.mainDeck.unshift(id))}
+/* 揀走一張之後嘅其餘牌：只移除被揀嗰一張，同名重複牌要保留（R-J5HHGQUJ） */
+function restAfterPick(ids,pick){const rest=[...ids];if(pick){const i=rest.indexOf(pick);if(i>=0)rest.splice(i,1)}return rest}
 async function lookTop(pi,n,what){const p=P(pi);
  /* 虛空幼體：展示前先睇頂，可回收 */
  if(p.units.some(u=>u.cardId==="sfd018")&&p.mainDeck.length){
@@ -4241,7 +4243,7 @@ async function revealPlayTop(pi,n,opts){opts=opts||{};const p=P(pi);
  let pick=null;
  if(playable.length&&await askYes(pi,opts.title||"展示打出",`可以打出：${playable.map(id=>CARDS[id].zh).join("、")}。打出其中一張？`,true))
   pick=await chooseCardId(pi,playable,"選擇要打出的牌",true);
- const rest=ids.filter(id=>id!==pick);
+ const rest=restAfterPick(ids,pick);
  rest.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
  if(opts.drawRest)rest.forEach(id=>p.hand.push(id));else recycleToBottom(pi,rest);
  if(rest.length&&!opts.drawRest)await onRecycle(pi);
@@ -4443,7 +4445,7 @@ async function ornnLook(pi){const p=P(pi);const ids=await lookTop(pi,4);log(`鄂
  if(gears.length)pick=await chooseCardId(pi,gears,"鄂爾：可展示並抽取其中一件裝備",true);
  ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
  if(pick)p.hand.push(pick);
- recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length)}
+ recycleToBottom(pi,restAfterPick(ids,pick));await onRecycle(pi,restAfterPick(ids,pick).length)}
 const FULL_SPELL={
  ogn014:async pi=>{const t=await chooseUnit(pi,u=>typeof u.loc==="number","裂天者：對戰場單位造成5傷",{spell:true});if(t)await dealDamage(t,5,pi,true,{fromSpell:true})},
  ogn025:async pi=>{const o=P(opp(pi));const ids=await lookTop(opp(pi),1);
@@ -4461,7 +4463,7 @@ const FULL_SPELL={
   if(units.length&&await askYes(pi,"增援",`看到：${ids.map(id=>CARDS[id].zh).join("、")}。放逐並打出其中一名單位（費用-5）？`))
    pick=await chooseCardId(pi,units,"選擇單位打出",true);
   ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
-  recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length);
+  recycleToBottom(pi,restAfterPick(ids,pick));await onRecycle(pi,restAfterPick(ids,pick).length);
   if(pick){p.banished.push(pick);await playFromZone(pi,pick,{reduction:5,fromZone:"banish"})}},
  ogn069:async pi=>{const t=await chooseUnit(pi,u=>u.owner===pi,"背水一戰：友方單位戰力翻倍並瞬息",{spell:true});
   if(t){await tempMight(pi,t,might(t));t.temporary=true}},
@@ -4486,7 +4488,7 @@ const FULL_SPELL={
    const pick=await chooseCardId(q,ids,"美好未來：選擇1張之後打出（免能量）");
    picks[q]=pick;
    ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
-   recycleToBottom(q,ids.filter(id=>id!==pick));await onRecycle(q,ids.filter(id=>id!==pick).length)}
+   recycleToBottom(q,restAfterPick(ids,pick));await onRecycle(q,restAfterPick(ids,pick).length)}
   for(const q of[opp(pi),pi]){if(picks[q])await playFromZone(q,picks[q],{freeEnergy:true,fromZone:"deck"})}},
  ogn122:async pi=>{P(pi).extraTurns++;P(pi).banished.push("ogn122");log("時間扭曲：本回合後再行一回合，此牌放逐。")},
  ogn123:async pi=>{P(pi).units.forEach(u=>u.ready=false);
@@ -4621,7 +4623,7 @@ const FULL_SPELL={
   if(ids.length){const pick=await chooseCardId(pi,ids,"精準射擊：抽1張，另一張回收");
    ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
    if(pick)p.hand.push(pick);
-   recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length)}
+   recycleToBottom(pi,restAfterPick(ids,pick));await onRecycle(pi,restAfterPick(ids,pick).length)}
   const[,repPw]=ezOptionalCost(pi,0,1);
   if(canPay(p,0,repPw,"Chaos")&&await askYes(pi,"精準射擊重複",repPw?"付渾沌符能重複？":"免費重複（伊澤瑞爾減費）？",false)){await pay(p,0,repPw,"Chaos");await FULL_SPELL.sfd122(pi)}},
  sfd129:async pi=>{const t=await chooseUnit(pi,u=>u.owner!==pi,"誘惑：移動敵方單位",{spell:true});if(!t)return;
@@ -4948,7 +4950,7 @@ async function moveTriggers(pi,units,dest,from){const p=P(pi);
    if(units.length)pick=await chooseCardId(pi,units,"峽谷先鋒：可展示並抽取其中一名單位",true);
    ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
    if(pick)p.hand.push(pick);
-   recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length)}
+   recycleToBottom(pi,restAfterPick(ids,pick));await onRecycle(pi,restAfterPick(ids,pick).length)}
   for(const g of p.gear.filter(g=>g.attached===u.uid&&g.cardId==="sfd153"))
    spawnToken(pi,"recruit",dest);
  }
@@ -5163,7 +5165,7 @@ const FULL_ACT={
    let pick=null;
    if(units.length)pick=await chooseCardId(pi,units,"可放逐並打出單位（免費用）",true);
    ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
-   recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length);
+   recycleToBottom(pi,restAfterPick(ids,pick));await onRecycle(pi,restAfterPick(ids,pick).length);
    if(pick){p.banished.push(pick);await playFromZone(pi,pick,{freeEnergy:true,freePower:true,fromZone:"banish"})}}},
  sfd019:{label:"1能量狂怒符能+回收單位+休眠：機甲衍生物",can:(pi,g)=>g.ready&&canPay(P(pi),1,1,"Fury")&&P(pi).trash.some(id=>CARDS[id]&&CARDS[id].type==="unit"),
   run:async pi=>{await pay(P(pi),1,1,"Fury");const p=P(pi);
@@ -5234,7 +5236,7 @@ async function ivernLook(pi,self){const p=P(pi);const ids=await lookTop(pi,3);
  if(pick){p.hand.push(pick);log(`展示並抽取「${CARDS[pick].zh}」。`);
   if(isAnimalCard(CARDS[pick])){const t=await chooseUnit(pi,x=>x.owner===pi,"埃爾文：給予一名友方單位增益");
    if(t)await buffUnit(t)}}
- recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length)}
+ recycleToBottom(pi,restAfterPick(ids,pick));await onRecycle(pi,restAfterPick(ids,pick).length)}
 async function chooseBFIdx(pi,title,filter){const idxs=[0,1,2].filter(i=>G.bfs[i]&&(!filter||filter(i)));
  if(!idxs.length)return null;
  if(P(pi).isAI)return idxs.sort((a,b)=>bfUnits(b,opp(pi)).length-bfUnits(a,opp(pi)).length)[0];
@@ -5258,7 +5260,7 @@ Object.assign(FULL_PLAY,{
   if(spells.length)pick=await chooseCardId(pi,spells,"命運編織者：可展示並抽取費用≥4法術",true);
   ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
   if(pick)p.hand.push(pick);
-  recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length)},
+  recycleToBottom(pi,restAfterPick(ids,pick));await onRecycle(pi,restAfterPick(ids,pick).length)},
  unl071:async(pi,u)=>{for(const t of P(pi).units.filter(x=>x.loc===u.loc&&x.uid!==u.uid))t.shieldBonus=(t.shieldBonus||0)+1;
   log("環刃舞者：你在此處的其他單位本回合獲得堅守。")},
  unl078:async pi=>{spawnToken(pi,"sprite","base",true)},
@@ -5348,7 +5350,7 @@ Object.assign(FULL_SPELL,{
    if(units.length)pick=await chooseCardId(pi,units,"雙重麻煩：可展示並抽取其中一名單位",true);
    ids.forEach(id=>{const i=p.mainDeck.lastIndexOf(id);if(i>=0)p.mainDeck.splice(i,1)});
    if(pick)p.hand.push(pick);
-   recycleToBottom(pi,ids.filter(id=>id!==pick));await onRecycle(pi,ids.filter(id=>id!==pick).length);
+   recycleToBottom(pi,restAfterPick(ids,pick));await onRecycle(pi,restAfterPick(ids,pick).length);
    again=await repeatAsk(pi,2,0,"any","雙重麻煩・重複")}},
  unl038:async pi=>{const t=await chooseUnit(pi,x=>x.owner!==pi,"升龍踢：移動一名敵方單位",{spell:true});
   if(t){const dests=["base",...bfIdxs()].filter(d=>d!==t.loc);
@@ -6132,7 +6134,7 @@ async function resolveSpellCore(pi,card,opts){opts=opts||{};const p=P(pi),fx=car
    await askP(pi,`<h3>卡牌騙術</h3><p>選擇1張入手，其餘回收</p><div class="acts">${top.map(id=>`<button onclick="answer('${id}')">${CARDS[id].zh}</button>`).join("")}</div>`);
   top.forEach(id=>p.mainDeck.splice(p.mainDeck.lastIndexOf(id),1));
   if(pick){p.hand.push(pick);log(`卡牌騙術：入手「${CARDS[pick].zh}」。`)}
-  const rec=top.filter(id=>id!==pick);rec.forEach(id=>p.mainDeck.unshift(id));await onRecycle(pi,rec.length)}}
+  const rec=restAfterPick(top,pick);rec.forEach(id=>p.mainDeck.unshift(id));await onRecycle(pi,rec.length)}}
  else if(fx.includes("draw2")){drawCard(p);drawCard(p)}
  else if(fx.includes("spriteTokenSpell")){
   const locs=["base",...bfIdxs().filter(i=>G.bfs[i].controller===pi)];
@@ -7301,7 +7303,7 @@ async function takeTurn(pi){const game=G;const p=P(pi);G.phase="start";p.turnsTa
    revealed.push(id);p.mainDeck.pop();
    if(CARDS[id].type==="unit")break}
   const unitId=revealed.find(id=>CARDS[id].type==="unit");
-  const rest=revealed.filter(id=>id!==unitId);
+  const rest=restAfterPick(revealed,unitId);
   recycleToBottom(pi,rest);if(rest.length)await onRecycle(pi);
   if(unitId){log(`炫目極光展示並打出「${CARDS[unitId].zh}」。`);
    await playFromZone(pi,unitId,{freeEnergy:true,freePower:true,fromZone:"deck"})}}
