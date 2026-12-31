@@ -727,7 +727,7 @@ const RAW=[
 ["unl182", "華麗謝幕", "Curtain Call", "Fury,Mind", "spell", 4, 0, 0, "", "重複 — 支付1能量/支付任意符能/支付1能量和任意符能（你可以選擇支付各額外費用一次，以重複多次此法術效果。） 從以下中選擇一個未選過的效果 — - 抽一張牌。 - 對戰場上的一名單位造成2點傷害。 - 對基地中的一名單位造成3點傷害。 - 讓戰場上的一名單位在本回合內戰力-4。", "signature,curtainCall", "Jhin", "UNL", "史詩", "UNL-182", 0, 0],
 ["unl184", "血性獵殺", "Thrill of the Hunt", "Fury,Body", "spell", 2, 1, 0, "reaction", "反應（可在任意時機打出，甚至先於其他法術和技能的結算。） 放逐一名友方單位，然後讓其擁有者將其打出到任意一處戰場，無視其費用。", "signature,thrillHunt", "Rengar", "UNL", "史詩", "UNL-184", 0, 0],
 ["unl186", "汪洋死域", "Death from Below", "Fury,Chaos", "spell", 4, 1, 0, "", "摧毀戰場上的一名單位。然後，如果該單位不高於3戰力，則進行一次：你可以選擇支付任意符能，以此將此牌從棄牌區中打出。", "signature,deathBelow", "Pyke", "UNL", "史詩", "UNL-186", 0, 0],
-["unl188", "海克斯科技護手", "Hextech Gauntlets", "Fury,Order", "gear", 3, 0, 0, "", "裝備3能量任意符能。此技能的能量費用減少你所選單位的戰力。（支付此費用：將此牌貼附到你控制的一名單位上。）", "signature,hexGauntlets", "Vi,Equipment", "UNL", "史詩", "UNL-188", 3, 0],
+["unl188", "海克斯科技護手", "Hextech Gauntlets", "Fury,Order", "gear", 3, 0, 0, "", "裝備3能量任意符能。此技能的能量費用減少你所選單位的戰力。（支付此費用：將此牌貼附到你控制的一名單位上。）當我征服時，如果你分配了3點或以上過量傷害，抽1張牌。", "signature,hexGauntlets", "Vi,Equipment", "UNL", "史詩", "UNL-188", 3, 0],
 ["unl190", "柔沉夢謠", "Lilting Lullaby", "Calm,Mind", "spell", 2, 2, 0, "reaction", "反應（可在任意時機打出，甚至先於其他法術和技能的結算。） 無效化一個法術。其控制者在本回合內無法打出法術。", "signature,liltingLullaby,counterAny", "Lillia", "UNL", "史詩", "UNL-190", 0, 0],
 ["unl192", "先聲奪人", "Alpha Strike", "Calm,Body", "spell", 3, 1, 0, "action", "行動（可在你的回合或法術對決中打出。） 選擇一名友方單位。該單位對戰場上的敵方單位合計造成等同於其戰力的傷害，可在多名敵方單位之間分攤。每有一名單位因此被摧毀，則進行一次：獲得1經驗。", "signature,alphaStrike", "Master Yi", "UNL", "史詩", "UNL-192", 0, 0],
 ["unl194", "黑影", "Shadow", "Calm,Chaos", "unit", 3, 0, 3, "", "如果你將我打出至一處戰場，則我以活躍狀態進場。 行動— 支付1能量和任意符能，休眠：暈眩一名進攻此處的敵方單位。（使其在本回合內無法造成戰鬥傷害。）", "signature,shadowUnit", "Vex,暗影島", "UNL", "史詩", "UNL-194", 0, 0],
@@ -4849,6 +4849,7 @@ async function equipConqHold(pi,u,g,kind){const p=P(pi);
   if(g.cardId==="sfd124"){await discardCards(pi,1,"多蘭之戒");drawCard(p)}
   if(g.cardId==="sfd134")addGold(pi,1);
   if(g.cardId==="sfd108")await buffUnit(u);
+  if(g.cardId==="unl188"&&excessAt(pi,u.loc)>=3){log("「海克斯科技護手」：征服時分配了3點或以上過量傷害，抽1張牌。");drawCard(p)}
  }else{
   if(g.cardId==="sfd086")addGold(pi,2);
   if(g.cardId==="sfd115")gainPoint(pi,"三相之力據守");
@@ -6873,6 +6874,21 @@ async function legendAbility(pi){const p=P(pi),lid=p.legend.id;
  if(!p.legendReady)return false;
  const done=async()=>{await flushPendingTriggers();render();await playCutscene({kind:"legend",kindLabel:"傳奇異能",title:p.legend.zh,
   subtitle:(whoOf(p))+"發動傳奇異能",left:[csLegendFig(pi)],right:[],duration:1800,result:p.legend.style});return true};
+ /* 毛絨熔爐 Forge of the Fluff (SFD-208)：控制時友方傳奇有「休眠：附加裝備」。
+    必須同傳奇本身異能並存俾玩家揀，唔可以俾本身異能擋住；取消選擇唔休眠。 */
+ const forgeReady=()=>bfIdxs().some(i=>G.bfs[i].id==="sfdbf208"&&G.bfs[i].controller===pi)
+  &&p.gear.some(g=>isEquipment(CARDS[g.cardId]))&&p.units.length>0;
+ const forgeAttach=async()=>{if(!forgeReady())return false;
+  const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"毛絨熔爐：選擇要附加的裝備（取消則不休眠傳奇）");
+  if(!x)return false;
+  const t=await chooseUnit(pi,u=>u.owner===pi,"毛絨熔爐：附加到友方單位（取消則不休眠傳奇）");
+  if(!t)return false;
+  p.legendReady=false;await attachGear(pi,x.g,t,true);
+  log("「毛絨熔爐」：休眠傳奇，將裝備附加到友方單位。");return done()};
+ if(forgeReady()&&LEGEND_ACTIVE.includes(lid)&&!p.isAI){
+  const pick=await askP(pi,`<h3>傳奇異能</h3><p>你控制「毛絨熔爐」，傳奇同時有本身異能同「休眠：附加1件裝備到友方單位」。用邊個？</p><div class="acts"><button class="primary" onclick="answer('own')">傳奇本身異能</button><button onclick="answer('forge')">毛絨熔爐：附加裝備</button><button onclick="answer(null)">取消</button></div>`);
+  if(pick===null||pick===undefined)return false;
+  if(pick==="forge")return forgeAttach()}
  if(lid==="viktor"&&canPay(p,1,0,"any")){await pay(p,1,0,"any");p.legendReady=false;spawnToken(pi,"recruit","base");return done()}
  if(lid==="lee"&&canPay(p,1,0,"any")&&p.units.length){
   const t=await chooseUnit(pi,u=>u.owner===pi,"李星傳奇：增益友方單位");if(!t)return false;
@@ -6900,10 +6916,12 @@ async function legendAbility(pi){const p=P(pi),lid=p.legend.id;
   if(!gs.length||!p.units.length)return false;
   const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"賈克斯傳奇：選擇裝備裝備到單位");
   if(!x)return false;
-  if(!x.g.attached){if(!canPay(p,1,0,"any"))return false;await pay(p,1,0,"any")}
+  if(!x.g.attached&&!canPay(p,1,0,"any"))return false;
+  const t=await chooseUnit(pi,u=>u.owner===pi,"賈克斯傳奇：裝備到友方單位（取消則不休眠傳奇）");
+  if(!t)return false;
+  if(!x.g.attached)await pay(p,1,0,"any");
   p.legendReady=false;
-  const t=await chooseUnit(pi,u=>u.owner===pi,"賈克斯傳奇：裝備到友方單位");
-  if(t)await attachGear(pi,x.g,t,true);return done()}
+  await attachGear(pi,x.g,t,true);return done()}
  if(lid==="azir"){if(!p.playedEquipmentThisTurn){log("阿祈爾傳奇需要本回合已打裝備。");return false}
   if(!canPay(p,1,0,"any"))return false;
   await pay(p,1,0,"any");p.legendReady=false;spawnToken(pi,"sand","base");return done()}
@@ -6936,12 +6954,7 @@ async function legendAbility(pi){const p=P(pi),lid=p.legend.id;
   if(!t)return false;p.xp-=2;p.legendReady=false;await moveUnitTo(pi,t,"base",{noShowdown:true});return done()}
  if(lid==="poppy"){if(p.xp<3){log("波比傳奇需要3經驗。");return false}
   p.xp-=3;p.legendReady=false;drawCard(p);return done()}
- if([0,1].some(i=>G.bfs[i].id==="sfdbf208"&&G.bfs[i].controller===pi)){
-  const gs=p.gear.filter(g=>isEquipment(CARDS[g.cardId]));
-  if(gs.length&&p.units.length){p.legendReady=false;
-   const x=await chooseGear(pi,(g,q)=>q===pi&&isEquipment(CARDS[g.cardId]),"毛絨熔爐：休眠傳奇裝備裝備");
-   if(x){const t=await chooseUnit(pi,u=>u.owner===pi,"毛絨熔爐：裝備到友方單位");
-    if(t)await attachGear(pi,x.g,t,true);return done()}}}
+ if(forgeReady())return forgeAttach();
  return false}
 /* ===== 回合流程 ===== */
 window._mull=new Set();

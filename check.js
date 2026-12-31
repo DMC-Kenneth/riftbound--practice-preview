@@ -116,5 +116,11 @@ require('./scripts/check-riposte.cjs')
 require('./scripts/check-ai-assign.cjs')
 require('./scripts/check-azir-weaponmaster.cjs')
 require('./scripts/check-optional-choices.cjs')
+require('./scripts/check-editor-keyboard.cjs')
+
+require('./scripts/check-broker.cjs')
+require('./scripts/check-chain-control-repeat.cjs')
 require('./scripts/check-phoenix-spell-kill.cjs')
 require('./scripts/check-reveal-duplicates.cjs')
+
+require('./scripts/check-forge-gauntlets-move.cjs')

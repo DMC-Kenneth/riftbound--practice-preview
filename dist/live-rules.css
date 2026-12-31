@@ -92,7 +92,6 @@ body.match.portrait-match #arena{top:calc(var(--ptop) + 28px);bottom:calc(var(--
 @keyframes runeFlare{0%,6%{opacity:0;transform:translateY(40%) scale(.5)}23%{opacity:1;transform:translateY(0) scale(1.05)}52%{opacity:.7;transform:translateY(-28%) scale(1.25)}100%{opacity:0;transform:translateY(-70%) scale(.5)}}
 @keyframes runeEmber{0%,10%{opacity:0;transform:rotate(var(--angle)) translateX(0)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateX(26px) translateY(-12px) scale(.3)}}
 @keyframes runeRecycle{0%,45%{opacity:1}100%{opacity:0;transform:translateY(-20px) scale(.35)}}
-@media(prefers-reduced-motion:reduce){.burn-core,.burn-flame,.burn-spark,.rune-burn.recycle{animation-duration:.1s}.burn-spark{display:none}}
 /* Season art changes only with the selected cumulative format. */
 #root[data-set="2"]{--lobby-art:url(art/season-spirit.webp)}
 #root[data-set="3"]{--lobby-art:url(art/season-unleashed.webp)}
@@ -117,7 +116,6 @@ img.art-unavailable{background:#0b1d32;border:1px solid #c8a76a;color:#f5ddb3;fo
 .opening-footer{align-self:end;display:grid;gap:10px;justify-items:center;padding:0 5px;color:#d4dbe1;text-align:center}.opening-footer small{font-size:12px}.opening-confirm{width:min(77vw,285px);min-height:49px;font-size:17px;font-weight:800;box-shadow:0 0 24px #d8b86e35}.opening-confirm:disabled{opacity:.75}
 .opening-hand.returning{background:transparent;transition:background .3s}.opening-hand.returning .opening-head,.opening-hand.returning .opening-footer{opacity:0;transition:opacity .2s}.opening-hand.returning .opening-card img{transform:none}
 @media (orientation:landscape){.opening-hand{padding-top:8px;padding-bottom:8px;gap:3px}.opening-head{padding:6px 10px;gap:3px}.opening-heading h2{font-size:17px}.opening-head p{font-size:11px;line-height:1.25}.opening-order{font-size:11px}.opening-card{width:min(18vw,34vh,155px);margin:0 -2px!important}.opening-fan{padding-bottom:5px}.opening-footer{gap:4px}.opening-footer small{font-size:11px}.opening-confirm{min-height:40px;font-size:15px}}
-@media (prefers-reduced-motion:reduce){.opening-card img,.opening-card span{transition:none}}
 
 /* One viewport and one centre line, including inside the iOS preview webview.
    Size the fixed battle surface from its containing viewport instead of
@@ -199,3 +197,5 @@ body.match.portrait-match #hud .feed span{
 #pieces .unit-def,#pieces .unit-atk{font:700 10px/1.1 sans-serif;padding:2px;border-radius:4px;font-style:normal;white-space:nowrap}
 #pieces .unit-def{background:#1e3a5f;color:#bdefff;border:1px solid #7ddcff88}
 #pieces .unit-atk{background:#5f2a1e;color:#ffd9b8;border:1px solid #ffb87888}
+/* 移動選取：目的地 spot 蓋住成個戰場／基地，唔俾自己單位浮上面就加選唔到另一處單位（混合來源移動 144.3） */
+#pieces.move-choosing .piece[data-owner="0"][data-uid]{z-index:9}

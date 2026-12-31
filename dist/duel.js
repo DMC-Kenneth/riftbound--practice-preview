@@ -106,7 +106,7 @@ function startBattle(opts=null){
  remembered.delete(pieces);remembered.delete(hud);
  window.royalAudio?.battle(true);cueTimers.clear();cancelOpeningHand();resetRuneBurns();++seq;frame?.remove();frame=null;game=previous=null;selected=-1;starting=true;closeSheet();lobby.hidden=true;document.body.classList.add('match');battle.hidden=false;lastSize='';resize();init3D();
  pieces.innerHTML='';hud.innerHTML='<div class="engine-loading"><b>'+tr('準備戰場','Preparing arena')+'</b><small>'+(opts?.online?tr('連線對戰載入中','Loading online duel'):tr('載入原版規則及 AI','Loading original rules and AI'))+'</small></div><div class="loading-exit">'+btn(tr('返回','Back'),'leave()')+'</div>';
- let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='runtime/index.html?rev=v20f';battle.append(f);
+ let f=document.createElement('iframe');f.className='ruleframe';f.title=tr('規則引擎選擇視窗','Rules engine decisions');f.setAttribute('aria-hidden','true');frame=f;f.src='https://dmc-kenneth.github.io/riftbound--practice-preview/dist/runtime/index.html?rev=v20f-fix1';battle.append(f);
  const token=seq;setTimeout(()=>{if(seq===token&&starting)notify(tr('載入需時，請稍候或返回重試','Loading is taking longer; wait or retry'))},12000);
 }
 function leave(){
@@ -269,7 +269,11 @@ function paint(){
  const spots=choices.filter((o,i)=>choices.findIndex(x=>x.loc===o.loc)===i);
  board+=spots.map(o=>`<button class="spot" data-drop="${o.loc}" style="${at(area(o.loc))}" onclick="dropAt('${o.loc}')"><span>${escapeText(choiceLabel(o))}</span></button>`).join('');
  if(!spots.length&&g.selection.length&&g.canAct)board+=g.move.filter(loc=>!guard||guard.allow('move',loc)).map(loc=>`<button class="spot" data-move="${loc}" style="${at(area(loc))}" onclick="moveAt('${loc}')"><span>${tr('移動到','Move to ')}${loc==='base'?tr('基地','Base'):escapeText(title(g.fields[loc].id))}</span></button>`).join('');
- pieces.classList.toggle('choosing',spots.length>0||g.selection.length>0);if(updateMarkup(pieces,board))layoutPieces();
+ pieces.classList.toggle('choosing',spots.length>0||g.selection.length>0);
+ /* 移動選取時目的地 spot 蓋住成個戰場／基地，會擋住撳另一處單位加選（混合來源移動 144.3）；
+    俾自己單位浮喺 spot 上面，撳單位=加選／取消，撳空位先係移動。 */
+ pieces.classList.toggle('move-choosing',!spots.length&&g.selection.length>0&&!!g.canAct);
+ if(updateMarkup(pieces,board))layoutPieces();
  const oppName=battleOpts?.online?escapeText(battleOpts.online.oppName||tr('對手','Opponent')):'AI';const who=(i,pi)=>`<button class="who" style="color:var(${pi?'--red':'--t'})" onclick="zoom('l-${g.players[pi].legend}')">${picture(i)}<span>${pi?oppName:escapeText(username)} · ${escapeText(nameOf(i))}<b>${g.players[pi].score} / ${g.victory}</b></span></button>`;
  const count=p.hand.length;
  const fan=p.hand.map((c,i)=>{let off=i-(count-1)/2;return `<button class="${i===selected?'picked ':''}${c.choices.length?'legal':''}" data-i="${i}" aria-label="${escapeText(title(c.id))}, ${c.cost} ${tr('能量','energy')}" style="--a:${off*2.7}deg;--dy:${Math.abs(off)*.36}cqh;--gap:min(-.35cqw,calc((54cqw - min(13.46cqh,7.88cqw) * ${count}) / ${Math.max(1,count-1)}));--pgap:min(-3px,calc((90cqw - var(--hand-h) * .716 * ${count}) / ${Math.max(1,count-1)}))">${img(c.id)}</button>`}).join('');

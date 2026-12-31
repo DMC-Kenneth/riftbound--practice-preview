@@ -7,15 +7,15 @@ const index=read('index.html'),duel=read('dist/duel.js'),app=read('dist/app.js')
  correct=read('dist/correct.js'),css=read('dist/correct.css');
 
 // 接線：index 載入 correct.js/css，HUD ⚑ 掣＋對戰選單＋設定匯出入口
-assert(index.includes('correct.js?rev=appeal1')&&index.includes('correct.css?rev=appeal1'),'index loads correction mode');
-assert(duel.includes("btn('⚑','correctOpen()'"),'HUD flag button opens correction mode');
+assert(index.includes('correct.js?rev=v20a')&&index.includes('correct.css?rev=appeal1'),'index loads correction mode');
+assert(duel.includes("btn(glyph('flag'),'correctOpen()'"),'HUD flag button opens correction mode');
 assert(duel.includes('半自動糾正（標記判錯/改局面）'),'duel menu entry');
-assert(app.includes('corrReportsSheet()')&&app.includes('我提交過嘅報告'),'settings reports entry');
-assert(runtimeIndex.includes('bridge.js?rev=undofix1')&&duel.includes("runtime/index.html?rev=correct1"),'bridge cache rev bumped');
+assert(app.includes('corrReportsSheet()')&&app.includes('我提交的報告'),'settings reports entry');
+assert(runtimeIndex.includes('bridge.js?rev=v20e')&&duel.includes("runtime/index.html?rev=v20f-fix1"),'bridge cache rev bumped');
 
 // bridge 修正入口：guard（連線/教學/結算/非主階段）＋全部操作種類
 assert(bridge.includes('correct(op){'),'bridge exposes correct()');
-for(const guard of ['連線模式只記錄糾正','教學模式只記錄糾正','結算/對決進行中','要等你主階段'])
+for(const guard of ['連線模式只記錄糾正','教學模式只記錄糾正','正在結算或進行對決','僅可在己方主階段'])
  assert(bridge.includes(guard),'guard: '+guard);
 for(const kind of ['damage','buff','ready','stun','move','kill','bounce','score','draw','discard',
  'energy','xp','gold','runeReady','runeExhaust','channel','recycleRune','legendReady','revive','trashToHand'])
