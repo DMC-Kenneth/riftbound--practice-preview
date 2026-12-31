@@ -1,7 +1,7 @@
 {
   "commit": "755e071",
   "upstream_sha256": "97d3fc887bd60e54e903e87b898ba76b89f93eef058e015ad93006c318de353e",
-  "runtime_sha256": "35f1528314136bd6682a0ade1d3a42babc0f930ae36bae80f11330ae1cc53f5a",
+  "runtime_sha256": "50cb5a77e7c422aab6aaa5aa637636e9f3135b18d042db272ec9c0acd9a899c7",
   "patches": [
     "uncontested-showdown-focus-344.2",
     "unoccupied-battlefield-control-187.4.c-323.6",
@@ -43,6 +43,7 @@
     "repeat-energy-counts-spent-jhin",
     "immortal-phoenix-spell-kill-attribution-383.2.c.1",
     "reveal-duplicate-copies-rest-after-pick",
-    "forge-of-the-fluff-legend-choice-hextech-gauntlets-conquer-draw-mixed-move-spot"
+    "forge-of-the-fluff-legend-choice-hextech-gauntlets-conquer-draw-mixed-move-spot",
+    "champion-zone-ambush-reaction-showdown-108.3.d-822.1.b"
   ]
 }

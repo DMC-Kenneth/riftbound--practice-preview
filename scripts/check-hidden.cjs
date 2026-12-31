@@ -14,7 +14,7 @@ const code=[
  section('async function aiShowdown(','/* ===== 牌組驗證'),
 ].join('\n');
 function setup(){
- const players=[0,1].map(i=>({units:[],hidden:{},hiddenSince:{},trash:[],hand:[],isAI:i===1,score:0}));
+ const players=[0,1].map(i=>({units:[],hidden:{},hiddenSince:{},trash:[],hand:[],isAI:i===1,score:0,playedThisTurn:0}));
  const G={bfs:[{id:'arena',controller:0},{id:'arena2',controller:null}],turn:0,turnNo:2,first:0,over:false,focus:null,combat:{bf:0,attacker:1}};
  const P=i=>players[i],opp=i=>1-i;
  const bfUnits=(b,i)=>P(i).units.filter(u=>u.loc===b);
@@ -28,9 +28,9 @@ function setup(){
   whoOf:p=>p.isAI?'AI':'你',esc:x=>String(x),cardImg:()=>'',cardCost:()=>0,
   unitsAtLocation:b=>players.flatMap(p=>p.units).filter(u=>u.loc===b),
   protectedFromChoice:()=>false,might:u=>u.might||1,
-  playableInShowdown:()=>[],bfMight:(b,i)=>bfUnits(b,i).reduce((t,u)=>t+(u.might||1),0),reactionTargetOk:()=>true,
+  playableInShowdown:()=>[],championInShowdown:()=>null,playChampionInShowdown:async()=>false,bfMight:(b,i)=>bfUnits(b,i).reduce((t,u)=>t+(u.might||1),0),reactionTargetOk:()=>true,
   askP:async(pi,html)=>{prompts.push(html);return answerChoice},
-  playHidden:async(pi,bf,id)=>{flipped.push([pi,bf,id])},
+  playHidden:async(pi,bf,id)=>{flipped.push([pi,bf,id]);players[pi].playedThisTurn++;return true},
   playCardFromHand:async()=>true,log(){},render(){},
   difficulty:'normal',tutorial:undefined,
   setAnswer:v=>{answerChoice=v}};
@@ -76,6 +76,8 @@ function setup(){
 })().catch(e=>{console.error(e);process.exitCode=1});
 // Long-press enlarge wiring (mulligan + runtime pick screens)
 const mull=fs.readFileSync('dist/mulligan.js','utf8'),bridge=fs.readFileSync('dist/runtime/bridge.js','utf8');
-assert(mull.includes('hold-zoom')&&mull.includes('holdFired'),'mulligan hold-to-enlarge');
+const scene=fs.readFileSync('native-ui/interface.gd','utf8');
+assert(scene.includes('special.preview=state.cards')&&scene.includes('clock-press_time>.385')&&scene.includes('show_preview()'),'Godot hold-to-enlarge');
+assert(mull.includes('picks.length>2')&&mull.includes('new Set(picks).size')&&mull.includes('o.stage!=='),'opening validation');
 assert(bridge.includes('hold-zoom')&&bridge.includes('.pickcard')&&bridge.includes('.prep-card'),'runtime pick screens hold-to-enlarge');
 console.log('PASS hold-to-enlarge wiring: mulligan/sideboard/target/showdown picks');

@@ -6252,6 +6252,23 @@ if(!(c.timing.includes("action")||c.timing.includes("reaction")))return false;
 if(c.fx.some(f=>f.startsWith("counter"))||c.fx.includes("riposte"))return false;
 if(c.type==="spell"&&!reactionTargetOk(pi,id))return false;
 return canAffordCard(p,c)})}
+/* 指定英雄由英雄區打出如同由手牌打出（Core Rules 108.3.d／822.1.b）：
+   有伏擊／反應嘅英雄喺法術對決持有焦點時一樣可以打出，
+   唔可以因為佢唔喺手牌就冇呢個選項（R-MS8EW47K：菲艾・和平衛士）。 */
+function championInShowdown(pi){const p=P(pi),id=p.championZone;
+if(!id||!G.combat)return null;const c=CARDS[id];
+if(!c||c.type!=="unit"||!canAffordCard(p,c))return null;
+if(c.fx.includes("ambush")){
+ if(id==="unl120")return bfUnits(G.combat.bf,opp(pi)).length?id:null;
+ return bfUnits(G.combat.bf,pi).length?id:null}
+if(c.fx.includes("reactionUnit"))return id;
+return null}
+async function playChampionInShowdown(pi,bf){const p=P(pi),id=championInShowdown(pi);
+if(!id)return false;
+p.hand.push(id);p.championZone=null;
+const ok=await playCardFromHand(pi,id,{loc:bf,showdownBF:bf,fromZone:"champion"});
+if(!ok&&P(pi).hand.includes(id)){P(pi).hand.splice(P(pi).hand.indexOf(id),1);P(pi).championZone=id}
+return ok}
 function tutFocusHint(){
  const id=tutLevel().id;
  if(id==="showdown"&&!P(0).trash.includes("enGarde"))return "請先打出「準備應戰」，選擇御水者作為目標。";
@@ -6269,21 +6286,26 @@ if(p.isAI)return aiShowdown(pi,bf);
    之後要用 P(pi) 拎新物件，唔好用還原前嘅 p（playedThisTurn 已被舊物件加過）。 */
 while(true){
 p=P(pi);
-const cards=playableInShowdown(pi);const hidden=flippableHidden(pi);
+const cards=playableInShowdown(pi);const hidden=flippableHidden(pi);const champ=championInShowdown(pi);
 const myT=bfMight(bf,pi),foeT=bfMight(bf,opp(pi));
 const endLabel=bfUnits(bf,0).length&&bfUnits(bf,1).length?"結算戰鬥":"結算戰場";
 const coach=tutorial&&pi===0?tutFocusHint():null;
 const choice=await askP(pi,`<div class="focusprompt">
 <div class="fp-head"><span class="fp-who">你持有焦點</span><h3>法術對決 — ${BFS[G.bfs[bf].id].zh}</h3></div>
 <div class="sdtotals"><span class="sdchip me${myT>foeT?" win":""}">你總戰力<b>${myT}</b></span><span class="sdvs">VS</span><span class="sdchip foe${foeT>myT?" win":""}">${whoOf(P(opp(pi)))}總戰力<b>${foeT}</b></span></div>
-<p class="mut" style="line-height:1.65">${coach||((cards.length||hidden.length?"選擇一張牌打出，或傳遞焦點。":"目前沒有可打出的牌，請傳遞焦點。")+(passes?"對方已傳遞焦點。再次傳遞便會結束對決並"+endLabel+"。":"雙方連續傳遞焦點後，對決結束。"))}</p>
-${cards.length||hidden.length?`<div class="pickgrid">${cards.map(id=>`<button class="pickcard targetcard" onclick="answer('${id}')"><img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}"><span class="plabel">${esc(CARDS[id].zh)}・${cardCost(p,CARDS[id])}費</span></button>`).join("")}
+<p class="mut" style="line-height:1.65">${coach||((cards.length||hidden.length||champ?"選擇一張牌打出，或傳遞焦點。":"目前沒有可打出的牌，請傳遞焦點。")+(passes?"對方已傳遞焦點。再次傳遞便會結束對決並"+endLabel+"。":"雙方連續傳遞焦點後，對決結束。"))}</p>
+${cards.length||hidden.length||champ?`<div class="pickgrid">${champ?`<button class="pickcard targetcard" onclick="answer('champion:${champ}')"><img src="${cardImg(CARDS[champ])}" alt="${esc(CARDS[champ].zh)}"><span class="plabel">英雄區${CARDS[champ].fx.includes("ambush")?"伏擊":"反應"}打出「${esc(CARDS[champ].zh)}」・${cardCost(p,CARDS[champ])}費</span></button>`:""}${cards.map(id=>`<button class="pickcard targetcard" onclick="answer('${id}')"><img src="${cardImg(CARDS[id])}" alt="${esc(CARDS[id].zh)}"><span class="plabel">${esc(CARDS[id].zh)}・${cardCost(p,CARDS[id])}費</span></button>`).join("")}
 ${hidden.map(h=>`<button class="pickcard targetcard" onclick="answer('hidden:${h.bf}:${h.id}')"><img src="${cardImg(CARDS[h.id])}" alt="暗藏牌"><span class="plabel">翻開暗藏「${esc(CARDS[h.id].zh)}」<br>${BFS[G.bfs[h.bf].id].zh}・免費</span></button>`).join("")}</div>`:""}
 <div class="acts"><button class="gold passfocus" onclick="answer('pass')">傳遞焦點${passes?"（結束對決・"+endLabel+"）":"給"+whoOf(P(opp(pi)))}</button></div></div>`);
 if(!choice||choice==="pass")return false;
 if(String(choice).startsWith("hidden:")){const[,b,id]=String(choice).split(":");
  const beforeH=P(pi).playedThisTurn;const okH=await playHidden(pi,Number(b),id);
  if(okH!==false&&P(pi).playedThisTurn>beforeH)return true;
+ continue}
+if(String(choice).startsWith("champion:")){
+ const beforeC=P(pi).playedThisTurn;
+ const okC=await playChampionInShowdown(pi,bf);
+ if(okC||P(pi).playedThisTurn>beforeC)return true;
  continue}
 if(!cards.includes(choice))continue;
 const before=P(pi).playedThisTurn;
@@ -7683,6 +7705,9 @@ async function aiShowdown(pi,bf){const p=P(pi);
  const ambush=cards.find(id=>CARDS[id].fx.includes("ambush"));
  if(ambush&&theirs.length&&myTotal<=theirTotal){
   const before=p.playedThisTurn;return !!(await playCardFromHand(pi,ambush,{loc:bf,showdownBF:bf}))||p.playedThisTurn>before}
+ const champAmb=championInShowdown(pi);
+ if(champAmb&&CARDS[champAmb].fx.includes("ambush")&&theirs.length&&myTotal<=theirTotal){
+  const before=p.playedThisTurn;return !!(await playChampionInShowdown(pi,bf))||p.playedThisTurn>before}
  return false}
 /* ===== 牌組驗證 / 匯出入 ===== */
 function validateDeck(d){const errs=[];const legend=LEGENDS[d.legend];if(!legend)errs.push("未選擇傳奇");
