@@ -13,7 +13,7 @@ const deckTitle=i=>DECKS[i].custom?DECKS[i].name:nameOf(i)
 function record(i){
  const d=DECKS[i]
  return d.custom?clone(myDecks.find(x=>x.id===d.id)):
- {name:d.name,legend:d.id,champion:d.hero,cards:clone(d.list),side:clone(d.side||{}),bfs:[...d.fields],runes:Object.fromEntries(d.domains.map(k=>[k,6])),note:d.official?'官方 Champion Deck 原裝預組（無副牌）；含禁卡時跟官方預組例外，原裝使用先有效，改牌即跟返禁卡表。':'',official:!!d.official,src:null}
+ {name:d.name,legend:d.id,champion:d.hero,cards:clone(d.list),side:clone(d.side||{}),bfs:[...d.fields],runes:Object.fromEntries(d.domains.map(k=>[k,6])),note:d.official?'未經修改的官方預組牌組（不含副牌）可適用禁卡例外。修改後須遵守禁卡表。':'',official:!!d.official,src:null}
 }
 // Derive preset labels from all actual cards, champion, legend and battlefields.
 for(let i=0;i<presetCount;i++)DECKS[i].level=ENV_ORDER.indexOf(deckMinEnv(record(i)))+1
@@ -79,7 +79,7 @@ function deckLibrary(){
  const ids=options(),mine=ids.filter(i=>DECKS[i].custom),all=DECKS.filter(d=>d.custom).length
  return heading(tr('牌組庫','Decks'))+`<div class="library-actions">${btn('+ '+tr('新建自組牌組','Create deck'),'openBuilder()','gold')}${btn(tr('匯入／備份','Import / backup'),'backupSheet()')}</div>
  <div class="collection-label"><b>${tr('我的牌組','My decks')}</b><small>${mine.length}/${all}</small></div>
- ${mine.length?'<div class="grid">'+mine.map(deckTile).join('')+'</div>':'<div class="empty-decks">'+tr(all?'沒有符合此環境嘅自組牌組':'尚未建立牌組。由零開始或複製預組。',all?'No custom decks in this format.':'Create a deck or copy a preset.')+'</div>'}
+ ${mine.length?'<div class="grid">'+mine.map(deckTile).join('')+'</div>':'<div class="empty-decks">'+tr(all?'沒有符合此環境的自組牌組':'尚未建立牌組。由零開始或複製預組。',all?'No custom decks in this format.':'Create a deck or copy a preset.')+'</div>'}
  <div class="collection-label"><b>${tr('預組牌組','Presets')}</b><small>${ids.length-mine.length}</small></div>
  ${ENV_ORDER.slice(0,level).map((e,j)=>{const group=ids.filter(i=>!DECKS[i].custom&&DECKS[i].level===j+1);return group.length?`<div class="preset-label"><b>${envNames()[j]}${tr('起可用',' onward')}</b><small>${group.length}</small></div><div class="grid">${group.map(deckTile).join('')}</div>`:''}).join('')}`
 }
@@ -133,7 +133,7 @@ function refreshCards(){
  $('#buildercards').innerHTML=a.map(c=>{
  const n=m[c.id]||0,min=buildZone==='main'&&c.id===draft.champion?1:0
  return `<article class="buildcard"><button class="buildart" aria-label="${escapeText(titleOf(c.id))}" onclick="inspect('${c.id}')"><img src="${art(c.id)}" alt="" loading="lazy" decoding="async">${n?'<b>×'+n+'</b>':''}</button><div class="buildcard-name" title="${escapeText(titleOf(c.id))}">${escapeText(titleOf(c.id))}</div><small>${c.energy}${tr(' 費',' cost')} · ${c.code}</small><div class="quantity"><button aria-label="${tr('減少','Remove')} ${escapeText(titleOf(c.id))}" ${n<=min?'disabled':''} onclick="buildAdjust('${c.id}',-1)">−</button><b>${n}</b><button aria-label="${tr('加入','Add')} ${escapeText(titleOf(c.id))}" ${addAllowed(c)?'':'disabled'} onclick="buildAdjust('${c.id}',1)">+</button></div>${isBannedCard(c)?'<small class="ban">'+tr('禁卡','Banned')+'</small>':''}</article>`
- }).join('')||'<p class="empty-decks">'+tr('沒有符合嘅卡牌','No matching cards')+'</p>'
+ }).join('')||'<p class="empty-decks">'+tr('沒有符合的卡牌','No matching cards')+'</p>'
  refreshStatus()
 }
 function refreshStatus(){
@@ -158,7 +158,7 @@ function pickLegend(){
 function setBuildLegend(id){
  if(id!==draft.legend){
  draft.legend=id;draft.champion=null;draft.runes=Object.fromEntries(LEGENDS[id].domains.map(k=>[k,6]))
- notify(tr('原有卡表保留，請移除不符流派嘅卡牌。','Existing cards kept. Remove incompatible cards.'))
+ notify(tr('原有卡表保留，請移除不符流派的卡牌。','Existing cards kept. Remove incompatible cards.'))
  }
  preserveBuilder();pickLegend()
 }
@@ -177,7 +177,7 @@ function pickRunes(){
 function adjustRune(k,d){draft.runes[k]=Math.max(0,Math.min(12,(draft.runes[k]||0)+d));pickRunes()}
 function pickFields(){
  const a=Object.entries(BFS).filter(([id,c])=>inEnvBF(c)&&id!=='baronpit'&&id!=='brushbf')
- sheet(tr('戰場','Battlefields')+' '+draft.bfs.length+'/3','<div class="builder-select-grid fields">'+a.map(([id,c])=>`<button class="select-card ${draft.bfs.includes(id)?'current':''}" ${isBannedBF(c)?'disabled':''} onclick="toggleField('${id}')">${img(id)}<small>${escapeText(titleOf(id))}</small></button>`).join('')+'</div>'+btn(tr('完成','Done'),'closeSheet();preserveBuilder()','gold'))
+ sheet(tr('戰場','Battlefields')+' '+draft.bfs.length+'/3','<div class="builder-select-grid fields">'+a.map(([id,c])=>`<button class="select-card ${draft.bfs.includes(id)?'current':''}" ${isBannedBF(c)?'disabled':''} onclick="toggleField('${id}')">${img(id,portraitFieldArt(id)?'field-portrait':'')}<small>${escapeText(titleOf(id))}</small></button>`).join('')+'</div>'+btn(tr('完成','Done'),'closeSheet();preserveBuilder()','gold'))
 }
 function toggleField(k){
  if(draft.bfs.includes(k))draft.bfs=draft.bfs.filter(x=>x!==k)
@@ -204,7 +204,7 @@ function importCodes(){
  const existing=myDecks.find(x=>x.id===d.id);if(existing){if(JSON.stringify(existing)===JSON.stringify(d))continue;d.id=newDeckId()}
  d.updatedAt=Date.now();added.push(d);myDecks.push(d)
  }
- if(!added.length)return notify(tr('沒有可匯入嘅新牌組','No new valid deck records'))
+ if(!added.length)return notify(tr('沒有可匯入的新牌組','No new valid deck records'))
  persistCustom();level=Math.max(level,...added.map(d=>ENV_ORDER.indexOf(deckMinEnv(d))+1));formatEnv=ENV_ORDER[level-1]
  go('decks');notify(tr('已匯入 ','Imported ')+added.length+tr(' 副牌組',' decks')+(storageOK?'':tr('（儲存受限）',' (storage unavailable)')))
 }
@@ -216,7 +216,7 @@ async function copyCode(){try{await navigator.clipboard.writeText($('#export-cod
 function builderMore(){
  sheet(tr('牌組選項','Deck options'),btn(tr('匯出牌組碼','Export deck code'),'exportDraft()')+(editId?btn(tr('另存副本','Save as copy'),"editId=null;draft.name+=tr('（副本）',' (copy)');closeSheet();preserveBuilder()")+btn(tr('移除牌組','Remove deck'),'confirmRemove()'):''))
 }
-function confirmRemove(){sheet(tr('移除自組牌組','Remove custom deck'),'<p>'+tr('只會移除呢個 Preview 內嘅牌組。原有遊戲資料不受影響。','Only this preview copy will be removed. The original game data stays untouched.')+'</p>'+btn(tr('取消','Cancel'),'closeSheet()')+btn(tr('確定移除','Remove'),'removeCustom()','gold'))}
+function confirmRemove(){sheet(tr('移除自組牌組','Remove custom deck'),'<p>'+tr('確定要移除此裝置上的自組牌組嗎？刪除後須使用備份碼還原。','Remove this custom deck from this device? You will need a backup code to restore it.')+'</p>'+btn(tr('取消','Cancel'),'closeSheet()')+btn(tr('確定移除','Remove'),'removeCustom()','gold'))}
 function removeCustom(){
  const active=DECKS[me]?.id,opponent=DECKS[foe]?.id
  myDecks=myDecks.filter(d=>d.id!==editId);persistCustom()
@@ -224,5 +224,5 @@ function removeCustom(){
  go('decks')
 }
 function exportDraft(){showCode(draft)}
-function exportCodes(){if(!myDecks.length)return notify(tr('未有自組牌組','No custom decks'));showCode({app:'riftbound-practice',v:1,env:formatEnv,decks:myDecks})}
+function exportCodes(){if(!myDecks.length)return notify(tr('尚無自組牌組','No custom decks'));showCode({app:'riftbound-practice',v:1,env:formatEnv,decks:myDecks})}
 readCustom()

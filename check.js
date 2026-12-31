@@ -126,3 +126,5 @@ require('./scripts/check-reveal-duplicates.cjs')
 require('./scripts/check-forge-gauntlets-move.cjs')
 
 require('./scripts/check-champion-ambush.cjs')
+
+require('./scripts/check-field-art-orientation.cjs')

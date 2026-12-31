@@ -51,6 +51,8 @@
 .select-card small{display:block;line-height:1.25;font-size:11px;margin-top:4px;color:#dfd2b2}
 .builder-select-grid.fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .builder-select-grid.fields img{aspect-ratio:560/401}
+/* 第三彈戰場圖直向存檔：盒互換寬高旋轉返橫向，負 margin 收返多出高度 */
+.builder-select-grid.fields img.field-portrait{width:71.6%;aspect-ratio:401/560;margin:-14.2% auto;transform:rotate(-90deg)}
 .config-row{display:flex;justify-content:space-between;align-items:center;padding:9px;background:#102037;border-radius:5px}
 .config-row .quantity{gap:10px}
 .sheet textarea{width:100%;border:1px solid #b39b6f;border-radius:6px;background:#081629;color:#eee1c3;padding:10px;font:13px sans-serif;resize:vertical;user-select:text;-webkit-user-select:text}

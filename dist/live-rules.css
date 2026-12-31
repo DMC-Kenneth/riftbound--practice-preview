@@ -199,3 +199,5 @@ body.match.portrait-match #hud .feed span{
 #pieces .unit-atk{background:#5f2a1e;color:#ffd9b8;border:1px solid #ffb87888}
 /* 移動選取：目的地 spot 蓋住成個戰場／基地，唔俾自己單位浮上面就加選唔到另一處單位（混合來源移動 144.3） */
 #pieces.move-choosing .piece[data-owner="0"][data-uid]{z-index:9}
+/* 第三彈戰場圖係直向存檔，戰場槽要旋轉返 -90 度先橫向（尺寸由 layoutPieces 按槽大小定） */
+#pieces .field.field-portrait img{left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
