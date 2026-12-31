@@ -3,7 +3,7 @@
    戰場 iframe 入面嘅原版引擎負責規則：房主權威同步、客人遮蔽快照、
    決策彈窗轉發（見 dist/runtime/original.js 連線段 + bridge.js 接駁）。
    雙方要用同一版本：握手帶 ver/proto，唔同就提示並拒絕。 */
-const NET_VER='v1.9n',NET_PROTO=2;
+const NET_VER='v2.0h',NET_PROTO=2;
 const NET_CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function netNormalizeCode(raw){return String(raw||'').trim().toUpperCase().replace(/[\s-]/g,'')}
 function netValidCode(code){return /^[A-Z0-9]{4,12}$/.test(netNormalizeCode(code))}
@@ -13,7 +13,7 @@ function netVersionOk(msg){return !!msg&&msg.proto===NET_PROTO&&msg.ver===NET_VE
 function netVersionError(msg){
  if(netVersionOk(msg))return '';
  const theirs=msg&&msg.ver?String(msg.ver):'舊版（v1.3 或更早）';
- return '版本唔同：你係 '+NET_VER+'，對方係 '+theirs+'。連線對戰要雙方用同一版本（preview 對 preview、正式對正式），請對方更新／開返同一條 link 再入房。'}
+ return '版本不符。你的版本為 '+NET_VER+'，對方的版本為 '+theirs+'。請雙方開啟同一版本的連結，再重新加入房間。'}
 function netCleanName(v,fb){const s=String(v||'').replace(/[<>&"']/g,'').trim().slice(0,16);return s||fb||''}
 const LOBBY_WS='wss://riftbound-lobby.riftbound-hk.workers.dev/lobby';
 function lobbyVerFor(pathname){return NET_VER+(String(pathname||'').includes('--practice-preview')?'-preview':'')}
@@ -77,7 +77,7 @@ function netPushChat(m){
  if(!m.me&&!m.system&&battle.hidden===false)netChatUnread++;
  netRenderChat()}
 function netChatHtml(){
- if(!NET||!NET.chat.length)return '<div class="netchatmsg sys">'+tr('未有訊息，講句加油啦','No messages yet')+'</div>';
+ if(!NET||!NET.chat.length)return '<div class="netchatmsg sys">'+tr('尚無訊息，歡迎留言','No messages yet')+'</div>';
  return NET.chat.map(m=>m.system
   ?'<div class="netchatmsg sys">'+escapeText(m.text)+'</div>'
   :'<div class="netchatmsg '+(m.me?'me':'')+'"><b>'+escapeText(m.name||'')+'</b> '+escapeText(m.text)+'</div>').join('')}
@@ -102,9 +102,9 @@ function netOnDrop(conn){
  if(!NET||NET.conn!==conn||!NET.connected)return;
  NET.connected=false;NET.oppReady=false;NET.guestReady=false;
  const who=NET.oppName||tr('對手','Opponent');
- netSystemChat('⚠ '+tr('同','Disconnected from ')+who+tr('斷線咗','')+
-  (NET.inMatch?tr('，對局暫停，等對方用同一房號重新加入',' — match paused, rejoin with the same room code'):''));
- notify('⚠ '+tr('同','Disconnected from ')+who+tr('斷線咗',''));
+ netSystemChat('⚠ '+tr('與','Disconnected from ')+who+tr('的連線已中斷','')+
+  (NET.inMatch?tr('，對局暫停，等待對手使用相同房號重新加入',' — match paused, rejoin with the same room code'):''));
+ notify('⚠ '+tr('與','Disconnected from ')+who+tr('的連線已中斷',''));
  frame?.contentWindow?.royalEngine?.netDrop?.();
  netRefresh()}
 function netWireConn(conn){
@@ -132,7 +132,7 @@ function netApplyLobby(msg){
 
 /* --- 開房 / 入房 --- */
 function netCreateRoom(inviteName){
- if(typeof Peer==='undefined'){notify(tr('連線模組載入唔到，請檢查網絡再試','Online module failed to load'));return}
+ if(typeof Peer==='undefined'){notify(tr('無法載入連線模組，請檢查網絡後再試','Online module failed to load'));return}
  if(validateDeck(record(me)).length){notify(tr('請先完成牌組驗證','Complete deck validation first'));return}
  netCleanup(true);
  const code=inviteName&&typeof inviteName==='object'&&inviteName.code?inviteName.code:netGenCode();
@@ -155,7 +155,7 @@ function netCreateRoom(inviteName){
   notify(NET.error);netRefresh()});
  page='online';render()}
 function netJoinRoom(codeRaw,opts){
- if(typeof Peer==='undefined'){notify(tr('連線模組載入唔到，請檢查網絡再試','Online module failed to load'));return}
+ if(typeof Peer==='undefined'){notify(tr('無法載入連線模組，請檢查網絡後再試','Online module failed to load'));return}
  const code=netNormalizeCode(codeRaw);
  if(!netValidCode(code)){notify(tr('請輸入房號','Enter a room code'));return}
  if(validateDeck(record(me)).length){notify(tr('請先完成牌組驗證','Complete deck validation first'));return}
@@ -175,9 +175,9 @@ function netJoinRoom(codeRaw,opts){
   if(!NET||NET.peer!==peer)return;
   if(NET.autoStart&&err&&err.type==='peer-unavailable'&&NET.joinRetries<6){
    const r=NET.joinRetries+1;setTimeout(()=>{if(NET&&NET.autoStart&&!NET.connected)netJoinRoom(code,{autoStart:true,retries:r})},1500);
-   NET.error=tr('配對成功，連線緊對手…','Matched, connecting…');netRefresh();return}
+   NET.error=tr('配對成功，正在連接對手…','Matched, connecting…');netRefresh();return}
   NET.error=err&&err.type==='peer-unavailable'
-   ?tr('搵唔到呢個房號：房主可能未開房、房號打錯，或者已經離開','Room not found — check the code, or the host may have left')
+   ?tr('找不到此房間。請確認房號正確，且房主仍在房間內','Room not found — check the code, or the host may have left')
    :tr('連線失敗：','Connection failed: ')+(err&&err.type?err.type:tr('網絡錯誤','network error'))+tr('，請再試','');
   NET.connected=false;notify(NET.error);netRefresh()});
  page='online';render()}
@@ -186,7 +186,7 @@ function netLeaveRoom(){
 function netCopyCode(inviteName){
  const code=NET?NET.code:'';
  const done=()=>notify(tr('房號 ','Room code ')+code+tr(' 已複製',' copied')+
-  (inviteName?tr('，傳俾',' — send it to ')+inviteName:tr('，傳俾朋友入房','')));
+  (inviteName?tr('，傳給',' — send it to ')+inviteName:tr('，傳給朋友入房','')));
  if(navigator.clipboard&&navigator.clipboard.writeText)
   navigator.clipboard.writeText(code).then(done,()=>notify(code));
  else notify(code)}
@@ -212,13 +212,13 @@ function netEnvChanged(){
 /* --- 開始對戰 --- */
 function netStartMatch(){
  if(!NET||NET.role!=='host'||NET.inMatch)return;
- if(!NET.connected||!NET.oppDeck){notify(tr('等朋友入房先開得','Wait for your friend to join'));return}
+ if(!NET.connected||!NET.oppDeck){notify(tr('請等待好友加入房間','Wait for your friend to join'));return}
  if(NET.oppEnv!==formatEnv){
-  notify(tr('環境唔同：你係','Format mismatch: you are ')+netEnvName()+
-   tr('，朋友係',', friend is ')+netEnvName(NET.oppEnv)+tr('，要一致先開得',''));return}
- if(!NET.myReady||!NET.oppReady){notify(tr('雙方撳「準備好」先開得','Both players must be ready'));return}
+  notify(tr('環境不同：你是','Format mismatch: you are ')+netEnvName()+
+   tr('，朋友是',', friend is ')+netEnvName(NET.oppEnv)+tr('，請選擇相同的環境後再開始',''));return}
+ if(!NET.myReady||!NET.oppReady){notify(tr('雙方都選擇「準備好」後即可開始','Both players must be ready'));return}
  const errs=validateDeck(NET.oppDeck);
- if(errs.length){notify(tr('朋友牌組唔合法：','Friend deck is illegal: ')+errs[0]);return}
+ if(errs.length){notify(tr('朋友牌組不合法：','Friend deck is illegal: ')+errs[0]);return}
  NET.inMatch=true;NET.engineReady=false;NET.guestReady=false;NET.beginSent=false;
  foe=netFoeIndex(NET.oppDeck.legend);
  netSend({t:'enter',ver:NET_VER,proto:NET_PROTO,env:formatEnv,
@@ -297,17 +297,17 @@ function netOnMsg(msg,conn){
    NET.connected=true;NET.oppEnv=msg.env;
    if(msg.env!==formatEnv){
     NET.oppDeck=null;NET.oppReady=false;
-    netSend({t:'error',msg:tr('環境唔同：房主係','Format mismatch: host is ')+
-     netEnvName()+tr('，你係',', you are ')+netEnvName(msg.env)+
-     tr('。請喺上面轉返一致環境。','. Switch format above to match.')});
+    netSend({t:'error',msg:tr('環境不同：房主是','Format mismatch: host is ')+
+     netEnvName()+tr('，你是',', you are ')+netEnvName(msg.env)+
+     tr('。請在上方選擇相同的環境。','. Switch format above to match.')});
     netBroadcastLobby();return}
    const deck=msg.deck;
    if(!deck||typeof deck!=='object'||!LEGENDS[deck.legend]){
-    netSend({t:'error',msg:tr('你嘅牌組資料唔正確，請揀另一副再重新加入','Deck data invalid — pick another deck')});return}
+    netSend({t:'error',msg:tr('牌組資料有誤，請改用另一副牌組並重新加入','Deck data invalid — pick another deck')});return}
    if(deck.official&&!netIsExactOfficial(deck))deck.official=false;
    const errs=validateDeck(deck);
    if(errs.length){NET.oppDeck=null;NET.oppReady=false;
-    netSend({t:'error',msg:tr('你嘅牌組唔合法：','Your deck is illegal: ')+errs.join('；')});
+    netSend({t:'error',msg:tr('你的牌組不合法：','Your deck is illegal: ')+errs.join('；')});
     netBroadcastLobby();return}
    const wasInMatch=NET.inMatch;
    NET.oppDeck=deck;NET.oppMeta=netDeckMeta(deck);
@@ -325,9 +325,9 @@ function netOnMsg(msg,conn){
   if(msg.t==='answer'||msg.t==='intent'){netForwardToEngine(msg);return}
   if(msg.t==='leave'){
    NET.connected=false;NET.oppReady=false;NET.guestReady=false;
-   netSystemChat((NET.oppName||tr('朋友','Friend'))+tr('離開咗房間',' left the room')+
-    (NET.inMatch?tr('，對局暫停，等佢用同一房號返嚟',' — match paused'):''));
-   notify((NET.oppName||tr('朋友','Friend'))+tr('離開咗房間',' left'));
+   netSystemChat((NET.oppName||tr('朋友','Friend'))+tr('已離開房間',' left the room')+
+    (NET.inMatch?tr('，對局暫停，等待對手使用相同房號重新加入',' — match paused'):''));
+   notify((NET.oppName||tr('朋友','Friend'))+tr('已離開房間',' left'));
    frame?.contentWindow?.royalEngine?.netDrop?.();
    netRefresh();return}
   return}
@@ -339,7 +339,7 @@ function netOnMsg(msg,conn){
   netApplyLobby(msg);NET.connected=true;NET.error='';
   if(msg.t==='welcome'&&NET.autoStart&&!NET.inMatch){NET.myReady=true;netSend({t:'ready',ready:true})}
   if(msg.t==='welcome'&&first&&!NET.inMatch)
-   netSystemChat(tr('已加入','Joined ')+NET.oppName+tr('嘅房間（',' room (')+netEnvName()+')');
+   netSystemChat(tr('已加入','Joined ')+NET.oppName+tr('的房間（',' room (')+netEnvName()+')');
   netRefresh();return}
  if(msg.t==='error'){NET.error=String(msg.msg||tr('加入失敗','Join failed'));
   notify(NET.error);netRefresh();return}
@@ -354,8 +354,8 @@ function netOnMsg(msg,conn){
   netForwardToEngine(msg);return}
  if(msg.t==='leave'){
   NET.connected=false;
-  netSystemChat((NET.oppName||tr('房主','Host'))+tr('離開咗房間',' left the room'));
-  notify((NET.oppName||tr('房主','Host'))+tr('離開咗房間',' left'));
+  netSystemChat((NET.oppName||tr('房主','Host'))+tr('已離開房間',' left the room'));
+  notify((NET.oppName||tr('房主','Host'))+tr('已離開房間',' left'));
   frame?.contentWindow?.royalEngine?.netDrop?.();
   netRefresh();return}}
 
@@ -365,7 +365,7 @@ function netSendChat(fromBattle){
  const text=el?el.value.trim().slice(0,500):'';
  if(!text)return;
  if(el)el.value='';
- if(!NET||!NET.connected){notify(tr('未連線，訊息傳唔到','Not connected'));return}
+ if(!NET||!NET.connected){notify(tr('尚未連線，無法傳送訊息','Not connected'));return}
  netPushChat({name:username,text,ts:Date.now(),me:true});
  netSend({t:'chat',text,ts:Date.now()})}
 function netChatSheet(){
@@ -373,14 +373,14 @@ function netChatSheet(){
  sheet(tr('聊天','Chat'),
   '<div class="netchatlist battle"></div>'+
   '<div class="netchatrow"><input id="netbattlechatinput" maxlength="500" placeholder="'+
-  tr('同朋友講句…','Say something…')+'" onkeydown="if(event.key===\'Enter\')netSendChat(true)">'+
+  tr('輸入訊息…','Say something…')+'" onkeydown="if(event.key===\'Enter\')netSendChat(true)">'+
   btn(tr('傳送','Send'),'netSendChat(true)','gold')+'</div>');
  netRenderChat();
  const el=document.querySelector('#netbattlechatinput');if(el)el.focus()}
 function netAddFriend(name){
  const n=netCleanName(name,'');
  if(!n){notify(tr('請輸入朋友名稱','Enter a friend name'));return}
- if(netFriends.some(f=>f.name===n)){notify(tr('已經加咗呢位朋友','Already added'));return}
+ if(netFriends.some(f=>f.name===n)){notify(tr('對方已在好友名單中','Already added'));return}
  netFriends.push({name:n});netSaveFriends();
  notify(tr('已加朋友 ','Added ')+n);netRefresh()}
 function netRemoveFriend(i){
@@ -417,7 +417,7 @@ function netFriendsHtml(){
    '<b>'+escapeText(f.name)+'</b>'+
    btn(tr('邀請開房','Invite'),'netInviteFriend('+i+')','secondary netmini')+
    btn('✕','netRemoveFriend('+i+')','icon',tr('刪除好友','Remove friend'))+'</div>').join('')
-   :'<p><small>'+tr('未有朋友。加咗之後撳「邀請開房」即刻開房，房號會自動複製俾你傳俾佢。','No friends yet. Invite creates a room and copies the code.')+'</small></p>')+
+   :'<p><small>'+tr('尚未加入好友。加入後選擇「邀請開房」，即可建立房間並自動複製房號。','No friends yet. Invite creates a room and copies the code.')+'</small></p>')+
   '<div class="netchatrow"><input id="netfriendinput" maxlength="16" placeholder="'+
   tr('朋友名稱（自己記認）','Friend name')+'">'+
   btn(tr('加朋友','Add'),'netAddFriend(document.querySelector(\'#netfriendinput\').value)','secondary')+'</div></div>'}
@@ -429,12 +429,12 @@ function onlinePage(){
    '<div class="toggle">'+
    btn(tr('開房','Create'),'netSetMode(\'host\')',netMode==='host'?'active':'')+
    btn(tr('入房','Join'),'netSetMode(\'join\')',netMode==='join'?'active':'')+'</div>'+
-   '<div class="netcard"><h3>'+tr('我嘅牌組','My deck')+'</h3>'+netDeckRow()+
-   '<p><small>'+tr('環境喺上面揀，雙方要一致。唔使帳號，房號俾朋友入房就打得；雙方要用同一版本。','Pick format above — both sides must match. No account needed; both players need the same version.')+'</small></p>'+
+   '<div class="netcard"><h3>'+tr('我的牌組','My deck')+'</h3>'+netDeckRow()+
+   '<p><small>'+tr('雙方須使用相同版本，並在上方選擇相同環境。將房號傳給好友即可對戰，無須註冊帳戶。','Pick format above — both sides must match. No account needed; both players need the same version.')+'</small></p>'+
    (netMode==='join'
     ?'<input id="netroominput" class="netcodeinput" maxlength="12" autocomplete="off" placeholder="'+tr('輸入房號','Room code')+'" aria-label="'+tr('房號','Room code')+'">'+
      btn(tr('入房對戰','Join room'),'netJoinRoom(document.querySelector(\'#netroominput\').value)','gold')
-    :btn(tr('開房拎房號','Create room'),'netCreateRoom()','gold'))+
+    :btn(tr('建立房間並取得房號','Create room'),'netCreateRoom()','gold'))+
    '</div>'+netFriendsHtml()+'</div>'}
  const isHost=NET.role==='host';
  const envMismatch=NET.oppEnv&&NET.oppEnv!==formatEnv;
@@ -442,33 +442,33 @@ function onlinePage(){
  const oppMeta=isHost?netDeckMeta(NET.oppDeck):NET.oppMeta;
  const canStart=isHost&&NET.connected&&NET.oppDeck&&NET.myReady&&NET.oppReady&&!envMismatch&&!NET.inMatch;
  return head+'<div class="stack">'+
-  '<div class="netcard netroomcard"><small>'+(isHost?tr('我開嘅房・房號','My room · code'):tr('加入緊嘅房・房號','Joined room · code'))+'</small>'+
+  '<div class="netcard netroomcard"><small>'+(isHost?tr('我建立的房間・房號','My room · code'):tr('正在加入的房間・房號','Joined room · code'))+'</small>'+
   '<div class="netroomcode">'+escapeText(NET.code)+'</div>'+
   btn(tr('複製房號','Copy code'),'netCopyCode()','secondary')+
   '<p><span class="netbadge '+(NET.connected?'on':'')+'">'+
   (NET.connected?'✓ '+tr('已連線','Connected'):tr('未連線／已斷線','Offline'))+'</span></p>'+
   (NET.error?'<p class="neterror">'+escapeText(NET.error)+'</p>':'')+
-  (envMismatch?'<p class="neterror">⚠ '+tr('雙方環境唔同，要轉到一致先開得（而家你係','Format mismatch (you are ')+netEnvName()+tr('）',')')+'</p>':'')+
+  (envMismatch?'<p class="neterror">⚠ '+tr('請先統一雙方的環境（你目前選擇','Format mismatch (you are ')+netEnvName()+tr('）',')')+'</p>':'')+
   '</div>'+
   '<div class="netcard"><h3>'+tr('雙方','Players')+'</h3>'+
   netFighterCard(tr('你','You')+'（'+(isHost?tr('房主','Host'):tr('客人','Guest'))+'）',username,myMeta,NET.myReady,true)+
   netFighterCard(isHost?tr('客人','Guest'):tr('房主','Host'),NET.oppName,oppMeta,NET.oppReady,NET.connected)+
-  '<h3>'+tr('我嘅牌組','My deck')+'</h3>'+netDeckRow()+
+  '<h3>'+tr('我的牌組','My deck')+'</h3>'+netDeckRow()+
   btn(NET.myReady?tr('取消準備','Cancel ready'):tr('準備好','Ready'),'netToggleReady()',NET.myReady?'secondary':'gold')+
   (isHost
    ?'<button class="gold" '+(canStart?'':'disabled')+' onclick="netStartMatch()">'+tr('開始對戰','Start duel')+'</button>'
    :btn(tr('重新加入（更新牌組／環境）','Rejoin (update deck/format)'),'netSend(netHelloMsg());notify(\''+tr('已更新','Updated')+'\')','secondary')+
     (NET.connected?'':btn(tr('重新連線','Reconnect'),'netJoinRoom(\''+NET.code+'\')','gold')))+
   (NET.oppName&&!netFriends.some(f=>f.name===NET.oppName)
-   ?btn(tr('加對方做朋友','Add opponent as friend'),'netSaveOpponent()','secondary'):'')+
+   ?btn(tr('加為好友','Add opponent as friend'),'netSaveOpponent()','secondary'):'')+
   btn(tr('離開房間','Leave room'),'netLeaveRoom()','secondary')+
   '<p><small>'+(isHost
-   ?tr('朋友入房後雙方撳「準備好」，你撳「開始對戰」就開打。斷線後朋友用同一房號重新加入會接返。','Both tap Ready, then Start. Rejoining with the same code resumes a match.')
-   :tr('揀好牌組同環境，撳「準備好」等房主開打。斷線後返嚟入同一房號會接返。','Pick deck/format, tap Ready, host starts. Rejoin with the same code to resume.'))+'</small></p></div>'+
+   ?tr('好友加入後，請雙方選擇「準備好」，再由房主選擇「開始對戰」。連線中斷時，可使用相同房號重新加入。','Both tap Ready, then Start. Rejoining with the same code resumes a match.')
+   :tr('選好牌組及環境後，請選擇「準備好」，等待房主開始對戰。連線中斷時，可使用相同房號重新加入。','Pick deck/format, tap Ready, host starts. Rejoin with the same code to resume.'))+'</small></p></div>'+
   '<div class="netcard"><h3>'+tr('大廳聊天','Lobby chat')+'</h3>'+
   '<div class="netchatlist"></div>'+
   '<div class="netchatrow"><input id="netlobbychatinput" maxlength="500" placeholder="'+
-  tr('同朋友講句…','Say something…')+'" onkeydown="if(event.key===\'Enter\')netSendChat(false)">'+
+  tr('輸入訊息…','Say something…')+'" onkeydown="if(event.key===\'Enter\')netSendChat(false)">'+
   btn(tr('傳送','Send'),'netSendChat(false)','gold')+'</div></div>'+
   netFriendsHtml()+'</div>'}
 
@@ -506,8 +506,8 @@ function lobbyHandleMsg(msg){
    if((page==='play'||page==='online')&&lobby.hidden===false&&!LOBBY.waiting&&msg.t!=='presence')render();
   }else if(msg.t==='matched'){
    LOBBY.waiting=false;clearInterval(LOBBY.waitTimer);
-   notify('🎉 '+tr('配對成功！對手係 ','Matched! Opponent: ')+(msg.oppName||''));
-   if(validateDeck(record(me)).length){notify(tr('牌組唔合法，配對取消','Deck illegal, match cancelled'));return}
+   notify('🎉 '+tr('配對成功！對手是 ','Matched! Opponent: ')+(msg.oppName||''));
+   if(validateDeck(record(me)).length){notify(tr('牌組不合法，配對取消','Deck illegal, match cancelled'));return}
    if(msg.role==='host')netCreateRoom({code:msg.code,autoStart:true});
    else setTimeout(()=>netJoinRoom(msg.code,{autoStart:true}),700);
   }else if(msg.t==='cancelled'){
@@ -580,10 +580,10 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&(!LOBBY.ws||LOBBY.ws.readyState>1))lobbyConnect();
 });
 function lobbyQueue(isRequeue){
- if(NET&&(NET.inMatch||NET.connected)){notify(tr('你已經喺房間入面，先離開房間','Leave the current room first'));return}
+ if(NET&&(NET.inMatch||NET.connected)){notify(tr('請先離開目前的房間','Leave the current room first'));return}
  if(validateDeck(record(me)).length){notify(tr('請先完成牌組驗證','Complete deck validation first'));return}
  if(!lobbySend({t:'queue',name:username,env:formatEnv})){
-  notify(tr('配對服務暫時連唔到，稍後再試','Matchmaking unavailable, try later'));return}
+  notify(tr('暫時無法連接配對服務，請稍後再試','Matchmaking unavailable, try later'));return}
  if(!isRequeue||!LOBBY.waitSince)LOBBY.waitSince=Date.now();
  LOBBY.waiting=true;
  clearInterval(LOBBY.waitTimer);
@@ -601,7 +601,7 @@ function lobbyCancel(){
 }
 function lobbyEnvChanged(){
  lobbySend({t:'env',env:formatEnv});
- if(LOBBY.waiting){lobbyCancel();notify(tr('轉咗環境，配對已取消','Format changed, queue cancelled'))}
+ if(LOBBY.waiting){lobbyCancel();notify(tr('已切換環境，配對已取消','Format changed, queue cancelled'))}
  lobbyPaint();
 }
 function lobbyNameChanged(){lobbySend({t:'hello',name:username,ver:lobbyVer(),env:formatEnv})}
@@ -623,7 +623,7 @@ function lobbyPlayHtml(){
  if(LOBBY.online==null)
   return head+'<button class="secondary" disabled>'+tr('配對服務暫時不可用','Matchmaking unavailable')+'</button></div>';
  return head+btn(ico('online')+tr('隨機配對','Find match'),"lobbyQueue()",'gold')+
-  '<p><small>'+tr('同環境、同版本玩家隨機配對，配到即入房開打。','Matched with a random player in the same format and version.')+'</small></p></div>';
+  '<p><small>'+tr('系統會在使用相同環境及版本的玩家中隨機配對。配對成功後即可開始對戰。','Matched with a random player in the same format and version.')+'</small></p></div>';
 }
 Object.assign(window,{lobbyQueue,lobbyCancel,lobbyEnvChanged,lobbyNameChanged,
  lobbyPillHtml,lobbyPlayHtml,lobbyState:()=>LOBBY});

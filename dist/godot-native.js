@@ -30,7 +30,7 @@
  }
  function getModel(){
  const s=page==='play'&&(mode||lobbyState().waiting)?'queue':page,online=lobbyState().online,op=t('在線','online');
- let m={screen:s,...theme(),avatar:pic(leg(avatar)),username,onlineCount:'●  '+(online??'—')+' '+op,lang:en?'繁中':'EN',set:envNames()[level-1],setSub:envSubtitles()[level-1],title:t('符文戰場','Riftbound'),brand:url('art/icon-192.png'),wordmark:'R I F T B O U N D',prepare:t('準備對戰','Prepare'),notice:t('v2.0d  ·  非官方非牟利練習版','v2.0d  ·  Unofficial practice'),active:page,mine:fullName(me),mineLabel:t('出戰牌組','YOUR DECK'),mineSub:domain(me),mineArt:pic(leg(me)),legendId:leg(me).slice(2)};
+ let m={screen:s,...theme(),avatar:pic(leg(avatar)),username,onlineCount:'●  '+(online??'—')+' '+op,lang:en?'繁中':'EN',set:envNames()[level-1],setSub:envSubtitles()[level-1],title:t('符文戰場','Riftbound'),brand:url('art/icon-192.png'),wordmark:'R I F T B O U N D',prepare:t('準備對戰','Prepare'),notice:t('v2.0h  ·  非官方非牟利練習版','v2.0h  ·  Unofficial practice'),active:page,mine:fullName(me),mineLabel:t('出戰牌組','YOUR DECK'),mineSub:domain(me),mineArt:pic(leg(me)),legendId:leg(me).slice(2)};
  if(atTitle&&s==='home'){
   return {...m,screen:'intro',openingEpoch,homeBackdrop:m.backdrop,backdrop:url('royal/legends-wide.webp?rev=v20a'),poster:url('royal/legends-tall.webp?rev=v20a'),titleMark:url('royal/title-mark.png'),enter:t('輕  觸  開  始','T A P   T O   S T A R T')};
  }
@@ -197,7 +197,7 @@
  if(!failed&&!pane)boot()
  }
  function boot(){
- pane=document.createElement('iframe');pane.title='Arcane Royal · Godot';pane.src='https://dmc-kenneth.github.io/riftbound--practice-preview/dist/godot-ui.html?rev=sel1';shell.append(pane);
+ pane=document.createElement('iframe');pane.title='Arcane Royal · Godot';pane.src=url('godot-ui.html?rev=v20e');shell.append(pane);
  const target=pane;setTimeout(()=>{if(pane===target&&!shell.classList.contains('native'))fallback()},32000)
  }
  function fallback(){failed=true;ready=false;pane?.remove();pane=null;shell.classList.remove('native');window.royalCanvas?.update(model)}
